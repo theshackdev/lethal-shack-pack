@@ -21,7 +21,8 @@ Chaotic, but tuned so a decent crew can still make quota.
 
 - Everyone in the lobby needs the **same version** of this pack. Do not update mods individually.
 - Plan for 16 GB of RAM and a long first load.
-- Linux and Steam Deck: set the Steam launch options to `WINEDLLOVERRIDES="winhttp=n,b" %command%`.
+- Linux and Steam Deck: if the game starts without mods, set the Steam launch options to
+  `WINEDLLOVERRIDES="winhttp=n,b" %command%`.
 
 ## AI disclosure
 

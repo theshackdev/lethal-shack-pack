@@ -42,6 +42,18 @@ Status: **open** = not yet tested in this pack · **confirmed** = reproduced her
 |---|---|---|---|
 | r2modman fails to download `Magic_Wesley-Wesleys_Moons` (2.4 GB, the only package in the pack over 2 GB) | Three failed attempts in this machine's r2modman 3.2.21 log on 2026-12-05 | Decide at the moons layer: use Wesley's standalone moon and interior packages (each under 350 MB) instead of the bundle, or recommend the Gale mod manager for this pack | confirmed |
 
+## Seen in boot tests
+
+Warnings that do not stop the game from loading but say something about how mods interact.
+
+| Layer | Message | From | Reading | Handling | Status |
+|---|---|---|---|---|---|
+| foundation | AsyncLoggers downloads `sqlite3.dll` from sqlite.org on first launch | AsyncLoggers 2.2.4 | Its database log is on by default, so every player's game would fetch a DLL at first start and write a second copy of the log | `pack/config/AsyncLoggers/Config.cfg` sets `[DbLogger] Enabled = false`; a boot from a clean cache confirmed nothing is downloaded | resolved |
+| foundation | `Failed to apply TimeOfDay.Update patch` | DawnLib | DawnLib and LethalLevelLoader both rewrite the day-speed code in `TimeOfDay.Update`. LethalLevelLoader patches first, and DawnLib then cannot find the instruction it looks for (`MoonRegistrationHandler.cs` in DawnLib's source). Likely effect: a day-speed multiplier set through DawnLib is ignored | Compare day length on a DawnLib moon and a LethalLevelLoader moon at the moons layer | open |
+| foundation | `does not have a InjectionIdentifierAttribute, this is deprecated behavior` (×3) | InjectionLibrary, about AdditionalNetworking, Matty's Fixes and DawnLib | Works today; a future InjectionLibrary release will drop support | Do not move InjectionLibrary to a new version without re-running the boot test | open |
+| foundation | `EntranceTeleport search called with inactive objects, probably will cause incompatibility!` | LethalPerformance | One line at startup; which mod triggers it is not yet known | Revisit if facility entrances misbehave | open |
+| foundation | `KickPlayer failed to add reason` | LethalFixes | Not investigated; appears limited to the text shown when a player is kicked | Revisit in the multiplayer test | open |
+
 ## Things likely to need a bridge (not yet reproduced)
 
 - Objects other mods place on the ship (ship-storage chute, Lategame Upgrades props) sitting in the wrong spot on
@@ -50,5 +62,8 @@ Status: **open** = not yet tested in this pack · **confirmed** = reproduced her
 
 ## Measurements (Steam Deck as host)
 
-_To be filled in during testing: frame rate on a heavy moon, landing load time, peak RAM, disk used by the
-asset-bundle cache._
+| Date | Build | Measurement |
+|---|---|---|
+| 2026-12-05 | foundation layer (42 packages, 31 MB) | All mods loaded 20–24 s after launch (desktop mode, game on the SD card) |
+
+_Still to measure: frame rate on a heavy moon, landing load time, peak RAM, disk used by the asset-bundle cache._

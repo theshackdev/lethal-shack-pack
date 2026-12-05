@@ -17,7 +17,8 @@ Yippee bug. Chaotic, but tuned so a decent crew can still make quota.
 3. In r2modman: **Profiles → Import / Update → From file**, pick the `.r2z`.
 4. Press **Start modded**.
 
-Linux and Steam Deck only: set the game's Steam launch options to
+Linux and Steam Deck: r2modman normally sets up Proton for you. If the game starts without mods, set the game's
+Steam launch options to
 
 ```
 WINEDLLOVERRIDES="winhttp=n,b" %command%
@@ -41,14 +42,15 @@ same build. A Thunderstore listing will follow at v1.0.
 ```
 python3 tools/shackpack.py index        # cache the Thunderstore package index
 python3 tools/shackpack.py resolve      # modlist.toml -> lock file + docs/MODLIST.md
+python3 tools/shackpack.py boot-test    # install locally, launch through Steam, close, triage the log
 python3 tools/shackpack.py export       # -> dist/*.r2z for r2modman
-python3 tools/shackpack.py scan-log     # triage BepInEx/LogOutput.log after a launch
+python3 tools/shackpack.py scan-log     # triage a BepInEx/LogOutput.log (yours or a friend's)
 python3 tools/shackpack.py diff         # what changed upstream since the lock
 python3 tools/shackpack.py build        # -> dist/*.zip Thunderstore package
 ```
 
 Mods in the **test tier** are valuable but unproven on the current game version. They ship only after passing
-the boot and multiplayer checks; try them with `export --with-test <id>`.
+the boot and multiplayer checks; try them with `boot-test --with-test <id>`.
 
 ## Custom mods and AI disclosure
 

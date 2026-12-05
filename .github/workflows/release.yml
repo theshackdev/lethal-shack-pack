@@ -31,4 +31,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
-        run: gh release create "$TAG" dist/*.r2z dist/*.zip --title "$TAG" --generate-notes
+        run: |
+          # Release notes are this version's section of CHANGELOG.md; 0.x versions are pre-releases.
+          awk -v v="${TAG#v}" '$1 == "##" && $2 == v { on = 1; next } $1 == "##" { on = 0 } on' CHANGELOG.md > notes.md
+          if [ -s notes.md ]; then notes="--notes-file notes.md"; else notes="--generate-notes"; fi
+          case "$TAG" in v0.*) pre="--prerelease" ;; *) pre="" ;; esac
+          gh release create "$TAG" dist/*.r2z dist/*.zip --title "Lethal Shack Pack $TAG" $notes $pre

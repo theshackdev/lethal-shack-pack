@@ -7,6 +7,7 @@ Standard library only (Python 3.11+).
     python3 tools/shackpack.py resolve        # modlist.toml -> modlist.lock.json + docs/MODLIST.md
     python3 tools/shackpack.py export         # lock + config -> dist/*.r2z (r2modman "import from file")
     python3 tools/shackpack.py scan-log       # triage the profile's BepInEx/LogOutput.log
+    python3 tools/shackpack.py boot-test      # install locally, launch via Steam, close, scan the log
     python3 tools/shackpack.py --help
 """
 from __future__ import annotations
@@ -18,11 +19,17 @@ import datetime as dt
 import fnmatch
 import gzip
 import json
+import os
 import re
 import shutil
+import signal
+import stat
 import struct
+import subprocess
 import sys
+import time
 import tomllib
+import urllib.error
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -43,6 +50,25 @@ INDEX_URL = f"https://thunderstore.io/c/{COMMUNITY}/api/v1/package-listing-index
 R2_PROFILES = Path.home() / ".config" / "r2modmanPlus-local" / "LethalCompany" / "profiles"
 KEEP_VERSIONS = 40           # versions of history kept per package in the cache
 ZIP_DATE = (2026, 1, 1, 0, 0, 0)  # fixed timestamp so builds are reproducible
+
+# Local test profile for boot tests, kept apart from r2modman's own data.
+TEST_ROOT = Path.home() / ".cache" / "shackpack"
+PKG_CACHE = TEST_ROOT / "packages"
+BOOT_PROFILE = TEST_ROOT / "profiles" / "boot"
+STEAM_APP_ID = "1966720"
+GAME_FOLDER = "Lethal Company"
+GAME_EXE = "Lethal Company.exe"
+LOADER_PACKAGE = "bepinex-bepinexpack"   # copied to the profile root instead of following the rules
+LOADER_ROOT = "BepInExPack"
+# Lethal Company's install rules from the Thunderstore ecosystem schema, as r2modman applies them:
+# (route, default file extensions, one sub-folder per mod, default location)
+INSTALL_RULES = [
+    ("BepInEx/plugins", (".dll",), True, True),
+    ("BepInEx/core", (), True, False),
+    ("BepInEx/patchers", (), True, False),
+    ("BepInEx/monomod", (".mm.dll",), True, False),
+    ("BepInEx/config", (), False, False),
+]
 
 ID_RE = re.compile(r"^[A-Za-z0-9_]+-[A-Za-z0-9_]+$")
 MOD_KEYS = {"id", "tier", "pin", "note", "ack"}
@@ -421,7 +447,7 @@ def _packages_for(args) -> tuple[dict, list[dict], bool]:
         pack, _, _, _, records, errors, _ = _run_resolve(args)
         if errors:
             raise Fail("cannot export: resolve reported errors")
-        packages = [{"id": r["id"], "version": r["version"]} for r in records.values()]
+        packages = [{"id": r["id"], "version": r["version"], "size": r["size"]} for r in records.values()]
     else:
         pack, _, _ = load_modlist()
         packages = load_lock()["packages"]
@@ -571,7 +597,7 @@ def _profile_dir(name: str | None) -> Path:
 
 
 def cmd_pull_config(args) -> int:
-    src = _profile_dir(args.profile) / "BepInEx" / "config"
+    src = (BOOT_PROFILE if args.boot else _profile_dir(args.profile)) / "BepInEx" / "config"
     if not src.is_dir():
         raise Fail(f"no config folder yet at {src} (launch the game once first)")
     available = {p.relative_to(src).as_posix(): p for p in src.rglob("*") if p.is_file()}
@@ -600,15 +626,27 @@ def cmd_pull_config(args) -> int:
     return 0
 
 
-LINE_RE = re.compile(r"^\[(Debug|Info|Message|Warning|Error|Fatal)\s*:\s*(.+?)\] (.*)$")
+# AsyncLoggers puts a timestamp in front of every line once it is active: "[23:31:30.8444355] [Info   :..."
+LINE_RE = re.compile(r"^(?:\[[\d:.]+\] )?\[(Debug|Info|Message|Warning|Error|Fatal)\s*:\s*(.+?)\] (.*)$")
 LOAD_FAIL_RE = re.compile(r"Skipping \[|Could not load \[|Error loading \[|missing dependenc|incompatible", re.I)
 SIGNATURES = ["TypeLoadException", "MissingMethodException", "MissingFieldException",
               "ReflectionTypeLoadException", "HarmonyException", "Could not load file or assembly",
-              "FileNotFoundException", "Failed to patch"]
+              "FileNotFoundException", "Failed to patch", "Failed to apply"]
 
 
 def cmd_scan_log(args) -> int:
-    path = Path(args.file) if args.file else _profile_dir(args.profile) / "BepInEx" / "LogOutput.log"
+    if args.file:
+        path = Path(args.file)
+    elif args.boot:
+        path = BOOT_PROFILE / "BepInEx" / "LogOutput.log"
+    else:
+        path = _profile_dir(args.profile) / "BepInEx" / "LogOutput.log"
+    failed = scan_log(path, args.max)
+    return 1 if failed and not args.no_fail else 0
+
+
+def scan_log(path: Path, max_groups: int = 25) -> bool:
+    """Print a triage of a BepInEx log. Returns True when problems were found."""
     if not path.is_file():
         raise Fail(f"no log at {path} (launch the modded game once first)")
     entries: list[list] = []
@@ -637,7 +675,7 @@ def cmd_scan_log(args) -> int:
                      and LOAD_FAIL_RE.search(e[2])]
     if load_failures:
         print(f"\nPlugins skipped or failed to load ({len(load_failures)}):")
-        for e in load_failures[: args.max]:
+        for e in load_failures[:max_groups]:
             print(f"  [{e[0]}] {e[2][:260]}")
 
     groups: dict[tuple, list] = {}
@@ -653,13 +691,13 @@ def cmd_scan_log(args) -> int:
         groups.setdefault(key, []).append(e)
     n_errors = sum(len(v) for v in groups.values())
     print(f"\nErrors: {n_errors} in {len(groups)} group(s)" + (f" (+{allowed} allowlisted)" if allowed else ""))
-    for (source, _), items in sorted(groups.items(), key=lambda kv: -len(kv[1]))[: args.max]:
+    for (source, _), items in sorted(groups.items(), key=lambda kv: -len(kv[1]))[:max_groups]:
         first = items[0]
         print(f"  x{len(items):<4} [{source}] {first[2][:240]}")
         for extra in [ln.strip() for ln in first[3] if ln.strip()][:3]:
             print(f"          {extra[:200]}")
-    if len(groups) > args.max:
-        print(f"  ... {len(groups) - args.max} more group(s); raise --max to see them")
+    if len(groups) > max_groups:
+        print(f"  ... {len(groups) - max_groups} more group(s); raise --max to see them")
 
     blob_counts = collections.Counter()
     for e in entries:
@@ -671,12 +709,345 @@ def cmd_scan_log(args) -> int:
     if blob_counts:
         print("\nBreakage signatures: " + ", ".join(f"{k} x{v}" for k, v in blob_counts.most_common()))
 
-    warn = collections.Counter(e[1] for e in entries if e[0] == "Warning")
-    print(f"\nWarnings: {sum(warn.values())}" + (" (top sources: " + ", ".join(
-        f"{s} x{n}" for s, n in warn.most_common(6)) + ")" if warn else ""))
+    warn: dict[tuple, int] = {}
+    for e in entries:
+        if e[0] == "Warning" and not any(rx.search(e[2]) for rx in allow):
+            key = (e[1], re.sub(r"\d+", "#", e[2])[:200])
+            warn[key] = warn.get(key, 0) + 1
+    print(f"\nWarnings: {sum(warn.values())} in {len(warn)} group(s) (do not fail the scan; read them once)")
+    for (source, text), n in sorted(warn.items(), key=lambda kv: -kv[1])[:max_groups]:
+        print(f"  x{n:<4} [{source}] {text}")
+    if len(warn) > max_groups:
+        print(f"  ... {len(warn) - max_groups} more group(s); raise --max to see them")
     failed = n_errors > 0 or bool(load_failures) or not complete
     print("\nRESULT: " + ("problems found" if failed else "clean boot"))
-    return 1 if failed and not args.no_fail else 0
+    return failed
+
+
+# --------------------------------------------------------------------------- local install + boot test
+
+def plan_install(pid: str, files: list[tuple[str, ...]]) -> dict[tuple[str, ...], str]:
+    """Where each file of a package lands in the profile, mirroring r2modman.
+
+    r2modman's rule installer: a folder named like a rule's last path segment (plugins, core,
+    patchers, monomod, config) is copied whole into that rule's location; any other folder is
+    descended into and its files are placed, flattened, by extension (.mm.dll -> monomod,
+    everything else -> plugins). Plugin-style locations get one sub-folder per mod.
+    The mod loader package is copied to the profile root instead.
+    """
+    if pid.lower() == LOADER_PACKAGE:
+        base = {"manifest.json", "readme.md", "icon.png"}
+        return {f: "/".join(f[1:]) for f in files
+                if len(f) > 1 and f[0] == LOADER_ROOT and not (len(f) == 2 and f[1].lower() in base)}
+
+    def location(route: str, per_mod: bool) -> str:
+        return f"{route}/{pid}" if per_mod else route
+
+    by_dirname = {route.rsplit("/", 1)[1].lower(): location(route, per_mod)
+                  for route, _, per_mod, _ in INSTALL_RULES}
+    default = next(location(route, per_mod) for route, _, per_mod, is_default in INSTALL_RULES if is_default)
+
+    def location_for_file(name: str) -> str:
+        best, best_len = default, 0
+        for route, extensions, per_mod, _ in INSTALL_RULES:
+            for ext in extensions:
+                if name.lower().endswith(ext) and len(ext) > best_len:
+                    best, best_len = location(route, per_mod), len(ext)
+        return best
+
+    plan: dict[tuple[str, ...], str] = {}
+
+    def walk(prefix: tuple[str, ...]) -> None:
+        depth = len(prefix)
+        inside = [f for f in files if f[:depth] == prefix]
+        subdirs: list[str] = []
+        for f in inside:
+            if len(f) == depth + 1:
+                plan[f] = f"{location_for_file(f[-1])}/{f[-1]}"
+            elif f[depth] not in subdirs:
+                subdirs.append(f[depth])
+        for name in subdirs:
+            dest = by_dirname.get(name.lower())
+            if dest is None:
+                walk(prefix + (name,))
+                continue
+            for f in inside:
+                if len(f) > depth + 1 and f[depth] == name:
+                    plan[f] = dest + "/" + "/".join(f[depth + 1:])
+
+    walk(())
+    return plan
+
+
+def _zip_files(zf: zipfile.ZipFile) -> dict[tuple[str, ...], zipfile.ZipInfo]:
+    out = {}
+    for info in zf.infolist():
+        name = info.filename.replace("\\", "/")
+        if name.endswith("/") or stat.S_ISLNK(info.external_attr >> 16):
+            continue
+        parts = tuple(p for p in name.split("/") if p not in ("", "."))
+        if not parts or ".." in parts or ":" in parts[0]:
+            raise Fail(f"unsafe path in package archive: {info.filename!r}")
+        out[parts] = info
+    return out
+
+
+def _download(package: dict) -> Path:
+    pid, version = package["id"], package["version"]
+    dest = PKG_CACHE / f"{pid}-{version}.zip"
+    if dest.exists() and dest.stat().st_size == package["size"]:
+        return dest
+    team, _, name = pid.partition("-")
+    url = f"https://thunderstore.io/package/download/{team}/{name}/{version}/"
+    part = dest.with_suffix(".part")
+    for attempt in range(5):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "shackpack"})
+            with urllib.request.urlopen(req, timeout=300) as resp, open(part, "wb") as f:
+                shutil.copyfileobj(resp, f, 1 << 20)   # streamed to disk, so large packages are fine
+            break
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as exc:
+            if attempt == 4:
+                raise Fail(f"download failed for {pid}-{version}: {exc}")
+            time.sleep(5 * (attempt + 1))
+    if part.stat().st_size != package["size"]:
+        raise Fail(f"{pid}-{version}: downloaded {part.stat().st_size} bytes, index says {package['size']}")
+    part.replace(dest)
+    return dest
+
+
+def install_profile(packages: list[dict], profile: Path, fresh_config: bool) -> None:
+    """Build a BepInEx profile folder from Thunderstore packages, laid out the way r2modman would."""
+    if TEST_ROOT not in profile.parents:
+        raise Fail(f"refusing to manage a profile outside {TEST_ROOT}")
+    PKG_CACHE.mkdir(parents=True, exist_ok=True)
+    missing = [p for p in packages
+               if not ((PKG_CACHE / f"{p['id']}-{p['version']}.zip").exists()
+                       and (PKG_CACHE / f"{p['id']}-{p['version']}.zip").stat().st_size == p["size"])]
+    print(f"Packages: {len(packages)} ({len(missing)} to download, {human(sum(p['size'] for p in missing))})")
+    with concurrent.futures.ThreadPoolExecutor(4) as pool:
+        list(pool.map(_download, missing))
+
+    config_dir = profile / "BepInEx" / "config"
+    saved = TEST_ROOT / "config.keep"
+    if saved.exists():
+        shutil.rmtree(saved)
+    if config_dir.is_dir() and not fresh_config:
+        shutil.move(config_dir, saved)
+    if profile.exists():
+        shutil.rmtree(profile)
+    profile.mkdir(parents=True)
+
+    n_files = 0
+    for p in sorted(packages, key=lambda p: (p["id"].lower() != LOADER_PACKAGE, p["id"].lower())):
+        with zipfile.ZipFile(PKG_CACHE / f"{p['id']}-{p['version']}.zip") as zf:
+            files = _zip_files(zf)
+            for parts, rel in plan_install(p["id"], list(files)).items():
+                target = profile / rel
+                target.parent.mkdir(parents=True, exist_ok=True)
+                with zf.open(files[parts]) as src, open(target, "wb") as out:
+                    shutil.copyfileobj(src, out, 1 << 20)
+                n_files += 1
+    if saved.exists():   # configs written by earlier boots, minus anything a package ships itself
+        for path in saved.rglob("*"):
+            if path.is_file():
+                target = config_dir / path.relative_to(saved)
+                if not target.exists():
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(path, target)
+        shutil.rmtree(saved)
+    for rel, path in _config_files():   # the pack's tuned configs always win
+        target = config_dir / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(path, target)
+    (profile / "shackpack-profile.json").write_text(json.dumps(
+        {"packages": [f"{p['id']}-{p['version']}" for p in packages]}, indent=1) + "\n")
+    print(f"Installed {len(packages)} packages ({n_files} files) -> {profile}")
+
+
+def cmd_install(args) -> int:
+    _, packages, _ = _packages_for(args)
+    install_profile(packages, BOOT_PROFILE, args.fresh_config)
+    return 0
+
+
+def _steam_root() -> Path:
+    for cand in (Path.home() / ".local/share/Steam", Path.home() / ".steam/steam", Path.home() / ".steam/root"):
+        if (cand / "steam.sh").is_file():
+            return cand.resolve()
+    raise Fail("Steam installation not found")
+
+
+def _game_dirs() -> tuple[Path, Path]:
+    """(game folder, Proton prefix folder) for Lethal Company."""
+    root = _steam_root()
+    libraries = [root]
+    vdf = root / "steamapps" / "libraryfolders.vdf"
+    if vdf.is_file():
+        libraries += [Path(m) for m in re.findall(r'"path"\s+"([^"]+)"', vdf.read_text(errors="replace"))]
+    game = None
+    prefixes: list[Path] = []
+    for lib in dict.fromkeys(p.resolve() for p in libraries):
+        candidate = lib / "steamapps" / "common" / GAME_FOLDER
+        if game is None and (candidate / GAME_EXE).is_file():
+            game = candidate
+        candidate = lib / "steamapps" / "compatdata" / STEAM_APP_ID
+        if (candidate / "pfx" / "user.reg").is_file():
+            prefixes.append(candidate)
+    if game is None:
+        raise Fail("Lethal Company is not installed in any Steam library")
+    if not prefixes:
+        raise Fail("no Proton prefix for Lethal Company yet; start the game once from Steam first")
+    # A stale prefix can be left behind in another library (seen on the Deck: one on the SD card, one in
+    # /home). Wine rewrites user.reg on every run, so the newest one is the prefix Steam really uses.
+    prefixes.sort(key=lambda c: (c / "pfx" / "user.reg").stat().st_mtime, reverse=True)
+    if len(prefixes) > 1:
+        print(f"Proton prefix: {prefixes[0]} (most recently used of {len(prefixes)})")
+    return game, prefixes[0]
+
+
+def _game_pids() -> list[int]:
+    pids = []
+    for entry in Path("/proc").iterdir():
+        if not entry.name.isdigit() or int(entry.name) == os.getpid():
+            continue
+        try:
+            if GAME_EXE.encode() in (entry / "cmdline").read_bytes():
+                pids.append(int(entry.name))
+        except OSError:
+            continue
+    return pids
+
+
+def _ensure_dll_override(compat: Path, dll: str = "winhttp") -> bool:
+    """Make Wine load the game folder's winhttp.dll (BepInEx's entry point). Same edit r2modman makes."""
+    reg = compat / "pfx" / "user.reg"
+    lines = reg.read_bytes().decode("latin-1").split("\n")
+    wanted = f'"{dll}"="native,builtin"'
+    header = "[Software\\\\Wine\\\\DllOverrides]"
+    start = next((i for i, line in enumerate(lines) if line.startswith(header)), None)
+    if start is None:
+        lines += [f"{header} {int(time.time())}", wanted, ""]
+    else:
+        begin = start + 1
+        if begin < len(lines) and lines[begin].startswith("#time="):
+            begin += 1
+        end = next((i for i in range(begin, len(lines)) if not lines[i].strip()), len(lines))
+        existing = next((i for i in range(begin, end) if lines[i].startswith(f'"{dll}"=')), None)
+        if existing is None:
+            lines.insert(end, wanted)
+        elif lines[existing].rstrip("\r") == wanted:
+            return False
+        else:
+            lines[existing] = wanted
+    backup = reg.with_name("user.reg.shackpack.bak")
+    if not backup.exists():
+        shutil.copyfile(reg, backup)
+    reg.write_bytes("\n".join(lines).encode("latin-1"))
+    return True
+
+
+def _link_loader_files(profile: Path, game: Path) -> list[Path]:
+    """Copy the profile's root files (winhttp.dll, doorstop_config.ini, ...) next to the game exe."""
+    added = []
+    for item in sorted(profile.iterdir()):
+        if not item.is_file() or item.name == "shackpack-profile.json":
+            continue
+        target = game / item.name
+        if target.exists():
+            if target.read_bytes() != item.read_bytes():
+                raise Fail(f"{target} already exists with different content; not overwriting it")
+            continue
+        shutil.copyfile(item, target)
+        added.append(target)
+    return added
+
+
+def _stop_game(grace: float = 20.0) -> None:
+    for sig in (signal.SIGTERM, signal.SIGKILL):
+        pids = _game_pids()
+        if not pids:
+            return
+        for pid in pids:
+            try:
+                os.kill(pid, sig)
+            except ProcessLookupError:
+                pass
+        deadline = time.time() + grace
+        while time.time() < deadline and _game_pids():
+            time.sleep(1)
+
+
+# The game stops at the Online / LAN choice and waits for input, so an unattended boot ends there:
+# every plugin has loaded and patched by then, but nothing that runs from the main menu onwards has.
+REACHED = "all mods loaded; idle at the Online/LAN screen"
+
+
+def cmd_boot_test(args) -> int:
+    game, compat = _game_dirs()
+    if _game_pids():
+        raise Fail("Lethal Company is already running; close it first")
+    if not args.no_install:
+        _, packages, _ = _packages_for(args)
+        install_profile(packages, BOOT_PROFILE, args.fresh_config)
+    core = BOOT_PROFILE / "BepInEx" / "core"
+    preloader = core / "BepInEx.Preloader.dll"
+    if not preloader.is_file():
+        raise Fail(f"no BepInEx preloader at {preloader}; run install first")
+
+    if _ensure_dll_override(compat):
+        print(f"Added the winhttp override to the Proton prefix (backup: {compat / 'pfx' / 'user.reg.shackpack.bak'})")
+    added = _link_loader_files(BOOT_PROFILE, game)
+    print(f"Loader files placed in the game folder: {', '.join(p.name for p in added) or 'already present'}")
+
+    version_file = BOOT_PROFILE / ".doorstop_version"
+    major = int(version_file.read_text().strip().split(".")[0]) if version_file.is_file() else 3
+    target = "Z:" + str(preloader.resolve())
+    if major > 3:
+        doorstop = ["--doorstop-enabled", "true", "--doorstop-target-assembly", target]
+    else:
+        doorstop = ["--doorstop-enable", "true", "--doorstop-target", target]
+    log = BOOT_PROFILE / "BepInEx" / "LogOutput.log"
+    log.unlink(missing_ok=True)
+    command = [str(_steam_root() / "steam.sh"), "-applaunch", STEAM_APP_ID, *doorstop]
+    print("Launching: " + " ".join(command))
+    subprocess.Popen(command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+
+    started = time.time()
+    done_at = None            # when the chainloader finished
+    last_size, last_change = -1, started
+    outcome = "timed out"
+    try:
+        while time.time() - started < args.timeout:
+            time.sleep(2)
+            now = time.time()
+            if log.is_file():
+                size = log.stat().st_size
+                if size != last_size:
+                    last_size, last_change = size, now
+                if done_at is None and b"Chainloader startup complete" in log.read_bytes():
+                    done_at = now
+                    print(f"  mods finished loading after {now - started:.0f}s; waiting for the game to settle")
+            elif now - started > args.start_timeout:
+                outcome = "BepInEx never started"
+                break
+            if now - started > 30 and not _game_pids():
+                outcome = "game exited by itself"
+                break
+            if done_at and now - done_at >= args.menu_wait and now - last_change >= args.settle:
+                outcome = REACHED
+                break
+    finally:
+        if not args.keep_open:
+            _stop_game()
+            for path in added:
+                path.unlink(missing_ok=True)
+    print(f"Boot outcome: {outcome} ({time.time() - started:.0f}s)")
+    if not log.is_file():
+        print("No BepInEx log was written: the loader did not start (DLL override or launch arguments).")
+        return 1
+    failed = scan_log(log, args.max)
+    return 1 if failed or outcome != REACHED else 0
 
 
 # --------------------------------------------------------------------------- cli
@@ -723,14 +1094,33 @@ def main(argv=None) -> int:
     p.add_argument("ids", nargs="+")
     p.set_defaults(fn=cmd_info)
 
-    p = sub.add_parser("pull-config", help="copy tuned config files from the r2modman profile into pack/config")
+    p = sub.add_parser("install", help="build the local test profile from the lock, laid out as r2modman would")
+    selection(p)
+    p.add_argument("--fresh-config", action="store_true", help="discard configs written by earlier boots")
+    p.set_defaults(fn=cmd_install)
+
+    p = sub.add_parser("boot-test", help="install, launch through Steam, wait until all mods have loaded, close, scan the log")
+    selection(p)
+    p.add_argument("--fresh-config", action="store_true", help="discard configs written by earlier boots")
+    p.add_argument("--no-install", action="store_true", help="reuse the test profile as it is")
+    p.add_argument("--keep-open", action="store_true", help="leave the game running afterwards")
+    p.add_argument("--timeout", type=int, default=420, help="give up after this many seconds")
+    p.add_argument("--start-timeout", type=int, default=150, help="seconds to wait for BepInEx to start logging")
+    p.add_argument("--menu-wait", type=int, default=30, help="seconds to keep watching after mods finish loading")
+    p.add_argument("--settle", type=int, default=15, help="seconds of log silence that count as settled")
+    p.add_argument("--max", type=int, default=25, help="error groups to print")
+    p.set_defaults(fn=cmd_boot_test)
+
+    p = sub.add_parser("pull-config", help="copy tuned config files from a profile into pack/config")
     p.add_argument("files", nargs="*", help="file names or globs to start tracking; default: refresh tracked files")
     p.add_argument("--profile", help="r2modman profile name (default: [pack].profile)")
+    p.add_argument("--boot", action="store_true", help="read from the local boot-test profile instead")
     p.set_defaults(fn=cmd_pull_config)
 
     p = sub.add_parser("scan-log", help="summarise errors in the profile's BepInEx/LogOutput.log")
     p.add_argument("--profile", help="r2modman profile name (default: [pack].profile)")
     p.add_argument("--file", help="path to a LogOutput.log (e.g. one sent by a friend)")
+    p.add_argument("--boot", action="store_true", help="read the local boot-test profile's log")
     p.add_argument("--max", type=int, default=25, help="error groups to print")
     p.add_argument("--no-fail", action="store_true", help="always exit 0")
     p.set_defaults(fn=cmd_scan_log)

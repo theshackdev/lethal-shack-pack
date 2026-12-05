@@ -4,14 +4,40 @@ Each layer in `pack/modlist.toml` goes through the same loop before the next one
 
 ## 1. Boot test (every change)
 
-1. `python3 tools/shackpack.py resolve` then `python3 tools/shackpack.py export`.
+```
+python3 tools/shackpack.py resolve
+python3 tools/shackpack.py boot-test
+```
+
+`boot-test` needs no mod manager. It downloads the locked packages into `~/.cache/shackpack`, lays them out the
+way r2modman would, starts the game through Steam with that profile, waits until every mod has loaded and the log
+has gone quiet, closes the game and prints a triage of the log. Expect `RESULT: clean boot`.
+
+**What it changes on the machine** (Linux with Proton):
+
+- Once: adds `"winhttp"="native,builtin"` to the game's Proton prefix (`pfx/user.reg`), which is what lets the
+  mod loader start. r2modman makes the same edit. A backup is written beside it as `user.reg.shackpack.bak`.
+- During the test only: copies `winhttp.dll`, `doorstop_config.ini` and `.doorstop_version` into the game folder,
+  and removes them when the game closes. The vanilla game is untouched afterwards.
+
+**What it proves, and what it does not.** The game stops at the Online / LAN choice and waits for input, so an
+unattended boot ends there. By then every plugin has loaded and applied its patches, which is where missing
+dependencies, version mismatches and failed patches show up. Nothing that runs from the main menu onwards is
+exercised; the solo checklist below covers that.
+
+Warnings do not fail the scan, but they are printed in full. Read them once per layer and record the ones that
+matter in `docs/COMPAT.md`. Harmless, understood errors go in `pack/log-allowlist.txt` with a comment saying why.
+Everything else gets fixed, or the mod goes back to the test tier.
+
+### Checking the file players install
+
+Before a release, also test the real install path once:
+
+1. `python3 tools/shackpack.py export`
 2. r2modman → Profiles → Import / Update → From file → `dist/Lethal_Shack_Pack-<version>.r2z`
    (choose "update existing profile" after the first import).
-3. Start modded and wait at the main menu for a few seconds, then quit.
+3. Start modded, wait a few seconds at the menu, quit.
 4. `python3 tools/shackpack.py scan-log` — expect `RESULT: clean boot`.
-
-Harmless, understood errors go in `pack/log-allowlist.txt` with a comment saying why. Everything else gets fixed
-or the mod goes back to the test tier.
 
 ## 2. Solo checklist
 
@@ -70,8 +96,9 @@ asset-bundle cache inside the game folder.
 ## Trying a test-tier mod
 
 ```
-python3 tools/shackpack.py export --with-test Team-Name
+python3 tools/shackpack.py boot-test --with-test Team-Name
 ```
 
-This writes a separate `…-trial.r2z` with its own profile name, so the main profile stays clean. If the mod
-passes, change its `tier` to `"use"` (or remove the `tier` key) and record the outcome in `docs/COMPAT.md`.
+The trial uses the same local test profile and leaves the lock file alone. If the mod passes, change its `tier`
+to `"use"` (or remove the `tier` key) and record the outcome in `docs/COMPAT.md`. To hand a trial build to
+someone else, `export --with-test Team-Name` writes a separate `…-trial.r2z` with its own profile name.
