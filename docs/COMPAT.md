@@ -9,7 +9,7 @@ Status: **open** = not yet tested in this pack · **confirmed** = reproduced her
 
 | Mods | Issue | Source | Handling | Status |
 |---|---|---|---|---|
-| LethalCasino on v81 | Throws on load without a patch | Casino_v81_Patch page | Ship `lethal_coder-Casino_v81_Patch` | open |
+| LethalCasino on v81 | Throws on load without a patch | Casino_v81_Patch page | Ship `lethal_coder-Casino_v81_Patch`. Trial boot 2026-12-05: loads with the patch, no errors up to the main menu; the casino itself is not yet checked in a game | open |
 | LethalCasinoPlus + LethalCasino_Extended | Overlapping games (Mines, Crash, Plinko) | package descriptions | Ship one; Plus is the default | open |
 | 2-Story Ship + Wider Ship | Most Wider Ship config is ignored | Wider Ship README | Configure through 2-Story only | open |
 | 2-Story Ship + ShipWindows | Windows misplaced | 2-Story README | Reset ShipWindows config, no vanilla mode, `Don't Move Posters = true` | open |
@@ -62,7 +62,19 @@ Warnings that do not stop the game from loading but say something about how mods
 | foundation | `EntranceTeleport search called with inactive objects, probably will cause incompatibility!` | LethalPerformance | One line at startup; which mod triggers it is not yet known | Revisit if facility entrances misbehave | open |
 | foundation | `KickPlayer failed to add reason` | LethalFixes | Not investigated; appears limited to the text shown when a player is kicked | Revisit in the multiplayer test | open |
 | qol | `AccessTools.GetTypesFromAssembly: assembly com.github.teamxiaolan.dawnlib … ReflectionTypeLoadException` | HarmonyX | DawnLib's optional compatibility classes for LCBetterSaves and WeatherRegistry cannot load while those mods are absent. Appears once a mod looks a type up by name. The rest of DawnLib loads | Allowlisted in `pack/log-allowlist.txt` | resolved |
+| casino | `Asset bundle not found at: …\LuckyLotteryTicket\lotteryticket` | Lucky Lottery Ticket 1.1.0 | The package ships no asset bundle; the mod then builds its ticket in code, which is its documented fallback. The install layout matches what r2modman produces | None needed; confirm the ticket spawns and scratches in a game | open |
 | qol | `Attempted to create a new ReservedItemSlotData (lockpicker) with the same priority as: key. Adjusting priority` | ReservedItemSlotCore | ReservedKeySlot registers two slots with the same priority; the core renumbers one | None needed; check slot order in a game | open |
+
+## Trial boots of layers that are not enabled yet
+
+Run ahead of time to catch load errors early. "Clean" means no errors up to the main menu; nothing here has been
+checked inside a game, which matters most for the ship.
+
+| Date | Selection | Result |
+|---|---|---|
+| 2026-12-05 | foundation + qol + ship (2-Story Ship, ShipWindows, Utility Furniture, ShipHatch) | 65 packages, 55 plugins, clean |
+| 2026-12-05 | the same + Wider Ship, Second Exterior Ship Ladder Fix, ShipBoundaryFix | 68 packages, 58 plugins, clean |
+| 2026-12-05 | foundation + qol + ship + casino (all "use" mods) | 76 packages, 69 plugins, clean; main menu after 44 s |
 
 ## Things likely to need a bridge (not yet reproduced)
 
