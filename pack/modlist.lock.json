@@ -13,6 +13,15 @@
    "required_by": []
   },
   {
+   "id": "AllToasters-SpectateEnemies",
+   "version": "2.9.1",
+   "direct": true,
+   "layer": "qol",
+   "tier": "use",
+   "size": 103468,
+   "required_by": []
+  },
+  {
    "id": "BepInEx-BepInExPack",
    "version": "5.4.2305",
    "direct": true,
@@ -21,33 +30,48 @@
    "size": 669238,
    "required_by": [
     "AinaVT-LethalConfig",
+    "AllToasters-SpectateEnemies",
     "ButteryStancakes-ButteryFixes",
     "ButteryStancakes-Chameleon",
     "ButteryStancakes-EnemySoundFixes",
     "ButteryStancakes-JetpackFixes",
     "ButteryStancakes-MaskFixes",
     "ButteryStancakes-SpawnCycleFixes",
+    "Davesco-ClickableTerminal",
+    "Davesco-CorrectControllerIcon",
     "Dev1A3-LethalFixes",
     "DiFFoZ-BepInEx_Faster_Load_AssetBundles_Patcher",
     "DiFFoZ-HarmonyXTranspilerFix",
     "DiFFoZ-LethalPerformance",
+    "EliteMasterEric-Coroner",
     "Evaisa-LethalLib",
+    "FlipMods-ReservedFlashlightSlot",
+    "FlipMods-ReservedItemSlotCore",
+    "FlipMods-ReservedSprayPaintSlot",
+    "FlipMods-ReservedWalkieSlot",
+    "FlipMods-ReservedWeaponSlot",
+    "FlipMods-TooManyEmotes",
     "Hamunii-AutoHookGenPatcher",
     "Hamunii-DetourContext_Dispose_Fix",
     "Hardy-LCMaxSoundsFix",
     "IAmBatby-LethalLevelLoader",
     "LethalCompanyModding-LCUltrawide_Community",
+    "LethalCompanyModding-ShipInventoryUpdated",
     "LethalCompanyModding-VertexLibrary",
     "NotAtomicBomb-TerminalApi",
+    "RogueCodes-ReservedKeySlot",
     "Rune580-LethalCompany_InputUtils",
     "Scoops-LethalSponge",
     "Sigurd-CSync",
     "TeamXiaolan-DawnLib",
+    "Verity-TooManySuits",
     "WhiteSpike-Interactive_Terminal_API",
     "Zaggy1024-PathfindingLagFix",
     "Zaggy1024-PathfindingLib",
+    "coderCleric-Poltergeist",
     "fumiko-CullFactory",
     "loaforc-loaforcsSoundAPI",
+    "malco-Lategame_Upgrades",
     "mattymatty-AdditionalNetworking",
     "mattymatty-AsyncLoggers",
     "mattymatty-LobbyControl",
@@ -55,7 +79,9 @@
     "mattymatty-MonkeyInjectionLibrary",
     "mrov-MrovLib",
     "notnotnotswipez-MoreCompany",
-    "xilophor-LethalNetworkAPI"
+    "x753-More_Suits",
+    "xilophor-LethalNetworkAPI",
+    "xilophor-StaticNetcodeLib"
    ]
   },
   {
@@ -113,6 +139,33 @@
    "required_by": []
   },
   {
+   "id": "coderCleric-Poltergeist",
+   "version": "1.2.12",
+   "direct": true,
+   "layer": "qol",
+   "tier": "use",
+   "size": 854679,
+   "required_by": []
+  },
+  {
+   "id": "Davesco-ClickableTerminal",
+   "version": "0.2.0",
+   "direct": true,
+   "layer": "qol",
+   "tier": "use",
+   "size": 167822,
+   "required_by": []
+  },
+  {
+   "id": "Davesco-CorrectControllerIcon",
+   "version": "0.1.0",
+   "direct": true,
+   "layer": "qol",
+   "tier": "use",
+   "size": 52085,
+   "required_by": []
+  },
+  {
    "id": "Dev1A3-LethalFixes",
    "version": "1.3.3",
    "direct": true,
@@ -151,6 +204,15 @@
    "required_by": []
   },
   {
+   "id": "EliteMasterEric-Coroner",
+   "version": "2.4.2",
+   "direct": true,
+   "layer": "qol",
+   "tier": "use",
+   "size": 119644,
+   "required_by": []
+  },
+  {
    "id": "Evaisa-FixPluginTypesSerialization",
    "version": "1.1.4",
    "direct": false,
@@ -171,7 +233,8 @@
    "tier": null,
    "size": 48862,
    "required_by": [
-    "Evaisa-LethalLib"
+    "Evaisa-LethalLib",
+    "malco-Lategame_Upgrades"
    ]
   },
   {
@@ -181,6 +244,69 @@
    "layer": "foundation",
    "tier": "use",
    "size": 585539,
+   "required_by": [
+    "LethalCompanyModding-ShipInventoryUpdated",
+    "malco-Lategame_Upgrades"
+   ]
+  },
+  {
+   "id": "FlipMods-ReservedFlashlightSlot",
+   "version": "2.0.10",
+   "direct": true,
+   "layer": "qol",
+   "tier": "use",
+   "size": 32222,
+   "required_by": []
+  },
+  {
+   "id": "FlipMods-ReservedItemSlotCore",
+   "version": "2.0.55",
+   "direct": true,
+   "layer": "qol",
+   "tier": "use",
+   "size": 71834,
+   "required_by": [
+    "FlipMods-ReservedFlashlightSlot",
+    "FlipMods-ReservedSprayPaintSlot",
+    "FlipMods-ReservedWalkieSlot",
+    "FlipMods-ReservedWeaponSlot",
+    "RogueCodes-ReservedKeySlot"
+   ]
+  },
+  {
+   "id": "FlipMods-ReservedSprayPaintSlot",
+   "version": "1.1.3",
+   "direct": true,
+   "layer": "qol",
+   "tier": "use",
+   "size": 32796,
+   "required_by": []
+  },
+  {
+   "id": "FlipMods-ReservedWalkieSlot",
+   "version": "2.0.7",
+   "direct": true,
+   "layer": "qol",
+   "tier": "use",
+   "size": 28932,
+   "required_by": []
+  },
+  {
+   "id": "FlipMods-ReservedWeaponSlot",
+   "version": "1.1.5",
+   "direct": true,
+   "layer": "qol",
+   "tier": "use",
+   "size": 34506,
+   "required_by": []
+  },
+  {
+   "id": "FlipMods-TooManyEmotes",
+   "version": "2.3.17",
+   "direct": true,
+   "layer": "qol",
+   "tier": "use",
+   "size": 124301815,
    "required_by": []
   },
   {
@@ -244,6 +370,15 @@
    "required_by": []
   },
   {
+   "id": "LethalCompanyModding-ShipInventoryUpdated",
+   "version": "2.0.10",
+   "direct": true,
+   "layer": "qol",
+   "tier": "use",
+   "size": 1065877,
+   "required_by": []
+  },
+  {
    "id": "LethalCompanyModding-VertexLibrary",
    "version": "1.1.0",
    "direct": false,
@@ -271,8 +406,18 @@
    "tier": null,
    "size": 568667,
    "required_by": [
-    "xilophor-LethalNetworkAPI"
+    "xilophor-LethalNetworkAPI",
+    "xilophor-StaticNetcodeLib"
    ]
+  },
+  {
+   "id": "malco-Lategame_Upgrades",
+   "version": "3.14.3",
+   "direct": true,
+   "layer": "qol",
+   "tier": "use",
+   "size": 25812809,
+   "required_by": []
   },
   {
    "id": "mattymatty-AdditionalNetworking",
@@ -373,6 +518,15 @@
    "required_by": []
   },
   {
+   "id": "RogueCodes-ReservedKeySlot",
+   "version": "2.0.0",
+   "direct": true,
+   "layer": "qol",
+   "tier": "use",
+   "size": 26129,
+   "required_by": []
+  },
+  {
    "id": "Rune580-LethalCompany_InputUtils",
    "version": "0.7.14",
    "direct": true,
@@ -380,7 +534,12 @@
    "tier": "use",
    "size": 301927,
    "required_by": [
-    "WhiteSpike-Interactive_Terminal_API"
+    "AllToasters-SpectateEnemies",
+    "Davesco-CorrectControllerIcon",
+    "FlipMods-TooManyEmotes",
+    "WhiteSpike-Interactive_Terminal_API",
+    "coderCleric-Poltergeist",
+    "malco-Lategame_Upgrades"
    ]
   },
   {
@@ -399,7 +558,11 @@
    "layer": "foundation",
    "tier": "use",
    "size": 73981,
-   "required_by": []
+   "required_by": [
+    "LethalCompanyModding-ShipInventoryUpdated",
+    "coderCleric-Poltergeist",
+    "malco-Lategame_Upgrades"
+   ]
   },
   {
    "id": "TeamXiaolan-DawnLib",
@@ -411,13 +574,36 @@
    "required_by": []
   },
   {
+   "id": "Verity-TooManySuits",
+   "version": "2.0.4",
+   "direct": true,
+   "layer": "qol",
+   "tier": "use",
+   "size": 186248,
+   "required_by": []
+  },
+  {
    "id": "WhiteSpike-Interactive_Terminal_API",
    "version": "1.3.3",
    "direct": true,
    "layer": "foundation",
    "tier": "use",
    "size": 48746,
-   "required_by": []
+   "required_by": [
+    "LethalCompanyModding-ShipInventoryUpdated",
+    "malco-Lategame_Upgrades"
+   ]
+  },
+  {
+   "id": "x753-More_Suits",
+   "version": "1.5.4",
+   "direct": true,
+   "layer": "qol",
+   "tier": "use",
+   "size": 10055646,
+   "required_by": [
+    "Verity-TooManySuits"
+   ]
   },
   {
    "id": "xilophor-LethalNetworkAPI",
@@ -427,6 +613,17 @@
    "tier": "use",
    "size": 79986,
    "required_by": []
+  },
+  {
+   "id": "xilophor-StaticNetcodeLib",
+   "version": "1.2.0",
+   "direct": false,
+   "layer": null,
+   "tier": null,
+   "size": 39819,
+   "required_by": [
+    "EliteMasterEric-Coroner"
+   ]
   },
   {
    "id": "Zaggy1024-PathfindingLagFix",

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.0 (unreleased)
+
+- New layer: reserved item slots (flashlight, walkie, weapon, spray paint, key), ship storage chute, Lategame
+  Upgrades, a terminal you can drive with a controller, correct controller button icons, emotes, cause-of-death
+  reports, spectating enemies, ghosts for dead players, extra suits.
+- Left out for now: BetterUtilitySlot, which fails next to DawnLib (see `docs/COMPAT.md`).
+
+Tested: automated boot to the main menu on a Steam Deck. All 49 plugins load with no errors.
+Not tested yet: anything inside a lobby, importing the `.r2z` into r2modman, multiplayer.
+
 ## 0.1.0 — 2026-12-05
 
 Pre-release. Foundation only: this build makes the game faster and lets more than four players join, and adds no

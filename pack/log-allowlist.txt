@@ -1,2 +1,14 @@
 # Regular expressions (one per line) for log errors that are understood and harmless.
 # Each entry needs a comment above it saying which mod causes it and why it is safe to ignore.
+
+# HarmonyX, about DawnLib. DawnLib carries optional compatibility classes for LCBetterSaves and WeatherRegistry;
+# when those mods are not installed the classes cannot load, and any mod that asks Harmony to look a type up by
+# name gets this warning once. The rest of DawnLib loads normally. Seen with DawnLib 0.9.27.
+AccessTools\.GetTypesFromAssembly: assembly com\.github\.teamxiaolan\.dawnlib,
+
+# InjectionLibrary, about AdditionalNetworking, Matty's Fixes and DawnLib: they use an older way of declaring
+# injected interfaces. Works today; tracked in docs/COMPAT.md so an InjectionLibrary update gets re-tested.
+does not have a InjectionIdentifierAttribute, this is deprecated behavior
+
+# loaforcsSoundAPI: no sound packs yet (true until a content layer adds one), and its own "about to freeze" notice.
+No sound-packs were found to load|^The game will freeze for a moment

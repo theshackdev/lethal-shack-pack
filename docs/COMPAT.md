@@ -25,12 +25,20 @@ Status: **open** = not yet tested in this pack · **confirmed** = reproduced her
 | HotbarPlus + ReservedItemSlotCore | Wrong hotbar size after ship reset on old versions | ReservedItemSlotCore changelog | Keep both on latest; HotbarPlus is test tier | open |
 | LC_API (old dependency) | Causes lag with LethalCasino | LethalCasino README | Nothing in the pack may depend on LC_API | resolved |
 
+## Conflicts found by our own testing
+
+| Mods | Issue | How it was pinned down | Handling | Status |
+|---|---|---|---|---|
+| BetterUtilitySlot 1.0.6 + DawnLib 0.9.27 | BetterUtilitySlot throws while starting: `Expected exactly one v81 DestroyItemInSlot HUD icon access, found 0`. DawnLib rewrites `PlayerControllerB.DestroyItemInSlot` first, so the code BetterUtilitySlot looks for is gone, and its remaining patches are never applied | Three trial boots on 2026-12-05: BetterUtilitySlot alone is clean; with only DawnLib added it fails; with the whole foundation layer it fails the same way | BetterUtilitySlot moved to the test tier. The reserved weapon and key slots cover shovels and keys; ammo stays in the normal hotbar. No public issue tracker is listed for BetterUtilitySlot, so nothing has been reported upstream. A bridge is possible but not worth it yet | resolved |
+
 ## Unproven on v81 (test tier)
 
 | Mod | Why it is on trial | Fallback |
 |---|---|---|
 | mborsh-Wider_Ship_Mod | Last updated before v80 | mrov-BiggerShip |
-| FlipMods-HotbarPlus | Built for v73; overlaps the vanilla utility slot; non-host hotkey bugs | Reserved slots + vanilla utility slot |
+| FlipMods-HotbarPlus | Built for v73; overlaps the vanilla utility slot; non-host hotkey bugs. Trial boot 2026-12-05: loads next to the inventory layer with no errors, up to the main menu. Not yet checked in a game | Reserved slots + vanilla utility slot |
+| Toxc-ControllerTerminalKeyboard | Alternative to ClickableTerminal. Trial boot 2026-12-05: loads with no errors. Not yet checked in a game | ClickableTerminal |
+| ZaboomafooW-BetterUtilitySlot | Fails next to DawnLib (see "Conflicts found by our own testing") | Reserved weapon and key slots |
 | XuXiaolan-CodeRebirth | Deprecated by its author (Sept 2026); open multiplayer-loading issue | Leave out |
 | Interiors not rebuilt for v80 (Scoopy's Variety, Starlancer Warehouse, Rosie's Sector-0) | LethalLevelLoader cannot load them as-is | Try `Zaggy1024-DunGenReferenceFixer`, else leave out |
 | Piggy-LC_Office | Deprecated, and its unofficial v81 fix is no longer listed on Thunderstore | Left out |
@@ -53,6 +61,8 @@ Warnings that do not stop the game from loading but say something about how mods
 | foundation | `does not have a InjectionIdentifierAttribute, this is deprecated behavior` (×3) | InjectionLibrary, about AdditionalNetworking, Matty's Fixes and DawnLib | Works today; a future InjectionLibrary release will drop support | Do not move InjectionLibrary to a new version without re-running the boot test | open |
 | foundation | `EntranceTeleport search called with inactive objects, probably will cause incompatibility!` | LethalPerformance | One line at startup; which mod triggers it is not yet known | Revisit if facility entrances misbehave | open |
 | foundation | `KickPlayer failed to add reason` | LethalFixes | Not investigated; appears limited to the text shown when a player is kicked | Revisit in the multiplayer test | open |
+| qol | `AccessTools.GetTypesFromAssembly: assembly com.github.teamxiaolan.dawnlib … ReflectionTypeLoadException` | HarmonyX | DawnLib's optional compatibility classes for LCBetterSaves and WeatherRegistry cannot load while those mods are absent. Appears once a mod looks a type up by name. The rest of DawnLib loads | Allowlisted in `pack/log-allowlist.txt` | resolved |
+| qol | `Attempted to create a new ReservedItemSlotData (lockpicker) with the same priority as: key. Adjusting priority` | ReservedItemSlotCore | ReservedKeySlot registers two slots with the same priority; the core renumbers one | None needed; check slot order in a game | open |
 
 ## Things likely to need a bridge (not yet reproduced)
 
@@ -65,5 +75,6 @@ Warnings that do not stop the game from loading but say something about how mods
 | Date | Build | Measurement |
 |---|---|---|
 | 2026-12-05 | foundation layer (42 packages, 31 MB) | All mods loaded 20–24 s after launch (desktop mode, game on the SD card) |
+| 2026-12-05 | foundation + qol (59 packages, 187 MB) | All mods loaded after 22 s, main menu open after 34 s |
 
 _Still to measure: frame rate on a heavy moon, landing load time, peak RAM, disk used by the asset-bundle cache._

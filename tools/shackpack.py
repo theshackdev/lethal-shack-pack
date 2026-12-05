@@ -187,22 +187,47 @@ def load_modlist():
     return pack, layers, mods
 
 
-def select(mods, all_layers: bool, with_test: list[str]):
-    """Mods that go into the pack: enabled layers, tier 'use', plus named test-tier mods."""
+def select(mods, all_layers: bool, with_test: list[str], layers=None, add=(), without=()):
+    """Mods that go into the pack: enabled layers, tier 'use', plus named test-tier mods.
+
+    For trials and bisecting: `layers` replaces the set of enabled layers, `add` pulls in single
+    mods from any layer or tier, `without` leaves mods out (unless something else depends on them).
+    """
     known = {m["id"] for m in mods}
-    unknown = set(with_test) - {"all"} - known
-    if unknown:
-        raise Fail(f"--with-test: not in modlist.toml: {', '.join(sorted(unknown))}")
+    for flag, ids in (("--with-test", set(with_test) - {"all"}), ("--without", set(without))):
+        if ids - known:
+            raise Fail(f"{flag}: not in modlist.toml: {', '.join(sorted(ids - known))}")
+    adhoc = [mid for mid in dict.fromkeys(add) if mid not in known]    # any Thunderstore mod can be tried
+    for mid in adhoc:
+        if not ID_RE.match(mid):
+            raise Fail(f"--add: '{mid}' is not a Team-Name id")
+    if layers is not None:
+        layers = set(layers) - {"none"}          # "--layers none --add X" tests X with nothing around it
+        unknown = layers - {m["layer"] for m in mods}
+        if unknown:
+            raise Fail(f"--layers: no such layer: {', '.join(sorted(unknown))}")
     chosen = []
     for m in mods:
-        if not (all_layers or m["layer_enabled"]):
+        if m["id"] in without:
+            continue
+        if m["id"] in add:
+            chosen.append(m)
+            continue
+        in_layer = all_layers or (m["layer"] in layers if layers is not None else m["layer_enabled"])
+        if not in_layer:
             if m["id"] in with_test:
-                print(f"note: {m['id']} is in layer '{m['layer']}', which is not enabled; skipped")
+                print(f"note: {m['id']} is in layer '{m['layer']}', which is not selected; use --add to force it")
             continue
         if m["tier"] == "test" and not ("all" in with_test or m["id"] in with_test):
             continue
         chosen.append(m)
+    chosen += [{"id": mid, "tier": "use", "layer": "trial", "layer_enabled": True} for mid in adhoc]
     return chosen
+
+
+def _is_trial(args) -> bool:
+    """True when the selection differs from what modlist.toml ships, so nothing permanent is written."""
+    return bool(args.all_layers or args.with_test or args.layers is not None or args.add or args.without)
 
 
 def load_lock() -> dict:
@@ -380,7 +405,7 @@ def _run_resolve(args, quiet=False):
     index = load_index()
     pkgs = index["packages"]
     pack, layers, mods = load_modlist()
-    selected = select(mods, args.all_layers, args.with_test)
+    selected = select(mods, args.all_layers, args.with_test, args.layers, args.add, args.without)
     locked = {p["id"]: p["version"] for p in load_lock()["packages"]}
     update = "all" if "all" in args.update else set(args.update)
     records, errors, warnings, notes = resolve(pkgs, pack, selected, locked, update)
@@ -397,7 +422,7 @@ def _run_resolve(args, quiet=False):
 
 def cmd_resolve(args) -> int:
     pack, layers, mods, pkgs, records, errors, _ = _run_resolve(args)
-    trial = args.all_layers or bool(args.with_test)
+    trial = _is_trial(args)
     if errors:
         print(f"{len(errors)} error(s); nothing written.")
         return 1
@@ -442,7 +467,7 @@ def _config_files() -> list[tuple[str, Path]]:
 
 def _packages_for(args) -> tuple[dict, list[dict], bool]:
     """(pack, [{id, version}], trial). From the lock, or a fresh resolve for a trial selection."""
-    trial = args.all_layers or bool(args.with_test)
+    trial = _is_trial(args)
     if trial:
         pack, _, _, _, records, errors, _ = _run_resolve(args)
         if errors:
@@ -454,6 +479,35 @@ def _packages_for(args) -> tuple[dict, list[dict], bool]:
         if not packages:
             raise Fail("lock file is empty. Run: python3 tools/shackpack.py resolve")
     return pack, sorted(packages, key=lambda p: p["id"].lower()), trial
+
+
+def _helper_ids(pack: dict) -> list[str]:
+    return [raw if isinstance(raw, str) else str(raw.get("id", "")) for raw in pack.get("boot_helpers", [])]
+
+
+def _with_helpers(pack: dict, packages: list[dict]) -> tuple[list[dict], list[str]]:
+    """Add the mods named in [pack].boot_helpers: test-only tools for boot-test, never shipped.
+
+    They are resolved on top of the given package list, so the lock stays the authority for
+    everything the pack itself contains.
+    """
+    have = {p["id"] for p in packages}
+    helpers = []
+    for raw in pack.get("boot_helpers", []):
+        mod = {"id": raw} if isinstance(raw, str) else dict(raw)
+        if not ID_RE.match(str(mod.get("id", ""))):
+            raise Fail(f"modlist.toml: boot_helpers entry '{mod.get('id')}' is not a Team-Name id")
+        if mod["id"] not in have:
+            helpers.append({**mod, "tier": "use", "layer": "boot helper", "layer_enabled": True})
+    if not helpers:
+        return packages, []
+    locked = {p["id"]: p["version"] for p in packages}
+    records, errors, _, _ = resolve(load_index()["packages"], pack, helpers, locked, set())
+    if errors:
+        raise Fail("boot helpers: " + "; ".join(errors))
+    extra = [{"id": r["id"], "version": r["version"], "size": r["size"]}
+             for r in records.values() if r["id"] not in have]
+    return sorted(packages + extra, key=lambda p: p["id"].lower()), [h["id"] for h in helpers]
 
 
 def cmd_export(args) -> int:
@@ -703,6 +757,8 @@ def scan_log(path: Path, max_groups: int = 25) -> bool:
     for e in entries:
         if e[0] in ("Error", "Fatal", "Warning"):
             text = e[2] + " " + " ".join(e[3][:4])
+            if any(rx.search(text) for rx in allow):
+                continue
             for sig in SIGNATURES:
                 if sig in text:
                     blob_counts[sig] += 1
@@ -710,11 +766,17 @@ def scan_log(path: Path, max_groups: int = 25) -> bool:
         print("\nBreakage signatures: " + ", ".join(f"{k} x{v}" for k, v in blob_counts.most_common()))
 
     warn: dict[tuple, int] = {}
+    warn_allowed = 0
     for e in entries:
-        if e[0] == "Warning" and not any(rx.search(e[2]) for rx in allow):
-            key = (e[1], re.sub(r"\d+", "#", e[2])[:200])
-            warn[key] = warn.get(key, 0) + 1
-    print(f"\nWarnings: {sum(warn.values())} in {len(warn)} group(s) (do not fail the scan; read them once)")
+        if e[0] != "Warning":
+            continue
+        if any(rx.search(e[2]) for rx in allow):
+            warn_allowed += 1
+            continue
+        key = (e[1], re.sub(r"\d+", "#", e[2])[:200])
+        warn[key] = warn.get(key, 0) + 1
+    print(f"\nWarnings: {sum(warn.values())} in {len(warn)} group(s)"
+          + (f" (+{warn_allowed} allowlisted)" if warn_allowed else "") + " - these do not fail the scan")
     for (source, text), n in sorted(warn.items(), key=lambda kv: -kv[1])[:max_groups]:
         print(f"  x{n:<4} [{source}] {text}")
     if len(warn) > max_groups:
@@ -865,9 +927,17 @@ def install_profile(packages: list[dict], profile: Path, fresh_config: bool) -> 
     print(f"Installed {len(packages)} packages ({n_files} files) -> {profile}")
 
 
+def _boot_packages(args) -> list[dict]:
+    pack, packages, _ = _packages_for(args)
+    if not args.no_helpers:
+        packages, helpers = _with_helpers(pack, packages)
+        if helpers:
+            print(f"Boot helpers (test only, never part of the pack): {', '.join(helpers)}")
+    return packages
+
+
 def cmd_install(args) -> int:
-    _, packages, _ = _packages_for(args)
-    install_profile(packages, BOOT_PROFILE, args.fresh_config)
+    install_profile(_boot_packages(args), BOOT_PROFILE, args.fresh_config)
     return 0
 
 
@@ -978,9 +1048,15 @@ def _stop_game(grace: float = 20.0) -> None:
             time.sleep(1)
 
 
-# The game stops at the Online / LAN choice and waits for input, so an unattended boot ends there:
-# every plugin has loaded and patched by then, but nothing that runs from the main menu onwards has.
-REACHED = "all mods loaded; idle at the Online/LAN screen"
+# Left alone, the game stops at the Online / LAN choice and waits for input: every plugin has loaded
+# and patched by then, but nothing that runs from the main menu onwards has. A boot helper that
+# skips that screen (see [pack].boot_helpers) takes the test on to the main menu, where the
+# level loaders register their content.
+AT_LAUNCH = "all mods loaded; idle at the Online/LAN screen"
+AT_MENU = "reached the main menu"
+NO_MENU = "mods loaded, but the main menu never opened"
+MENU_MARKERS = (b"week num:",                 # vanilla: the main menu asking for the weekly challenge moon
+                b"Unlocking Main Menu")       # LethalLevelLoader, once custom content is processed
 
 
 def cmd_boot_test(args) -> int:
@@ -988,8 +1064,9 @@ def cmd_boot_test(args) -> int:
     if _game_pids():
         raise Fail("Lethal Company is already running; close it first")
     if not args.no_install:
-        _, packages, _ = _packages_for(args)
-        install_profile(packages, BOOT_PROFILE, args.fresh_config)
+        install_profile(_boot_packages(args), BOOT_PROFILE, args.fresh_config)
+    helpers = [h for h in _helper_ids(load_modlist()[0]) if (BOOT_PROFILE / "BepInEx" / "plugins" / h).is_dir()]
+    expect_menu = bool(helpers)
     core = BOOT_PROFILE / "BepInEx" / "core"
     preloader = core / "BepInEx.Preloader.dll"
     if not preloader.is_file():
@@ -1015,6 +1092,7 @@ def cmd_boot_test(args) -> int:
 
     started = time.time()
     done_at = None            # when the chainloader finished
+    menu_at = None            # when the main menu opened
     last_size, last_change = -1, started
     outcome = "timed out"
     try:
@@ -1025,18 +1103,30 @@ def cmd_boot_test(args) -> int:
                 size = log.stat().st_size
                 if size != last_size:
                     last_size, last_change = size, now
-                if done_at is None and b"Chainloader startup complete" in log.read_bytes():
-                    done_at = now
-                    print(f"  mods finished loading after {now - started:.0f}s; waiting for the game to settle")
+                    data = log.read_bytes()
+                    if done_at is None and b"Chainloader startup complete" in data:
+                        done_at = now
+                        print(f"  mods finished loading after {now - started:.0f}s")
+                    if done_at and menu_at is None and any(marker in data for marker in MENU_MARKERS):
+                        menu_at = now
+                        print(f"  main menu opened after {now - started:.0f}s; waiting for it to settle")
             elif now - started > args.start_timeout:
                 outcome = "BepInEx never started"
                 break
             if now - started > 30 and not _game_pids():
                 outcome = "game exited by itself"
                 break
-            if done_at and now - done_at >= args.menu_wait and now - last_change >= args.settle:
-                outcome = REACHED
+            quiet = now - last_change >= args.settle
+            if menu_at and now - menu_at >= args.menu_wait and quiet:
+                outcome = AT_MENU
                 break
+            if done_at and not menu_at and quiet:
+                if not expect_menu and now - done_at >= args.menu_wait:
+                    outcome = AT_LAUNCH
+                    break
+                if expect_menu and now - done_at >= args.menu_timeout:
+                    outcome = NO_MENU
+                    break
     finally:
         if not args.keep_open:
             _stop_game()
@@ -1047,7 +1137,9 @@ def cmd_boot_test(args) -> int:
         print("No BepInEx log was written: the loader did not start (DLL override or launch arguments).")
         return 1
     failed = scan_log(log, args.max)
-    return 1 if failed or outcome != REACHED else 0
+    if outcome == AT_LAUNCH:
+        print("Note: nothing from the main menu onwards was exercised (no boot helper installed).")
+    return 1 if failed or outcome not in (AT_MENU, AT_LAUNCH) else 0
 
 
 # --------------------------------------------------------------------------- cli
@@ -1060,6 +1152,12 @@ def main(argv=None) -> int:
         p.add_argument("--all-layers", action="store_true", help="treat every layer as enabled (validation/trials)")
         p.add_argument("--with-test", nargs="+", default=[], metavar="ID",
                        help="also include these test-tier mods, or 'all'")
+        p.add_argument("--layers", nargs="+", metavar="LAYER",
+                       help="use exactly these layers instead of the enabled ones, or 'none' (trials, bisecting)")
+        p.add_argument("--add", nargs="+", default=[], metavar="ID",
+                       help="also include these mods, whatever their layer or tier (they need not be in modlist.toml)")
+        p.add_argument("--without", nargs="+", default=[], metavar="ID",
+                       help="leave these mods out (a dependency of another mod still comes back)")
         p.add_argument("--update", nargs="+", default=[], metavar="ID",
                        help="move these packages (or 'all') to their latest version instead of the locked one")
 
@@ -1097,16 +1195,21 @@ def main(argv=None) -> int:
     p = sub.add_parser("install", help="build the local test profile from the lock, laid out as r2modman would")
     selection(p)
     p.add_argument("--fresh-config", action="store_true", help="discard configs written by earlier boots")
+    p.add_argument("--no-helpers", action="store_true", help="leave out the [pack].boot_helpers mods")
     p.set_defaults(fn=cmd_install)
 
-    p = sub.add_parser("boot-test", help="install, launch through Steam, wait until all mods have loaded, close, scan the log")
+    p = sub.add_parser("boot-test", help="install, launch through Steam, wait for the main menu, close, scan the log")
     selection(p)
     p.add_argument("--fresh-config", action="store_true", help="discard configs written by earlier boots")
     p.add_argument("--no-install", action="store_true", help="reuse the test profile as it is")
+    p.add_argument("--no-helpers", action="store_true", help="leave out the [pack].boot_helpers mods")
     p.add_argument("--keep-open", action="store_true", help="leave the game running afterwards")
     p.add_argument("--timeout", type=int, default=420, help="give up after this many seconds")
     p.add_argument("--start-timeout", type=int, default=150, help="seconds to wait for BepInEx to start logging")
-    p.add_argument("--menu-wait", type=int, default=30, help="seconds to keep watching after mods finish loading")
+    p.add_argument("--menu-wait", type=int, default=30,
+                   help="seconds to keep watching once the main menu (or the Online/LAN screen) is up")
+    p.add_argument("--menu-timeout", type=int, default=150,
+                   help="seconds to wait for the main menu after mods finish loading")
     p.add_argument("--settle", type=int, default=15, help="seconds of log silence that count as settled")
     p.add_argument("--max", type=int, default=25, help="error groups to print")
     p.set_defaults(fn=cmd_boot_test)

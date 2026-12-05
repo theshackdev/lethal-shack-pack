@@ -20,10 +20,25 @@ has gone quiet, closes the game and prints a triage of the log. Expect `RESULT: 
 - During the test only: copies `winhttp.dll`, `doorstop_config.ini` and `.doorstop_version` into the game folder,
   and removes them when the game closes. The vanilla game is untouched afterwards.
 
-**What it proves, and what it does not.** The game stops at the Online / LAN choice and waits for input, so an
-unattended boot ends there. By then every plugin has loaded and applied its patches, which is where missing
-dependencies, version mismatches and failed patches show up. Nothing that runs from the main menu onwards is
-exercised; the solo checklist below covers that.
+**What it proves, and what it does not.** Left alone, the game stops at the Online / LAN choice and waits for
+input. `[pack].boot_helpers` in `pack/modlist.toml` names a small test-only mod (SkipLaunchMode) that the boot test
+adds to its own profile to get past that screen; it is never part of the lock file, the `.r2z` or the Thunderstore
+package. With it the test runs to the **main menu**: every plugin has loaded and patched, and the level loaders
+have registered their content. That is where missing dependencies, version mismatches, failed patches and broken
+content bundles show up. Nothing inside a lobby or on a moon is exercised; the solo checklist below covers that.
+
+### Finding which mod causes an error
+
+`boot-test` takes a trial selection, which leaves the lock file alone:
+
+```
+python3 tools/shackpack.py boot-test --layers none --add Team-ModA              # one mod on its own
+python3 tools/shackpack.py boot-test --layers none --add Team-ModA Team-ModB    # a suspected pair
+python3 tools/shackpack.py boot-test --layers foundation --add Team-ModA        # one mod on a layer
+python3 tools/shackpack.py boot-test --without Team-ModA                        # the pack minus one mod
+```
+
+`--add` accepts any Thunderstore mod, including ones that are not in `modlist.toml`.
 
 Warnings do not fail the scan, but they are printed in full. Read them once per layer and record the ones that
 matter in `docs/COMPAT.md`. Harmless, understood errors go in `pack/log-allowlist.txt` with a comment saying why.

@@ -14,12 +14,15 @@
 [pack]
 team = "TheShackDev"
 name = "Lethal_Shack_Pack"
-version = "0.1.0"
+version = "0.2.0"
 profile = "Lethal Shack Pack"
 description = "Chaotic kitchen-sink Lethal Company for 9+ players: casino and gambling, dozens of new enemies, a bigger ship, around 100 moons, new vehicles, expanded inventory and the Yippee bug. Chaotic but winnable."
 website = "https://github.com/theshackdev/lethal-shack-pack"
 game_version = "v81"
 pre_v80_before = 2026-03-30   # v80 beta date; releases older than this predate the v80 engine changes
+# Test-only mods that `shackpack.py boot-test` adds to its local profile. Never in the lock, the .r2z
+# or the Thunderstore package. SkipLaunchMode gets the unattended test past the Online / LAN screen.
+boot_helpers = [{ id = "ZombieAgent-SkipLaunchMode", pin = "1.0.0" }]
 
 # ----------------------------------------------------------------------------------------------
 [[layer]]
@@ -67,7 +70,7 @@ mods = [
 [[layer]]
 id = "qol"
 title = "Inventory, terminal on a controller, social"
-enabled = false
+enabled = true
 mods = [
   "FlipMods-ReservedItemSlotCore",
   "FlipMods-ReservedFlashlightSlot",
@@ -75,7 +78,7 @@ mods = [
   "FlipMods-ReservedWeaponSlot",
   "FlipMods-ReservedSprayPaintSlot",
   "RogueCodes-ReservedKeySlot",
-  { id = "ZaboomafooW-BetterUtilitySlot", note = "Lets the vanilla v80 utility slot take shovels, keys and ammo." },
+  { id = "ZaboomafooW-BetterUtilitySlot", tier = "test", note = "Lets the vanilla v80 utility slot take shovels, keys and ammo. Fails to patch next to DawnLib (reproduced 2026-12-05, see docs/COMPAT.md); the reserved weapon and key slots cover most of it." },
   { id = "LethalCompanyModding-ShipInventoryUpdated", note = "Ship storage chute." },
   "malco-Lategame_Upgrades",
   { id = "FlipMods-HotbarPlus", tier = "test", note = "Extra hotbar slots. Last built for v73; overlaps the vanilla utility slot; known non-host hotkey bugs." },
