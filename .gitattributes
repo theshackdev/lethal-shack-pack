@@ -1,0 +1,6 @@
+* text=auto eol=lf
+# BepInEx writes config files with Windows line endings; keep them byte-for-byte.
+pack/config/** -text
+*.png binary
+*.r2z binary
+*.zip binary

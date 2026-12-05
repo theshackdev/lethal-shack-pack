@@ -1,0 +1,54 @@
+# Compatibility notes
+
+Known conflicts and how the pack handles each one. Fixes are tried in this order:
+**config or mod choice → an existing community patch → report upstream → our own bridge plugin (GitHub only)**.
+
+Status: **open** = not yet tested in this pack · **confirmed** = reproduced here · **resolved** = handled as described.
+
+## Conflicts reported by mod authors
+
+| Mods | Issue | Source | Handling | Status |
+|---|---|---|---|---|
+| LethalCasino on v81 | Throws on load without a patch | Casino_v81_Patch page | Ship `lethal_coder-Casino_v81_Patch` | open |
+| LethalCasinoPlus + LethalCasino_Extended | Overlapping games (Mines, Crash, Plinko) | package descriptions | Ship one; Plus is the default | open |
+| 2-Story Ship + Wider Ship | Most Wider Ship config is ignored | Wider Ship README | Configure through 2-Story only | open |
+| 2-Story Ship + ShipWindows | Windows misplaced | 2-Story README | Reset ShipWindows config, no vanilla mode, `Don't Move Posters = true` | open |
+| Wider Ship + Wesley's Interiors | Stutter | ShipBoundaryFix page | Ship `CutyIMoDo-ShipBoundaryFix` if Wider Ship is kept | open |
+| BiggerShip + Wider / 2-Story | All three replace ship geometry (inferred, not documented) | — | Never combined; BiggerShip is the fallback | open |
+| Mirage + Skinwalkers | Desynced voices | Mirage FAQ | Skinwalkers excluded | resolved |
+| Brutal Company variants | Mutually incompatible | BCME Reborn README | Only `BrutalCompanyMinusExtraReborn` | resolved |
+| BCME Reborn + LunarConfig | Some LunarConfig settings can overwrite Brutal's | BCME Reborn README | Decide which mod owns spawn weights in the balance pass | open |
+| DawnLib content + CentralConfig / LethalQuantities | Spawn weights ignored | DawnLib README | Both excluded; LunarConfig used | resolved |
+| Company Hauler + CruiserSkin / CruiserMap / BetterEmotes / LCVR | Breaks the Hauler | Company Hauler README | All four excluded | resolved |
+| Biodiversity (Ogopogo) + moving navmesh (Cruiser, Bozoros) | Log spam | Biodiversity README | Allowlist the warning, or disable Ogopogo on those moons | open |
+| StarlancerEnemyEscape after an update | Stale config breaks it | its changelog | Delete its config when its version changes | open |
+| HotbarPlus + ReservedItemSlotCore | Wrong hotbar size after ship reset on old versions | ReservedItemSlotCore changelog | Keep both on latest; HotbarPlus is test tier | open |
+| LC_API (old dependency) | Causes lag with LethalCasino | LethalCasino README | Nothing in the pack may depend on LC_API | resolved |
+
+## Unproven on v81 (test tier)
+
+| Mod | Why it is on trial | Fallback |
+|---|---|---|
+| mborsh-Wider_Ship_Mod | Last updated before v80 | mrov-BiggerShip |
+| FlipMods-HotbarPlus | Built for v73; overlaps the vanilla utility slot; non-host hotkey bugs | Reserved slots + vanilla utility slot |
+| XuXiaolan-CodeRebirth | Deprecated by its author (Sept 2026); open multiplayer-loading issue | Leave out |
+| Interiors not rebuilt for v80 (Scoopy's Variety, Starlancer Warehouse, Rosie's Sector-0) | LethalLevelLoader cannot load them as-is | Try `Zaggy1024-DunGenReferenceFixer`, else leave out |
+| Piggy-LC_Office | Deprecated, and its unofficial v81 fix is no longer listed on Thunderstore | Left out |
+| Reserved slot add-ons (Flashlight, Walkie, Weapon, SprayPaint, Key) | Not updated since 2024–25; thin add-ons over a current core | Drop individual slots |
+
+## Install problems
+
+| Problem | Evidence | Handling | Status |
+|---|---|---|---|
+| r2modman fails to download `Magic_Wesley-Wesleys_Moons` (2.4 GB, the only package in the pack over 2 GB) | Three failed attempts in this machine's r2modman 3.2.21 log on 2026-12-05 | Decide at the moons layer: use Wesley's standalone moon and interior packages (each under 350 MB) instead of the bundle, or recommend the Gale mod manager for this pack | confirmed |
+
+## Things likely to need a bridge (not yet reproduced)
+
+- Objects other mods place on the ship (ship-storage chute, Lategame Upgrades props) sitting in the wrong spot on
+  the enlarged ship.
+- Mods with hard-coded keyboard keys, which have no controller path (for example Double Down's "press U").
+
+## Measurements (Steam Deck as host)
+
+_To be filled in during testing: frame rate on a heavy moon, landing load time, peak RAM, disk used by the
+asset-bundle cache._

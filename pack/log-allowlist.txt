@@ -1,0 +1,2 @@
+# Regular expressions (one per line) for log errors that are understood and harmless.
+# Each entry needs a comment above it saying which mod causes it and why it is safe to ignore.

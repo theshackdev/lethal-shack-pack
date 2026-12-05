@@ -1,0 +1,245 @@
+# Lethal Shack Pack - source of truth for what goes in the pack.
+#
+# After editing, run:  python3 tools/shackpack.py resolve
+#
+# Each mod is a Thunderstore "Team-Name" id, either as a plain string or a table:
+#   { id = "Team-Name", tier = "test", pin = "1.2.3", note = "...", ack = "..." }
+#     tier  "use" (default) ships in the pack; "test" is on trial and only included with --with-test
+#     pin   force an exact version (otherwise: locked version, else latest)
+#     note  shown in docs/MODLIST.md
+#     ack   why an old or deprecated mod is accepted anyway (silences the resolver warning)
+#
+# Layers are enabled one at a time so a breakage can be traced to the layer that introduced it.
+
+[pack]
+team = "TheShackDev"
+name = "Lethal_Shack_Pack"
+version = "0.1.0"
+profile = "Lethal Shack Pack"
+description = "Chaotic kitchen-sink Lethal Company for 9+ players: casino and gambling, dozens of new enemies, a bigger ship, around 100 moons, new vehicles, expanded inventory and the Yippee bug. Chaotic but winnable."
+website = "https://github.com/theshackdev/lethal-shack-pack"
+game_version = "v81"
+pre_v80_before = 2026-03-30   # v80 beta date; releases older than this predate the v80 engine changes
+
+# ----------------------------------------------------------------------------------------------
+[[layer]]
+id = "foundation"
+title = "Foundation: loader, libraries, performance, big lobbies"
+enabled = true
+about = "Everything else stands on this. Booted and checked on its own before any content is added."
+mods = [
+  { id = "BepInEx-BepInExPack", ack = "the mod loader itself; not tied to a game version" },
+  # Libraries most content depends on; listed here so they are proven to load before content arrives.
+  "Evaisa-LethalLib",
+  "IAmBatby-LethalLevelLoader",
+  "TeamXiaolan-DawnLib",
+  "Rune580-LethalCompany_InputUtils",
+  "xilophor-LethalNetworkAPI",
+  { id = "Sigurd-CSync", ack = "config-sync library from 2024; ~100 mods updated since v80 still depend on it" },
+  "NotAtomicBomb-TerminalApi",
+  "WhiteSpike-Interactive_Terminal_API",
+  "loaforc-loaforcsSoundAPI",
+  "mrov-MrovLib",
+  { id = "AinaVT-LethalConfig", ack = "in-game config menu, UI only; shipped by current v81 packs" },
+  # Performance and stability
+  "fumiko-CullFactory",
+  "DiFFoZ-LethalPerformance",
+  "Scoops-LethalSponge",
+  "mattymatty-AsyncLoggers",
+  "Zaggy1024-PathfindingLagFix",
+  "DiFFoZ-BepInEx_Faster_Load_AssetBundles_Patcher",
+  "ButteryStancakes-ButteryFixes",
+  "Dev1A3-LethalFixes",
+  "mattymatty-Matty_Fixes",
+  "ButteryStancakes-EnemySoundFixes",
+  "ButteryStancakes-MaskFixes",
+  "ButteryStancakes-JetpackFixes",
+  "ButteryStancakes-SpawnCycleFixes",
+  "ButteryStancakes-Chameleon",
+  { id = "LethalCompanyModding-LCUltrawide_Community", note = "Render-scale control for the Steam Deck." },
+  # Big lobbies
+  { id = "notnotnotswipez-MoreCompany", note = "Raises the lobby size past 4." },
+  "mattymatty-LobbyControl",
+  { id = "mattymatty-AdditionalNetworking", note = "Keeps inventory and held-item state in sync in large lobbies." },
+]
+
+# ----------------------------------------------------------------------------------------------
+[[layer]]
+id = "qol"
+title = "Inventory, terminal on a controller, social"
+enabled = false
+mods = [
+  "FlipMods-ReservedItemSlotCore",
+  "FlipMods-ReservedFlashlightSlot",
+  "FlipMods-ReservedWalkieSlot",
+  "FlipMods-ReservedWeaponSlot",
+  "FlipMods-ReservedSprayPaintSlot",
+  "RogueCodes-ReservedKeySlot",
+  { id = "ZaboomafooW-BetterUtilitySlot", note = "Lets the vanilla v80 utility slot take shovels, keys and ammo." },
+  { id = "LethalCompanyModding-ShipInventoryUpdated", note = "Ship storage chute." },
+  "malco-Lategame_Upgrades",
+  { id = "FlipMods-HotbarPlus", tier = "test", note = "Extra hotbar slots. Last built for v73; overlaps the vanilla utility slot; known non-host hotkey bugs." },
+  { id = "Davesco-ClickableTerminal", note = "Drive the terminal with a controller or mouse." },
+  "Davesco-CorrectControllerIcon",
+  { id = "Toxc-ControllerTerminalKeyboard", tier = "test", note = "On-screen keyboard; alternative to ClickableTerminal." },
+  "FlipMods-TooManyEmotes",
+  "EliteMasterEric-Coroner",
+  "AllToasters-SpectateEnemies",
+  { id = "coderCleric-Poltergeist", note = "Dead players become ghosts that can mess with the living." },
+  "x753-More_Suits",
+  "Verity-TooManySuits",
+]
+
+# ----------------------------------------------------------------------------------------------
+[[layer]]
+id = "ship"
+title = "Large ship"
+enabled = false
+about = "Primary: 2-Story Ship + Wider Ship. Fallback if Wider Ship misbehaves on v81: BiggerShip instead of both."
+mods = [
+  "MelanieMelicious-MelanieMelicious_2_sToRy_ShIp__works_w_Wider_Ship_Mod",
+  { id = "TestAccount666-ShipWindows", note = "With 2-Story: reset its config, avoid vanilla mode, set Don't Move Posters = true." },
+  "MelanieMelicious-MelanieMelicious_Utility_Furniture_Pack",
+  { id = "BLUJAY_LETHAL_MODS-ShipHatch", note = "Needs 2-Story Ship." },
+  { id = "mborsh-Wider_Ship_Mod", tier = "test", note = "Last updated before v80. Most of its config is ignored when 2-Story is present." },
+  { id = "yan-Second_Exterior_Ship_Ladder_Fix", tier = "test", note = "Only relevant with Wider Ship." },
+  { id = "CutyIMoDo-ShipBoundaryFix", tier = "test", note = "Fixes stutter with Wider Ship + Wesley's Interiors." },
+  { id = "mrov-BiggerShip", tier = "test", note = "Fallback: whole new larger ship. Do not combine with Wider or 2-Story." },
+]
+
+# ----------------------------------------------------------------------------------------------
+[[layer]]
+id = "casino"
+title = "Casino and gambling"
+enabled = false
+mods = [
+  { id = "mrgrm7-LethalCasino", ack = "closed-source, last built for v73; works on v81 only together with Casino_v81_Patch", note = "Casino at the Company: slots, roulette, blackjack, wheel, bar, ATM." },
+  { id = "lethal_coder-Casino_v81_Patch", note = "Required for LethalCasino on v81." },
+  { id = "confusingus-LethalCasinoTweaks", note = "Fixes blackjack shuffling." },
+  { id = "POTATOH-CasinoBalanceTweaks", note = "Configurable payouts; used for the chaotic-but-winnable balance pass." },
+  { id = "BLUJAY_LETHAL_MODS-LethalCasinoTracker", note = "Leaderboard." },
+  { id = "cernymatnyskutr-LethalCasinoPlus", note = "Extra tables, fortune wheel, arcades. Pick this or LethalCasino_Extended, not both." },
+  { id = "beantin-LethalCasino_Extended", tier = "test", note = "Mines, Crash, Plinko. Alternative to LethalCasinoPlus." },
+  { id = "Hamm3rhart-GamblingMachineAtTheCompanyForkV2", note = "Gamble scrap value at the Company. Explosion outcome only works for the host." },
+  { id = "slayer6409-Emergency_Dice_Updated", note = "Dice with random good, bad and chaotic effects." },
+  "BLUJAY_LETHAL_MODS-LuckyLotteryTicket",
+  "zeeblo-ShotgunRoulette",
+  { id = "Azx-LethalCasinoAtmFix", tier = "test", note = "Updated after v73 but before v80." },
+  { id = "Cardboard_Box-Double_Down_in_Lethal_Casino", tier = "test", note = "Likely a hard-coded keyboard key (controller gap)." },
+  { id = "reindogfan1372-GamblersFallacy", tier = "test", note = "Bust penalty; from 2024." },
+]
+
+# ----------------------------------------------------------------------------------------------
+[[layer]]
+id = "enemies"
+title = "Enemies and the Yippee bug"
+enabled = false
+mods = [
+  { id = "sunnobunno-YippeeMod", ack = "client-side sound swap from 2024; no game-logic patches to break", note = "Hoarding bugs say yippee." },
+  { id = "JacuJ-YippeeTwo", tier = "test", note = "Fallback if YippeeMod misbehaves; configurable." },
+  { id = "AinaVT-YippeeScrap", tier = "test" },
+  "x753-Mimics",
+  { id = "qwbarch-Mirage", note = "Enemies mimic players' voices. Do not combine with Skinwalkers." },
+  { id = "super_fucking_cool_and_badass_team-Biodiversity", note = "Ogopogo spams warnings on moons with moving navmesh (Cruiser, Bozoros)." },
+  "HQ_Team-LethalThingsReloaded",
+  "zealsprince-Locker",
+  "x753-Peepers",
+  "Kittenji-Herobrine",
+  "Kittenji-Football",
+  "Ccode_lang-SirenHead",
+  "MoonsweptTeam-Moonswept",
+  "SurfacedTeam-Surfaced",
+  "Zeldahu-LethalAnomalies",
+  { id = "AuroraBytes-Scopophobia", note = "Shy Guy; maintained fork." },
+  { id = "AuroraBytes-FacelessStalker_Fork", note = "Maintained fork." },
+  { id = "AuroraBytes-The_Fiend", note = "Maintained fork." },
+  { id = "SoftDiamond-RollingGiant", note = "Maintained fork." },
+  "AmesBoys-ImmortalSnail",
+  "Zehs-ToilHead",
+  "Snowlance-Rats",
+  "347956-JPOGTrex",
+  "bcs4313-Moai_Enemy",
+  "YaBoiDucki-men_stalker",
+  { id = "AudioKnight-StarlancerEnemyEscape", note = "Inside enemies can leave the facility. Delete its old config after updates." },
+  "AudioKnight-StarlancerAIFix",
+  "Wexop-RandomEnemiesSize",
+  { id = "XuXiaolan-CodeRebirth", tier = "test", note = "16 enemies, a moon, weathers, 100+ scrap; 250 MB. Deprecated by its author in Sept 2026; open multiplayer-loading issue." },
+  { id = "SoftDiamond-LC_Shrimp_Forked", tier = "test", note = "Low adoption." },
+]
+
+# ----------------------------------------------------------------------------------------------
+[[layer]]
+id = "moons"
+title = "Moons, interiors and weather"
+enabled = false
+about = "The bulk of the download. Optional moon sets stay in the test tier until Steam Deck load times and RAM are measured."
+mods = [
+  { id = "Magic_Wesley-Wesleys_Moons", note = "About 50 moons with story progression; pulls in Wesley's Interiors, Weathers, Enemy Variants, Shenanigans (~3 GB). The 2.4 GB bundle fails to download in r2modman 3.2.21; see docs/COMPAT.md." },
+  "Tolian-Tolian_Moons",
+  "Generic_GMD-Generic_Moons",
+  "AudioKnight-StarlancerMoons",
+  "LethalMatt-Bozoros",
+  { id = "Skeleton_Studios-Welcome_To_Ooblterra", note = "Moon, interior and enemies." },
+  "explodingMods-LethalMoonUnlocks",
+  { id = "Crafty-LunarConfig", note = "Spawn weights and scrap per moon; the DawnLib-aware replacement for CentralConfig / LethalQuantities." },
+  "Generic_GMD-Generic_Interiors",
+  "Alice-ScarletDevilMansion",
+  { id = "Plastered_Crab-Black_Mesa_Half_Life_Moon_Interior", note = "Heavy; watch Steam Deck performance." },
+  "Teaisnt-Tartarus",
+  "MelanieMelicious-Melanie_Interiors_MelanieMelicious",
+  "theMenagerie-LiminalPools",
+  "Nikki-Slaughterhouse",
+  "mrov-WeatherRegistry",
+  "mrov-WeatherTweaks",
+  "seechela-LethalElementsForky",
+  "Zigzag-LegendWeathers",
+  # Interiors that were not rebuilt for v80: only usable if DunGenReferenceFixer rescues them.
+  { id = "Zaggy1024-DunGenReferenceFixer", tier = "test", note = "Repairs dungeon references in interiors not rebuilt for v80." },
+  # LC_Office (Piggy) is deprecated and its unofficial v81 fix is no longer listed on Thunderstore: left out.
+  { id = "SanctuaryOfKixz-Dantors_Mental_Hospital_Unofficial_V81", tier = "test", note = "Low adoption." },
+  { id = "scoopy-Scoopys_Variety_Mod", tier = "test", note = "Deprecated, pre-v80; try with DunGenReferenceFixer." },
+  { id = "AudioKnight-StarlancerWarehouse", tier = "test", note = "Deprecated, pre-v80; try with DunGenReferenceFixer." },
+  { id = "RosiePies-Rosies_Moons", tier = "test", note = "Its Sector-0 interior predates v80." },
+  # Optional extra moon sets, added after performance is measured.
+  { id = "Beaniebe-Beanies_Moons", tier = "test" },
+  { id = "rectorado-Kenjis_Moons", tier = "test" },
+  { id = "TheWildSkelaah-SkelaahsWildMoons", tier = "test" },
+  { id = "Autumnis-HarvestMoons", tier = "test" },
+  { id = "sfDesat-Orion", tier = "test" },
+  { id = "sfDesat-Aquatis", tier = "test" },
+  { id = "sfDesat-Celest", tier = "test" },
+]
+
+# ----------------------------------------------------------------------------------------------
+[[layer]]
+id = "vehicles"
+title = "Vehicles"
+enabled = false
+about = "Do not add CruiserSkin, CruiserMap or BetterEmotes: the Company Hauler README lists them as breaking it."
+mods = [
+  { id = "Glojam-Company_Hauler", note = "Five-seat pickup truck with three times the Cruiser's health." },
+  "DiggC-CruiserImproved",
+  "Dev1A3-BetterVehicleControls",
+  "4902-Cruiser_Additions",
+  "Mellowdy-CruiserTunes",
+  { id = "Tomatobird-NuclearCruiser", note = "Explosive Cruiser variant." },
+  { id = "BLB_Thunderstore_Mods_LOL-Boom_Vehicles", tier = "test", note = "Road Rage truck; low adoption." },
+  { id = "WhiteSpike-Lategame_Company_Cruiser_Upgrades", tier = "test", note = "Last updated before v80." },
+]
+
+# ----------------------------------------------------------------------------------------------
+[[layer]]
+id = "chaos"
+title = "Chaos systems and scrap"
+enabled = false
+mods = [
+  { id = "SoftDiamond-BrutalCompanyMinusExtraReborn", note = "Random daily events. The only Brutal Company variant allowed in the pack." },
+  "zealsprince-Malfunctions",
+  "snake_tech-HazardsOutside",
+  "Scoops-LethalPhones",
+  "Zigzag-PremiumScraps",
+  "Zigzag-ChillaxScraps",
+  "etherealemil-UsualScrap",
+  "Jordo-NeedyCats",
+  { id = "Toybox-LittleCompany", note = "Shrink ray." },
+]

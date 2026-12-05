@@ -1,0 +1,12 @@
+# tooling
+.cache/
+dist/
+__pycache__/
+*.pyc
+
+# C# builds (src/, added later)
+bin/
+obj/
+*.user
+.vs/
+.idea/

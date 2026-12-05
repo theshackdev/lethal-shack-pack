@@ -1,0 +1,453 @@
+{
+ "schema": 1,
+ "pack": "TheShackDev-Lethal_Shack_Pack",
+ "game_version": "v81",
+ "packages": [
+  {
+   "id": "AinaVT-LethalConfig",
+   "version": "1.4.6",
+   "direct": true,
+   "layer": "foundation",
+   "tier": "use",
+   "size": 413013,
+   "required_by": []
+  },
+  {
+   "id": "BepInEx-BepInExPack",
+   "version": "5.4.2305",
+   "direct": true,
+   "layer": "foundation",
+   "tier": "use",
+   "size": 669238,
+   "required_by": [
+    "AinaVT-LethalConfig",
+    "ButteryStancakes-ButteryFixes",
+    "ButteryStancakes-Chameleon",
+    "ButteryStancakes-EnemySoundFixes",
+    "ButteryStancakes-JetpackFixes",
+    "ButteryStancakes-MaskFixes",
+    "ButteryStancakes-SpawnCycleFixes",
+    "Dev1A3-LethalFixes",
+    "DiFFoZ-BepInEx_Faster_Load_AssetBundles_Patcher",
+    "DiFFoZ-HarmonyXTranspilerFix",
+    "DiFFoZ-LethalPerformance",
+    "Evaisa-LethalLib",
+    "Hamunii-AutoHookGenPatcher",
+    "Hamunii-DetourContext_Dispose_Fix",
+    "Hardy-LCMaxSoundsFix",
+    "IAmBatby-LethalLevelLoader",
+    "LethalCompanyModding-LCUltrawide_Community",
+    "LethalCompanyModding-VertexLibrary",
+    "NotAtomicBomb-TerminalApi",
+    "Rune580-LethalCompany_InputUtils",
+    "Scoops-LethalSponge",
+    "Sigurd-CSync",
+    "TeamXiaolan-DawnLib",
+    "WhiteSpike-Interactive_Terminal_API",
+    "Zaggy1024-PathfindingLagFix",
+    "Zaggy1024-PathfindingLib",
+    "fumiko-CullFactory",
+    "loaforc-loaforcsSoundAPI",
+    "mattymatty-AdditionalNetworking",
+    "mattymatty-AsyncLoggers",
+    "mattymatty-LobbyControl",
+    "mattymatty-Matty_Fixes",
+    "mattymatty-MonkeyInjectionLibrary",
+    "mrov-MrovLib",
+    "notnotnotswipez-MoreCompany",
+    "xilophor-LethalNetworkAPI"
+   ]
+  },
+  {
+   "id": "ButteryStancakes-ButteryFixes",
+   "version": "1.17.27",
+   "direct": true,
+   "layer": "foundation",
+   "tier": "use",
+   "size": 129938,
+   "required_by": []
+  },
+  {
+   "id": "ButteryStancakes-Chameleon",
+   "version": "2.4.6",
+   "direct": true,
+   "layer": "foundation",
+   "tier": "use",
+   "size": 15027191,
+   "required_by": []
+  },
+  {
+   "id": "ButteryStancakes-EnemySoundFixes",
+   "version": "1.9.23",
+   "direct": true,
+   "layer": "foundation",
+   "tier": "use",
+   "size": 161499,
+   "required_by": []
+  },
+  {
+   "id": "ButteryStancakes-JetpackFixes",
+   "version": "1.6.4",
+   "direct": true,
+   "layer": "foundation",
+   "tier": "use",
+   "size": 46151,
+   "required_by": []
+  },
+  {
+   "id": "ButteryStancakes-MaskFixes",
+   "version": "1.6.3",
+   "direct": true,
+   "layer": "foundation",
+   "tier": "use",
+   "size": 93247,
+   "required_by": []
+  },
+  {
+   "id": "ButteryStancakes-SpawnCycleFixes",
+   "version": "1.2.3",
+   "direct": true,
+   "layer": "foundation",
+   "tier": "use",
+   "size": 71101,
+   "required_by": []
+  },
+  {
+   "id": "Dev1A3-LethalFixes",
+   "version": "1.3.3",
+   "direct": true,
+   "layer": "foundation",
+   "tier": "use",
+   "size": 83036,
+   "required_by": []
+  },
+  {
+   "id": "DiFFoZ-BepInEx_Faster_Load_AssetBundles_Patcher",
+   "version": "1.2.0",
+   "direct": true,
+   "layer": "foundation",
+   "tier": "use",
+   "size": 43357,
+   "required_by": []
+  },
+  {
+   "id": "DiFFoZ-HarmonyXTranspilerFix",
+   "version": "1.4.0",
+   "direct": false,
+   "layer": null,
+   "tier": null,
+   "size": 30091,
+   "required_by": [
+    "DiFFoZ-LethalPerformance"
+   ]
+  },
+  {
+   "id": "DiFFoZ-LethalPerformance",
+   "version": "1.5.3",
+   "direct": true,
+   "layer": "foundation",
+   "tier": "use",
+   "size": 735718,
+   "required_by": []
+  },
+  {
+   "id": "Evaisa-FixPluginTypesSerialization",
+   "version": "1.1.4",
+   "direct": false,
+   "layer": null,
+   "tier": null,
+   "size": 110855,
+   "required_by": [
+    "IAmBatby-LethalLevelLoader",
+    "Sigurd-CSync",
+    "TeamXiaolan-DawnLib"
+   ]
+  },
+  {
+   "id": "Evaisa-HookGenPatcher",
+   "version": "0.0.5",
+   "direct": false,
+   "layer": null,
+   "tier": null,
+   "size": 48862,
+   "required_by": [
+    "Evaisa-LethalLib"
+   ]
+  },
+  {
+   "id": "Evaisa-LethalLib",
+   "version": "1.2.0",
+   "direct": true,
+   "layer": "foundation",
+   "tier": "use",
+   "size": 585539,
+   "required_by": []
+  },
+  {
+   "id": "fumiko-CullFactory",
+   "version": "2.1.0",
+   "direct": true,
+   "layer": "foundation",
+   "tier": "use",
+   "size": 116625,
+   "required_by": []
+  },
+  {
+   "id": "Hamunii-AutoHookGenPatcher",
+   "version": "1.1.1",
+   "direct": false,
+   "layer": null,
+   "tier": null,
+   "size": 76119,
+   "required_by": [
+    "TeamXiaolan-DawnLib"
+   ]
+  },
+  {
+   "id": "Hamunii-DetourContext_Dispose_Fix",
+   "version": "1.0.9",
+   "direct": false,
+   "layer": null,
+   "tier": null,
+   "size": 29571,
+   "required_by": [
+    "Hamunii-AutoHookGenPatcher"
+   ]
+  },
+  {
+   "id": "Hardy-LCMaxSoundsFix",
+   "version": "1.2.0",
+   "direct": false,
+   "layer": null,
+   "tier": null,
+   "size": 15580,
+   "required_by": [
+    "ButteryStancakes-EnemySoundFixes"
+   ]
+  },
+  {
+   "id": "IAmBatby-LethalLevelLoader",
+   "version": "1.7.13",
+   "direct": true,
+   "layer": "foundation",
+   "tier": "use",
+   "size": 246066,
+   "required_by": []
+  },
+  {
+   "id": "LethalCompanyModding-LCUltrawide_Community",
+   "version": "1.4.0",
+   "direct": true,
+   "layer": "foundation",
+   "tier": "use",
+   "size": 84862,
+   "required_by": []
+  },
+  {
+   "id": "LethalCompanyModding-VertexLibrary",
+   "version": "1.1.0",
+   "direct": false,
+   "layer": null,
+   "tier": null,
+   "size": 46902,
+   "required_by": [
+    "mattymatty-Matty_Fixes"
+   ]
+  },
+  {
+   "id": "loaforc-loaforcsSoundAPI",
+   "version": "2.0.13",
+   "direct": true,
+   "layer": "foundation",
+   "tier": "use",
+   "size": 89526,
+   "required_by": []
+  },
+  {
+   "id": "Lordfirespeed-OdinSerializer",
+   "version": "2024.2.2700",
+   "direct": false,
+   "layer": null,
+   "tier": null,
+   "size": 568667,
+   "required_by": [
+    "xilophor-LethalNetworkAPI"
+   ]
+  },
+  {
+   "id": "mattymatty-AdditionalNetworking",
+   "version": "2.4.1",
+   "direct": true,
+   "layer": "foundation",
+   "tier": "use",
+   "size": 78639,
+   "required_by": []
+  },
+  {
+   "id": "mattymatty-AsyncLoggers",
+   "version": "2.2.4",
+   "direct": true,
+   "layer": "foundation",
+   "tier": "use",
+   "size": 161549,
+   "required_by": []
+  },
+  {
+   "id": "mattymatty-LobbyControl",
+   "version": "2.6.0",
+   "direct": true,
+   "layer": "foundation",
+   "tier": "use",
+   "size": 154831,
+   "required_by": []
+  },
+  {
+   "id": "mattymatty-Matty_Fixes",
+   "version": "1.1.41",
+   "direct": true,
+   "layer": "foundation",
+   "tier": "use",
+   "size": 181370,
+   "required_by": []
+  },
+  {
+   "id": "mattymatty-MonkeyInjectionLibrary",
+   "version": "1.0.3",
+   "direct": false,
+   "layer": null,
+   "tier": null,
+   "size": 68023,
+   "required_by": [
+    "TeamXiaolan-DawnLib",
+    "mattymatty-AdditionalNetworking",
+    "mattymatty-Matty_Fixes"
+   ]
+  },
+  {
+   "id": "MonoDetour-MonoDetour",
+   "version": "0.7.1900",
+   "direct": false,
+   "layer": null,
+   "tier": null,
+   "size": 141801,
+   "required_by": [
+    "MonoDetour-MonoDetour_BepInEx_5"
+   ]
+  },
+  {
+   "id": "MonoDetour-MonoDetour_BepInEx_5",
+   "version": "0.7.1900",
+   "direct": false,
+   "layer": null,
+   "tier": null,
+   "size": 44870,
+   "required_by": [
+    "Evaisa-LethalLib"
+   ]
+  },
+  {
+   "id": "mrov-MrovLib",
+   "version": "0.4.15",
+   "direct": true,
+   "layer": "foundation",
+   "tier": "use",
+   "size": 73310,
+   "required_by": []
+  },
+  {
+   "id": "NotAtomicBomb-TerminalApi",
+   "version": "1.5.6",
+   "direct": true,
+   "layer": "foundation",
+   "tier": "use",
+   "size": 57878,
+   "required_by": []
+  },
+  {
+   "id": "notnotnotswipez-MoreCompany",
+   "version": "1.14.0",
+   "direct": true,
+   "layer": "foundation",
+   "tier": "use",
+   "size": 10530391,
+   "required_by": []
+  },
+  {
+   "id": "Rune580-LethalCompany_InputUtils",
+   "version": "0.7.14",
+   "direct": true,
+   "layer": "foundation",
+   "tier": "use",
+   "size": 301927,
+   "required_by": [
+    "WhiteSpike-Interactive_Terminal_API"
+   ]
+  },
+  {
+   "id": "Scoops-LethalSponge",
+   "version": "1.4.3",
+   "direct": true,
+   "layer": "foundation",
+   "tier": "use",
+   "size": 112218,
+   "required_by": []
+  },
+  {
+   "id": "Sigurd-CSync",
+   "version": "5.0.1",
+   "direct": true,
+   "layer": "foundation",
+   "tier": "use",
+   "size": 73981,
+   "required_by": []
+  },
+  {
+   "id": "TeamXiaolan-DawnLib",
+   "version": "0.9.27",
+   "direct": true,
+   "layer": "foundation",
+   "tier": "use",
+   "size": 883074,
+   "required_by": []
+  },
+  {
+   "id": "WhiteSpike-Interactive_Terminal_API",
+   "version": "1.3.3",
+   "direct": true,
+   "layer": "foundation",
+   "tier": "use",
+   "size": 48746,
+   "required_by": []
+  },
+  {
+   "id": "xilophor-LethalNetworkAPI",
+   "version": "3.4.2",
+   "direct": true,
+   "layer": "foundation",
+   "tier": "use",
+   "size": 79986,
+   "required_by": []
+  },
+  {
+   "id": "Zaggy1024-PathfindingLagFix",
+   "version": "2.4.2",
+   "direct": true,
+   "layer": "foundation",
+   "tier": "use",
+   "size": 154522,
+   "required_by": []
+  },
+  {
+   "id": "Zaggy1024-PathfindingLib",
+   "version": "2.4.2",
+   "direct": false,
+   "layer": null,
+   "tier": null,
+   "size": 108958,
+   "required_by": [
+    "TeamXiaolan-DawnLib",
+    "Zaggy1024-PathfindingLagFix"
+   ]
+  }
+ ]
+}
