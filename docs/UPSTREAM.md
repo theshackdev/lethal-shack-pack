@@ -164,3 +164,138 @@ after the next in one run; two and one in another).
 
 Suggested fix: despawn the helper on the server when the die goes, for example from the die's `OnDestroy` or
 `OnNetworkDespawn`.
+
+---
+
+## RollingGiant (SoftDiamond fork): does not start on a new install next to LethalPerformance
+
+- **Status:** not filed
+- **Where:** the fork's repository, https://github.com/TheSoftDiamond/lc-rolling-giant, has issues switched off
+  (checked 2026-12-05). Ask the author where they take reports (the Lethal Company Modding Discord is the usual
+  place), or send the one-line fix below as a pull request.
+- **Versions:** RollingGiant 2.6.3, LethalPerformance 1.5.3, BepInExPack 5.4.2305, Lethal Company v81
+
+**Title:** `Plugin.Awake` throws `FileNotFoundException` on the first start of a new profile when LethalPerformance is installed
+
+**Text:**
+
+On the first start of a new profile that also has LethalPerformance, RollingGiant logs
+
+```
+[Message:Rolling Giant] Removing old settings... (0 != 11)
+FileNotFoundException: Could not find file '…\BepInEx\config\nomnomab.rollinggiant.cfg'.
+System.IO.File.Copy (System.String sourceFileName, System.String destFileName, System.Boolean overwrite)
+RollingGiant.Plugin.RemoveOldSettings ()
+RollingGiant.Plugin.Awake ()
+```
+
+and never reaches `Plugin nomnomab.rollinggiant is loaded!`. The exception leaves `Awake` before `LoadAssets`,
+the netcode setup and the Harmony patches, so the mod does nothing in that session. The second start works.
+
+`RemoveOldSettings` runs whenever the stored config version is not the current one, which is always true on a
+new install, and it copies the config file to `.bak` before clearing it. BepInEx normally writes the file when
+the first setting is bound, so the file is there. LethalPerformance changes that: its patcher sets
+`SaveOnConfigSet` to false on every `ConfigFile` and writes config files later in the background, so at this
+point the file does not exist yet. It is written later during the same start, which is why only the first start
+fails.
+
+How to reproduce:
+
+1. A new profile with only RollingGiant and LethalPerformance (no `nomnomab.rollinggiant.cfg` in
+   `BepInEx/config`).
+2. Start the game and read the log: the exception above.
+3. The same profile without LethalPerformance starts cleanly, and so does a second start with it.
+
+Suggested fix: make the backup only when there is a file to back up, for example
+`if (File.Exists(configFile)) File.Copy(configFile, backupFile, true);`. The `File.WriteAllText` on the next
+line creates the file either way. The current `master` has the same code.
+
+---
+
+## SolidLib: its outside-music patch throws every time, so the game's outside music never plays
+
+- **Status:** not filed
+- **Where:** the Thunderstore pages of `SolidStone-SolidLib` and `SurfacedTeam-Surfaced` give no source or issue
+  link. Ask in the Surfaced thread of the Lethal Company Modding Discord where they take reports.
+- **Versions:** SolidLib 1.3.1 (pulled in by Surfaced 1.7.1), Lethal Company v81
+
+**Title:** `SoundManager_Patch.SPlayRandomOutsideMusic_Prefix` throws `FieldAccessException` on every call
+
+**Text:**
+
+With SolidLib installed, each time the game wants to play its outside music the log gets
+
+```
+FieldAccessException: Field `SoundManager:timeSincePlayingLastMusic' is inaccessible from method
+`SolidLib.Patches.SoundManager_Patch:SPlayRandomOutsideMusic_Prefix (SoundManager,bool&)'
+(wrapper dynamic-method) SoundManager.DMD<SoundManager::PlayRandomOutsideMusic>(SoundManager,bool)
+TimeOfDay+<playSoundDelayed>d__110.MoveNext ()
+```
+
+and no music plays: the prefix replaces `PlayRandomOutsideMusic` (it returns false), and it reads and writes
+`timeSincePlayingLastMusic`, which is private in the game. SolidLib's assembly was built without the attributes
+that let Mono skip that check (`SecurityPermission(SkipVerification = true)` and `UnverifiableCode`; Surfaced's
+own DLL has both), so the method fails as soon as it is called. That takes the moon-music feature with it, and
+the game's ordinary daytime and evening music too, on every moon.
+
+How to reproduce: host a game with SolidLib installed, land, and stay until the game schedules outside music
+(it happened within a minute of landing on Experimentation here).
+
+Suggested fix: build SolidLib with `<AllowUnsafeBlocks>true</AllowUnsafeBlocks>`, which adds those attributes
+when compiling against a publicized game assembly, or reach the field through Harmony's `AccessTools` / a
+`___timeSincePlayingLastMusic` parameter.
+
+---
+
+## SpectateEnemies: one enemy name that ends in a space stops every enemy from being registered
+
+- **Status:** not filed
+- **Where:** https://github.com/EBro912/SpectateEnemies/issues (look for an existing report first)
+- **Versions:** SpectateEnemies 2.9.1, Brutal Company Minus Extra Reborn 2.2.2, BepInExPack 5.4.2305, Lethal
+  Company v81
+
+**Title:** `PopulateSettings` throws `ArgumentException` when an `EnemyType` has a name with a leading or trailing space
+
+**Text:**
+
+`SpectateEnemies.PopulateSettings` binds one config entry per `EnemyType` it finds with
+`Resources.FindObjectsOfTypeAll<EnemyType>()`, using the enemy's name as the key. `SanitizeEnemyName` removes
+quotes, backslashes and square brackets, but BepInEx also refuses a key that starts or ends with whitespace:
+
+```
+ArgumentException: Cannot use whitespace characters at start or end of section and key names
+BepInEx.Configuration.ConfigDefinition..ctor (System.String section, System.String key)
+BepInEx.Configuration.ConfigFile.Bind[T] (...)
+SpectateEnemy.SpectateEnemies.PopulateSettings ()
+SpectateEnemy.Patches.QuickMenuManager_Patches.Postfix ()
+```
+
+The exception ends the loop, so every enemy after that one gets no entry, and `GetSetting` answers false for an
+enemy without one: it cannot be spectated. Here the name came from Brutal Company Minus Extra Reborn, which
+creates an empty `EnemyType` for each modded enemy its events mention that is not installed, one of them named
+`"Gallenarma "` with a space at the end. Those placeholders come first in the list, so the config ended up with
+about twenty entries, all of them placeholders, and none of the game's own enemies.
+
+How to reproduce: SpectateEnemies with Brutal Company Minus Extra Reborn 2.2.2, host a lobby, read the log.
+
+Suggested fix: trim the name in `SanitizeEnemyName` and skip empty names, or put the `Bind` in a `try` so one
+bad name costs one enemy and not the rest.
+
+---
+
+## Brutal Company Minus Extra Reborn: an enemy name with a trailing space
+
+- **Status:** not filed
+- **Where:** https://github.com/TheSoftDiamond/BrutalCompanyMinusExtraReborn/issues (no existing report found
+  on 2026-12-05)
+- **Versions:** Brutal Company Minus Extra Reborn 2.2.2
+
+**Title:** The Gallenarma event asks for the enemy as `"Gallenarma "` (space at the end)
+
+**Text:**
+
+One `MonsterEvent` is created with the enemy name `"Gallenarma "`. When that enemy is not installed,
+`Assets.GetEnemy` makes an empty `EnemyType` with exactly that name, and other mods that use enemy names as
+config keys then fail on it; SpectateEnemies stops registering enemies altogether (BepInEx does not allow a key
+that ends in whitespace). If the space is there to match the enemy's real name in Wesley's Moons, trimming the
+name given to the placeholder would avoid the problem without changing the lookup.

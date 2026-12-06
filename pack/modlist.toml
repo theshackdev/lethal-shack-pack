@@ -14,7 +14,7 @@
 [pack]
 team = "TheShackDev"
 name = "Lethal_Shack_Pack"
-version = "0.4.0"
+version = "0.5.0"
 profile = "Lethal Shack Pack"
 description = "Chaotic kitchen-sink Lethal Company for 9+ players: casino and gambling, dozens of new enemies, a bigger ship, around 100 moons, new vehicles, expanded inventory and the Yippee bug. Chaotic but winnable."
 website = "https://github.com/theshackdev/lethal-shack-pack"
@@ -136,7 +136,7 @@ mods = [
 [[layer]]
 id = "enemies"
 title = "Enemies and the Yippee bug"
-enabled = false
+enabled = true
 mods = [
   { id = "sunnobunno-YippeeMod", ack = "client-side sound swap from 2024; no game-logic patches to break", note = "Hoarding bugs say yippee." },
   { id = "JacuJ-YippeeTwo", tier = "test", note = "Fallback if YippeeMod misbehaves; configurable." },
@@ -217,7 +217,7 @@ mods = [
 [[layer]]
 id = "vehicles"
 title = "Vehicles"
-enabled = false
+enabled = true
 about = "Do not add CruiserSkin, CruiserMap or BetterEmotes: the Company Hauler README lists them as breaking it."
 mods = [
   { id = "Glojam-Company_Hauler", note = "Five-seat pickup truck with three times the Cruiser's health." },
@@ -234,7 +234,7 @@ mods = [
 [[layer]]
 id = "chaos"
 title = "Chaos systems and scrap"
-enabled = false
+enabled = true
 mods = [
   { id = "SoftDiamond-BrutalCompanyMinusExtraReborn", note = "Random daily events. The only Brutal Company variant allowed in the pack." },
   "zealsprince-Malfunctions",

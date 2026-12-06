@@ -4,13 +4,34 @@
  "game_version": "v81",
  "packages": [
   {
+   "id": "347956-JPOGTrex",
+   "version": "1.1.8",
+   "direct": true,
+   "layer": "enemies",
+   "tier": "use",
+   "size": 2037959,
+   "required_by": []
+  },
+  {
+   "id": "4902-Cruiser_Additions",
+   "version": "1.4.10",
+   "direct": true,
+   "layer": "vehicles",
+   "tier": "use",
+   "size": 176932,
+   "required_by": []
+  },
+  {
    "id": "AinaVT-LethalConfig",
    "version": "1.4.6",
    "direct": true,
    "layer": "foundation",
    "tier": "use",
    "size": 413013,
-   "required_by": []
+   "required_by": [
+    "Wexop-RandomEnemiesSize",
+    "bcs4313-Moai_Enemy"
+   ]
   },
   {
    "id": "AllToasters-SpectateEnemies",
@@ -22,6 +43,72 @@
    "required_by": []
   },
   {
+   "id": "AmesBoys-ImmortalSnail",
+   "version": "0.7.8",
+   "direct": true,
+   "layer": "enemies",
+   "tier": "use",
+   "size": 1008558,
+   "required_by": []
+  },
+  {
+   "id": "AudioKnight-StarlancerAIFix",
+   "version": "3.13.2",
+   "direct": true,
+   "layer": "enemies",
+   "tier": "use",
+   "size": 113167,
+   "required_by": [
+    "AudioKnight-StarlancerEnemyEscape",
+    "Zigzag-PremiumScraps"
+   ]
+  },
+  {
+   "id": "AudioKnight-StarlancerEnemyEscape",
+   "version": "3.0.0",
+   "direct": true,
+   "layer": "enemies",
+   "tier": "use",
+   "size": 108790,
+   "required_by": []
+  },
+  {
+   "id": "AuroraBytes-FacelessStalker_Fork",
+   "version": "1.2.5",
+   "direct": true,
+   "layer": "enemies",
+   "tier": "use",
+   "size": 9036388,
+   "required_by": []
+  },
+  {
+   "id": "AuroraBytes-Scopophobia",
+   "version": "1.3.5",
+   "direct": true,
+   "layer": "enemies",
+   "tier": "use",
+   "size": 7004383,
+   "required_by": []
+  },
+  {
+   "id": "AuroraBytes-The_Fiend",
+   "version": "1.1.6",
+   "direct": true,
+   "layer": "enemies",
+   "tier": "use",
+   "size": 4311192,
+   "required_by": []
+  },
+  {
+   "id": "bcs4313-Moai_Enemy",
+   "version": "2.8.2",
+   "direct": true,
+   "layer": "enemies",
+   "tier": "use",
+   "size": 16013185,
+   "required_by": []
+  },
+  {
    "id": "BepInEx-BepInExPack",
    "version": "5.4.2305",
    "direct": true,
@@ -29,23 +116,34 @@
    "tier": "use",
    "size": 669238,
    "required_by": [
+    "347956-JPOGTrex",
+    "4902-Cruiser_Additions",
     "AinaVT-LethalConfig",
     "AllToasters-SpectateEnemies",
+    "AudioKnight-StarlancerAIFix",
+    "AudioKnight-StarlancerEnemyEscape",
+    "AuroraBytes-FacelessStalker_Fork",
+    "AuroraBytes-Scopophobia",
+    "AuroraBytes-The_Fiend",
     "BLUJAY_LETHAL_MODS-LethalCasinoTracker",
     "BLUJAY_LETHAL_MODS-LuckyLotteryTicket",
+    "Bobbie-NAudio",
     "ButteryStancakes-ButteryFixes",
     "ButteryStancakes-Chameleon",
     "ButteryStancakes-EnemySoundFixes",
     "ButteryStancakes-JetpackFixes",
     "ButteryStancakes-MaskFixes",
     "ButteryStancakes-SpawnCycleFixes",
+    "Ccode_lang-SirenHead",
     "CutyIMoDo-ShipBoundaryFix",
     "Davesco-ClickableTerminal",
     "Davesco-CorrectControllerIcon",
+    "Dev1A3-BetterVehicleControls",
     "Dev1A3-LethalFixes",
     "DiFFoZ-BepInEx_Faster_Load_AssetBundles_Patcher",
     "DiFFoZ-HarmonyXTranspilerFix",
     "DiFFoZ-LethalPerformance",
+    "DiggC-CruiserImproved",
     "EliteMasterEric-Coroner",
     "Evaisa-LethalLib",
     "FlipMods-ReservedFlashlightSlot",
@@ -54,33 +152,63 @@
     "FlipMods-ReservedWalkieSlot",
     "FlipMods-ReservedWeaponSlot",
     "FlipMods-TooManyEmotes",
+    "Glojam-Company_Hauler",
+    "HQ_Team-LethalThingsReloaded",
     "Hamm3rhart-GamblingMachineAtTheCompanyForkV2",
     "Hamunii-AutoHookGenPatcher",
     "Hamunii-DetourContext_Dispose_Fix",
     "Hamunii-TypeLoadExceptionFixer",
     "Hardy-LCMaxSoundsFix",
     "IAmBatby-LethalLevelLoader",
+    "JacobG5-DestroyItemInSlotFix",
+    "JacobG5-JLL",
+    "Jordo-NeedyCats",
+    "Kittenji-Football",
+    "Kittenji-Herobrine",
+    "Kittenji-NavMeshInCompany",
     "LethalCompanyModding-LCUltrawide_Community",
     "LethalCompanyModding-ShipInventoryUpdated",
     "LethalCompanyModding-VertexLibrary",
     "MelanieMelicious-MelanieMelicious_2_sToRy_ShIp__works_w_Wider_Ship_Mod",
     "MelanieMelicious-MelanieMelicious_Utility_Furniture_Pack",
+    "Mellowdy-CruiserTunes",
+    "MoonsweptTeam-Moonswept",
     "NotAtomicBomb-TerminalApi",
     "POTATOH-CasinoBalanceTweaks",
     "RogueCodes-ReservedKeySlot",
     "Rune580-LethalCompany_InputUtils",
+    "Scandal-ScandalLib",
+    "Scandal-Scandals_Tweaks",
+    "Scoops-LethalPhones",
     "Scoops-LethalSponge",
     "Sigurd-CSync",
+    "Snowlance-Rats",
+    "Snowlance-SnowyLib",
+    "SoftDiamond-BrutalCompanyMinusExtraReborn",
+    "SoftDiamond-RollingGiant",
+    "SolidStone-SolidLib",
+    "SurfacedTeam-Surfaced",
     "TeamXiaolan-DawnLib",
     "TestAccount666-ShipWindows",
     "TestAccount666-TestAccountCore",
+    "Tomatobird-NuclearCruiser",
+    "Toybox-LittleCompany",
     "Verity-TooManySuits",
+    "VirusTLNR-MaskedInvisFix",
+    "Wexop-RandomEnemiesSize",
     "WhiteSpike-Interactive_Terminal_API",
+    "YaBoiDucki-men_stalker",
     "Zaggy1024-PathfindingLagFix",
     "Zaggy1024-PathfindingLib",
+    "Zehs-ToilHead",
+    "Zeldahu-LethalAnomalies",
+    "Zigzag-ChillaxScraps",
+    "Zigzag-PremiumScraps",
+    "bcs4313-Moai_Enemy",
     "cernymatnyskutr-LethalCasinoPlus",
     "coderCleric-Poltergeist",
     "confusingus-LethalCasinoTweaks",
+    "etherealemil-UsualScrap",
     "fumiko-CullFactory",
     "lethal_coder-Casino_v81_Patch",
     "loaforc-loaforcsSoundAPI",
@@ -91,14 +219,24 @@
     "mattymatty-Matty_Fixes",
     "mattymatty-MonkeyInjectionLibrary",
     "mborsh-Wider_Ship_Mod",
+    "mr_hat-HatLib",
     "mrgrm7-LethalCasino",
     "mrov-MrovLib",
     "notnotnotswipez-MoreCompany",
+    "qwbarch-MirageCore",
     "slayer6409-Emergency_Dice_Updated",
+    "snake_tech-HazardsOutside",
+    "sunnobunno-YippeeMod",
+    "super_fucking_cool_and_badass_team-Biodiversity",
+    "willis81808-LethalSettings",
+    "x753-Mimics",
     "x753-More_Suits",
+    "x753-Peepers",
     "xilophor-LethalNetworkAPI",
     "xilophor-StaticNetcodeLib",
     "yan-Second_Exterior_Ship_Ladder_Fix",
+    "zealsprince-Locker",
+    "zealsprince-Malfunctions",
     "zeeblo-ShotgunRoulette"
    ]
   },
@@ -119,6 +257,17 @@
    "tier": "use",
    "size": 35043,
    "required_by": []
+  },
+  {
+   "id": "Bobbie-NAudio",
+   "version": "2.2.2",
+   "direct": false,
+   "layer": null,
+   "tier": null,
+   "size": 245146,
+   "required_by": [
+    "qwbarch-MirageCore"
+   ]
   },
   {
    "id": "ButteryStancakes-ButteryFixes",
@@ -163,7 +312,9 @@
    "layer": "foundation",
    "tier": "use",
    "size": 93247,
-   "required_by": []
+   "required_by": [
+    "qwbarch-Mirage"
+   ]
   },
   {
    "id": "ButteryStancakes-SpawnCycleFixes",
@@ -172,6 +323,15 @@
    "layer": "foundation",
    "tier": "use",
    "size": 71101,
+   "required_by": []
+  },
+  {
+   "id": "Ccode_lang-SirenHead",
+   "version": "2.0.7",
+   "direct": true,
+   "layer": "enemies",
+   "tier": "use",
+   "size": 9108001,
    "required_by": []
   },
   {
@@ -229,6 +389,15 @@
    "required_by": []
   },
   {
+   "id": "Dev1A3-BetterVehicleControls",
+   "version": "1.1.8",
+   "direct": true,
+   "layer": "vehicles",
+   "tier": "use",
+   "size": 89276,
+   "required_by": []
+  },
+  {
    "id": "Dev1A3-LethalFixes",
    "version": "1.3.3",
    "direct": true,
@@ -267,12 +436,30 @@
    "required_by": []
   },
   {
+   "id": "DiggC-CruiserImproved",
+   "version": "1.6.4",
+   "direct": true,
+   "layer": "vehicles",
+   "tier": "use",
+   "size": 132978,
+   "required_by": []
+  },
+  {
    "id": "EliteMasterEric-Coroner",
    "version": "2.4.2",
    "direct": true,
    "layer": "qol",
    "tier": "use",
    "size": 119644,
+   "required_by": []
+  },
+  {
+   "id": "etherealemil-UsualScrap",
+   "version": "2.1.1",
+   "direct": true,
+   "layer": "chaos",
+   "tier": "use",
+   "size": 15433548,
    "required_by": []
   },
   {
@@ -297,6 +484,9 @@
    "size": 48862,
    "required_by": [
     "Evaisa-LethalLib",
+    "Wexop-RandomEnemiesSize",
+    "YaBoiDucki-men_stalker",
+    "bcs4313-Moai_Enemy",
     "malco-Lategame_Upgrades",
     "slayer6409-Emergency_Dice_Updated"
    ]
@@ -309,10 +499,28 @@
    "tier": "use",
    "size": 585539,
    "required_by": [
+    "AmesBoys-ImmortalSnail",
+    "AuroraBytes-FacelessStalker_Fork",
+    "AuroraBytes-Scopophobia",
+    "AuroraBytes-The_Fiend",
     "BLUJAY_LETHAL_MODS-LuckyLotteryTicket",
+    "Ccode_lang-SirenHead",
     "LethalCompanyModding-ShipInventoryUpdated",
+    "MoonsweptTeam-Moonswept",
+    "Scoops-LethalPhones",
+    "SolidStone-SolidLib",
+    "Toybox-LittleCompany",
+    "Wexop-RandomEnemiesSize",
+    "YaBoiDucki-men_stalker",
+    "Zeldahu-LethalAnomalies",
+    "Zigzag-ChillaxScraps",
+    "Zigzag-PremiumScraps",
+    "bcs4313-Moai_Enemy",
+    "etherealemil-UsualScrap",
     "malco-Lategame_Upgrades",
-    "slayer6409-Emergency_Dice_Updated"
+    "slayer6409-Emergency_Dice_Updated",
+    "super_fucking_cool_and_badass_team-Biodiversity",
+    "zealsprince-Locker"
    ]
   },
   {
@@ -385,6 +593,15 @@
    "required_by": []
   },
   {
+   "id": "Glojam-Company_Hauler",
+   "version": "2.2.38",
+   "direct": true,
+   "layer": "vehicles",
+   "tier": "use",
+   "size": 21881582,
+   "required_by": []
+  },
+  {
    "id": "Hamm3rhart-GamblingMachineAtTheCompanyForkV2",
    "version": "1.4.6",
    "direct": true,
@@ -401,7 +618,10 @@
    "tier": null,
    "size": 76119,
    "required_by": [
-    "TeamXiaolan-DawnLib"
+    "HQ_Team-LethalThingsReloaded",
+    "TeamXiaolan-DawnLib",
+    "Zigzag-PremiumScraps",
+    "qwbarch-MirageCore"
    ]
   },
   {
@@ -438,6 +658,15 @@
    ]
   },
   {
+   "id": "HQ_Team-LethalThingsReloaded",
+   "version": "0.11.9",
+   "direct": true,
+   "layer": "enemies",
+   "tier": "use",
+   "size": 14387965,
+   "required_by": []
+  },
+  {
    "id": "IAmBatby-LethalLevelLoader",
    "version": "1.7.13",
    "direct": true,
@@ -445,7 +674,68 @@
    "tier": "use",
    "size": 246066,
    "required_by": [
+    "Glojam-Company_Hauler",
     "MelanieMelicious-MelanieMelicious_Utility_Furniture_Pack"
+   ]
+  },
+  {
+   "id": "JacobG5-DestroyItemInSlotFix",
+   "version": "1.0.0",
+   "direct": false,
+   "layer": null,
+   "tier": null,
+   "size": 10126,
+   "required_by": [
+    "JacobG5-JLL"
+   ]
+  },
+  {
+   "id": "JacobG5-JLL",
+   "version": "1.10.1",
+   "direct": false,
+   "layer": null,
+   "tier": null,
+   "size": 197496,
+   "required_by": [
+    "Tomatobird-NuclearCruiser"
+   ]
+  },
+  {
+   "id": "Jordo-NeedyCats",
+   "version": "1.2.5",
+   "direct": true,
+   "layer": "chaos",
+   "tier": "use",
+   "size": 15532142,
+   "required_by": []
+  },
+  {
+   "id": "Kittenji-Football",
+   "version": "1.1.14",
+   "direct": true,
+   "layer": "enemies",
+   "tier": "use",
+   "size": 11011881,
+   "required_by": []
+  },
+  {
+   "id": "Kittenji-Herobrine",
+   "version": "1.3.12",
+   "direct": true,
+   "layer": "enemies",
+   "tier": "use",
+   "size": 4074024,
+   "required_by": []
+  },
+  {
+   "id": "Kittenji-NavMeshInCompany",
+   "version": "1.0.3",
+   "direct": false,
+   "layer": null,
+   "tier": null,
+   "size": 98947,
+   "required_by": [
+    "Kittenji-Herobrine"
    ]
   },
   {
@@ -562,6 +852,7 @@
    "tier": null,
    "size": 68023,
    "required_by": [
+    "Scandal-ScandalLib",
     "TeamXiaolan-DawnLib",
     "mattymatty-AdditionalNetworking",
     "mattymatty-Matty_Fixes"
@@ -597,6 +888,15 @@
    "required_by": []
   },
   {
+   "id": "Mellowdy-CruiserTunes",
+   "version": "1.3.8",
+   "direct": true,
+   "layer": "vehicles",
+   "tier": "use",
+   "size": 75614,
+   "required_by": []
+  },
+  {
    "id": "MonoDetour-MonoDetour",
    "version": "0.7.1900",
    "direct": false,
@@ -617,6 +917,26 @@
    "required_by": [
     "Evaisa-LethalLib",
     "Hamunii-TypeLoadExceptionFixer"
+   ]
+  },
+  {
+   "id": "MoonsweptTeam-Moonswept",
+   "version": "1.4.0",
+   "direct": true,
+   "layer": "enemies",
+   "tier": "use",
+   "size": 1816913,
+   "required_by": []
+  },
+  {
+   "id": "mr_hat-HatLib",
+   "version": "0.0.8",
+   "direct": false,
+   "layer": null,
+   "tier": null,
+   "size": 116222,
+   "required_by": [
+    "HQ_Team-LethalThingsReloaded"
    ]
   },
   {
@@ -671,6 +991,48 @@
    "required_by": []
   },
   {
+   "id": "qwbarch-Concentus",
+   "version": "2.3.0",
+   "direct": false,
+   "layer": null,
+   "tier": null,
+   "size": 349677,
+   "required_by": [
+    "qwbarch-MirageCore"
+   ]
+  },
+  {
+   "id": "qwbarch-Mirage",
+   "version": "1.29.1",
+   "direct": true,
+   "layer": "enemies",
+   "tier": "use",
+   "size": 349961,
+   "required_by": []
+  },
+  {
+   "id": "qwbarch-MirageCore",
+   "version": "1.0.4",
+   "direct": false,
+   "layer": null,
+   "tier": null,
+   "size": 10929371,
+   "required_by": [
+    "qwbarch-Mirage"
+   ]
+  },
+  {
+   "id": "qwbarch-OpusDotNet",
+   "version": "1.0.30",
+   "direct": false,
+   "layer": null,
+   "tier": null,
+   "size": 232451,
+   "required_by": [
+    "qwbarch-MirageCore"
+   ]
+  },
+  {
    "id": "RogueCodes-ReservedKeySlot",
    "version": "2.0.0",
    "direct": true,
@@ -689,13 +1051,48 @@
    "required_by": [
     "AllToasters-SpectateEnemies",
     "Davesco-CorrectControllerIcon",
+    "Dev1A3-BetterVehicleControls",
     "FlipMods-TooManyEmotes",
+    "Glojam-Company_Hauler",
+    "HQ_Team-LethalThingsReloaded",
+    "Scoops-LethalPhones",
     "WhiteSpike-Interactive_Terminal_API",
     "coderCleric-Poltergeist",
     "confusingus-LethalCasinoTweaks",
     "malco-Lategame_Upgrades",
     "slayer6409-Emergency_Dice_Updated"
    ]
+  },
+  {
+   "id": "Scandal-ScandalLib",
+   "version": "1.0.27",
+   "direct": false,
+   "layer": null,
+   "tier": null,
+   "size": 4483455,
+   "required_by": [
+    "Glojam-Company_Hauler"
+   ]
+  },
+  {
+   "id": "Scandal-Scandals_Tweaks",
+   "version": "1.4.11",
+   "direct": false,
+   "layer": null,
+   "tier": null,
+   "size": 36861,
+   "required_by": [
+    "Glojam-Company_Hauler"
+   ]
+  },
+  {
+   "id": "Scoops-LethalPhones",
+   "version": "1.3.23",
+   "direct": true,
+   "layer": "chaos",
+   "tier": "use",
+   "size": 21606000,
+   "required_by": []
   },
   {
    "id": "Scoops-LethalSponge",
@@ -716,6 +1113,7 @@
    "required_by": [
     "LethalCompanyModding-ShipInventoryUpdated",
     "coderCleric-Poltergeist",
+    "etherealemil-UsualScrap",
     "malco-Lategame_Upgrades"
    ]
   },
@@ -729,6 +1127,91 @@
    "required_by": []
   },
   {
+   "id": "snake_tech-HazardsOutside",
+   "version": "1.4.0",
+   "direct": true,
+   "layer": "chaos",
+   "tier": "use",
+   "size": 135518,
+   "required_by": []
+  },
+  {
+   "id": "Snowlance-Rats",
+   "version": "1.4.2",
+   "direct": true,
+   "layer": "enemies",
+   "tier": "use",
+   "size": 11208354,
+   "required_by": []
+  },
+  {
+   "id": "Snowlance-SnowyLib",
+   "version": "1.29.0",
+   "direct": false,
+   "layer": null,
+   "tier": null,
+   "size": 579352,
+   "required_by": [
+    "Snowlance-Rats"
+   ]
+  },
+  {
+   "id": "SoftDiamond-BrutalCompanyMinusExtraReborn",
+   "version": "2.2.2",
+   "direct": true,
+   "layer": "chaos",
+   "tier": "use",
+   "size": 24829685,
+   "required_by": []
+  },
+  {
+   "id": "SoftDiamond-RollingGiant",
+   "version": "2.6.3",
+   "direct": true,
+   "layer": "enemies",
+   "tier": "use",
+   "size": 8510459,
+   "required_by": []
+  },
+  {
+   "id": "SolidStone-SolidLib",
+   "version": "1.3.1",
+   "direct": false,
+   "layer": null,
+   "tier": null,
+   "size": 79649,
+   "required_by": [
+    "SurfacedTeam-Surfaced"
+   ]
+  },
+  {
+   "id": "sunnobunno-YippeeMod",
+   "version": "1.2.4",
+   "direct": true,
+   "layer": "enemies",
+   "tier": "use",
+   "size": 110891,
+   "required_by": []
+  },
+  {
+   "id": "super_fucking_cool_and_badass_team-Biodiversity",
+   "version": "0.2.95",
+   "direct": true,
+   "layer": "enemies",
+   "tier": "use",
+   "size": 22014331,
+   "required_by": []
+  },
+  {
+   "id": "SurfacedTeam-Surfaced",
+   "version": "1.7.1",
+   "direct": true,
+   "layer": "enemies",
+   "tier": "use",
+   "size": 57228674,
+   "required_by": []
+  },
+  {
    "id": "TeamXiaolan-DawnLib",
    "version": "0.9.27",
    "direct": true,
@@ -736,7 +1219,15 @@
    "tier": "use",
    "size": 883074,
    "required_by": [
+    "347956-JPOGTrex",
+    "HQ_Team-LethalThingsReloaded",
+    "Snowlance-Rats",
+    "Snowlance-SnowyLib",
+    "SolidStone-SolidLib",
+    "SurfacedTeam-Surfaced",
     "TestAccount666-ShipWindows",
+    "etherealemil-UsualScrap",
+    "mr_hat-HatLib",
     "slayer6409-Emergency_Dice_Updated"
    ]
   },
@@ -757,8 +1248,27 @@
    "tier": null,
    "size": 141192,
    "required_by": [
+    "MoonsweptTeam-Moonswept",
     "TestAccount666-ShipWindows"
    ]
+  },
+  {
+   "id": "Tomatobird-NuclearCruiser",
+   "version": "1.3.0",
+   "direct": true,
+   "layer": "vehicles",
+   "tier": "use",
+   "size": 11866292,
+   "required_by": []
+  },
+  {
+   "id": "Toybox-LittleCompany",
+   "version": "1.3.21",
+   "direct": true,
+   "layer": "chaos",
+   "tier": "use",
+   "size": 5509540,
+   "required_by": []
   },
   {
    "id": "Verity-TooManySuits",
@@ -767,6 +1277,26 @@
    "layer": "qol",
    "tier": "use",
    "size": 186248,
+   "required_by": []
+  },
+  {
+   "id": "VirusTLNR-MaskedInvisFix",
+   "version": "0.0.3",
+   "direct": false,
+   "layer": null,
+   "tier": null,
+   "size": 23415,
+   "required_by": [
+    "qwbarch-Mirage"
+   ]
+  },
+  {
+   "id": "Wexop-RandomEnemiesSize",
+   "version": "1.1.20",
+   "direct": true,
+   "layer": "enemies",
+   "tier": "use",
+   "size": 62615,
    "required_by": []
   },
   {
@@ -783,6 +1313,26 @@
    ]
   },
   {
+   "id": "willis81808-LethalSettings",
+   "version": "1.4.1",
+   "direct": false,
+   "layer": null,
+   "tier": null,
+   "size": 343993,
+   "required_by": [
+    "qwbarch-MirageCore"
+   ]
+  },
+  {
+   "id": "x753-Mimics",
+   "version": "2.7.4",
+   "direct": true,
+   "layer": "enemies",
+   "tier": "use",
+   "size": 7099613,
+   "required_by": []
+  },
+  {
    "id": "x753-More_Suits",
    "version": "1.5.4",
    "direct": true,
@@ -794,13 +1344,24 @@
    ]
   },
   {
+   "id": "x753-Peepers",
+   "version": "1.0.5",
+   "direct": true,
+   "layer": "enemies",
+   "tier": "use",
+   "size": 4211627,
+   "required_by": []
+  },
+  {
    "id": "xilophor-LethalNetworkAPI",
    "version": "3.4.2",
    "direct": true,
    "layer": "foundation",
    "tier": "use",
    "size": 79986,
-   "required_by": []
+   "required_by": [
+    "zealsprince-Malfunctions"
+   ]
   },
   {
    "id": "xilophor-StaticNetcodeLib",
@@ -810,8 +1371,18 @@
    "tier": null,
    "size": 39819,
    "required_by": [
-    "EliteMasterEric-Coroner"
+    "EliteMasterEric-Coroner",
+    "Wexop-RandomEnemiesSize"
    ]
+  },
+  {
+   "id": "YaBoiDucki-men_stalker",
+   "version": "3.1.2",
+   "direct": true,
+   "layer": "enemies",
+   "tier": "use",
+   "size": 2185867,
+   "required_by": []
   },
   {
    "id": "yan-Second_Exterior_Ship_Ladder_Fix",
@@ -845,12 +1416,66 @@
    ]
   },
   {
+   "id": "zealsprince-Locker",
+   "version": "1.6.3",
+   "direct": true,
+   "layer": "enemies",
+   "tier": "use",
+   "size": 2337595,
+   "required_by": []
+  },
+  {
+   "id": "zealsprince-Malfunctions",
+   "version": "1.10.3",
+   "direct": true,
+   "layer": "chaos",
+   "tier": "use",
+   "size": 128037,
+   "required_by": []
+  },
+  {
    "id": "zeeblo-ShotgunRoulette",
    "version": "0.3.0",
    "direct": true,
    "layer": "casino",
    "tier": "use",
    "size": 73915,
+   "required_by": []
+  },
+  {
+   "id": "Zehs-ToilHead",
+   "version": "1.9.1",
+   "direct": true,
+   "layer": "enemies",
+   "tier": "use",
+   "size": 6500558,
+   "required_by": []
+  },
+  {
+   "id": "Zeldahu-LethalAnomalies",
+   "version": "0.3.1",
+   "direct": true,
+   "layer": "enemies",
+   "tier": "use",
+   "size": 5429262,
+   "required_by": []
+  },
+  {
+   "id": "Zigzag-ChillaxScraps",
+   "version": "1.6.7",
+   "direct": true,
+   "layer": "chaos",
+   "tier": "use",
+   "size": 12223091,
+   "required_by": []
+  },
+  {
+   "id": "Zigzag-PremiumScraps",
+   "version": "2.5.1",
+   "direct": true,
+   "layer": "chaos",
+   "tier": "use",
+   "size": 13168041,
    "required_by": []
   }
  ]
