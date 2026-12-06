@@ -125,6 +125,7 @@ checked inside a game, which matters most for the ship.
 | 2026-12-05 | foundation + qol + ship (2-Story Ship, ShipWindows, Utility Furniture, ShipHatch) | 65 packages, 55 plugins, clean |
 | 2026-12-05 | the same + Wider Ship, Second Exterior Ship Ladder Fix, ShipBoundaryFix | 68 packages, 58 plugins, clean |
 | 2026-12-05 | foundation + qol + ship + casino (all "use" mods) | 76 packages, 69 plugins, clean; main menu after 44 s |
+| 2026-12-05 | pack 0.4.0 + the enemies layer (all "use" mods) | 113 packages (745 MB), 103 plugins; main menu after 48 s; one error. RollingGiant (the SoftDiamond fork) throws `FileNotFoundException` for `nomnomab.rollinggiant.cfg` in `Plugin.RemoveOldSettings`, called from its `Awake`: it tries to copy the original mod's config file, which a fresh profile does not have. Because the exception leaves `Awake`, the rest of its start-up may not have run. Not looked into yet: check that the Rolling Giant is registered (enemy count in the smoke test's census) before deciding what to do |
 
 ## Things likely to need a bridge (not yet reproduced)
 
