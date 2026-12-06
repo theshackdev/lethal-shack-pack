@@ -16,7 +16,7 @@ public sealed class Plugin : BaseUnityPlugin
 {
     public const string Guid = "TheShackDev.ShackSmoke";
     public const string Name = "ShackSmoke";
-    public const string Version = "0.1.0";
+    public const string Version = "0.2.0";
 
     private void Awake()
     {
@@ -69,12 +69,12 @@ internal sealed class SmokeSettings
         EnterFacility = config.Bind("Run", "EnterFacility", true,
             "Walk the player through the main entrance and back out on every moon that has an interior.");
         SpawnEnemies = config.Bind("Run", "SpawnEnemies", "none",
-            "'all' spawns every registered enemy type once, on the first moon with an interior, and records errors per enemy. 'none' skips this.");
+            "'all' spawns every registered enemy type once, on the first moon with an interior, then kills or removes it, and records errors per enemy. 'none' skips this.");
         MenuSettleSeconds = config.Bind("Timing", "MenuSettleSeconds", 8f, "Wait at the main menu before hosting.");
         OrbitSettleSeconds = config.Bind("Timing", "OrbitSettleSeconds", 10f, "Wait in orbit after the lobby has loaded.");
         SurfaceSeconds = config.Bind("Timing", "SurfaceSeconds", 20f, "Stay landed this long before going inside or leaving.");
         FacilitySeconds = config.Bind("Timing", "FacilitySeconds", 10f, "Stay inside the facility this long.");
-        EnemySeconds = config.Bind("Timing", "EnemySeconds", 4f, "Keep each spawned enemy alive this long.");
+        EnemySeconds = config.Bind("Timing", "EnemySeconds", 4f, "Keep each spawned enemy alive this long before it is killed or removed.");
         StepTimeout = config.Bind("Timing", "StepTimeout", 240f, "Give up on a menu, hosting or routing step after this many seconds.");
         LandTimeout = config.Bind("Timing", "LandTimeout", 420f, "Give up on a landing or a take-off after this many seconds.");
         QuitWhenDone = config.Bind("Run", "QuitWhenDone", true, "Close the game when the run ends, whether it passed or failed.");

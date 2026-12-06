@@ -76,6 +76,7 @@ finished: host, land, 20 seconds on the surface, into the facility and back, tak
 | 2026-12-05 | no mods (loader only) | all 13 levels | 12 passed; Liquidation cannot be landed on | Liquidation is an unfinished moon with no scene in the game (Unity reports that its scene "has not been added to the build settings"), so pulling the lever there hangs the landing for good. `--moons all` now leaves it out, and the plugin refuses to pull the lever for any moon whose scene is missing |
 | 2026-12-05 | foundation | Experimentation, Rend | passed | Two messages from the foundation libraries, both allowlisted (below) |
 | 2026-12-05 | foundation + qol (pack 0.2.0) | Experimentation, Gordion, Rend | passed | The same two messages, nothing from the qol layer |
+| 2026-12-05 | foundation + qol, with `--enemies` | Experimentation, Gordion, Rend | every step passed except the enemy sweep | 14,485 identical errors, all caused by how the sweep removes enemies (below). The sweep needs changing before its per-enemy results mean anything |
 
 Found this way:
 
@@ -83,6 +84,7 @@ Found this way:
 |---|---|---|---|
 | `Parent object is null for object: PlacementCollider` (two per landing on Rend) | DawnLib | Its save bookkeeping skips a ship-furniture placement collider that has no parent. The game's own code has already run | Allowlisted |
 | `Material 'Hidden/UI Default with Premultiplied Alpha (Soft Masked)' … doesn't have a texture property '_SoftMask'` (once, first landing) | Unity, with any foundation mod set | Cosmetic. Not in the unmodded game; the owning mod is not identified | Allowlisted |
+| `NullReferenceException` in `ButteryFixes.Utility.EnemyRadar.Refresh`, every frame until take-off | Buttery Fixes, set off by the test | Buttery Fixes tracks some enemies for the radar ("Radar: Butler registered"). The enemy sweep removed the Butler with `RoundManager.DespawnEnemyOnServer` instead of killing it, the radar kept the dead reference, and it threw on every frame for the rest of the day. All 29 vanilla enemy types did spawn | Change the sweep to remove enemies the way the game does (kill, or leave them until take-off). Open question for the enemies layer: any mod that despawns a radar-tracked enemy mid-round would cause the same flood in real play |
 | `Could not access dying player: …` (dozens per landing) | Coroner | Warning only. Coroner logs every damage event that is not a player's | None; revisit if it costs frame time in a full lobby |
 
 Content registered in pack 0.2.0: 13 levels, 29 enemy types, 117 items (88 scrap), 17 store items, 1 vehicle,

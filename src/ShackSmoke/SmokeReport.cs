@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Text.RegularExpressions;
 using BepInEx;
 using BepInEx.Logging;
 using UnityEngine;
@@ -85,9 +86,22 @@ internal sealed class EnemyRecord
 {
     public string name;
     public bool outside;
+    public bool canDie;
+    public bool canBeDestroyed;
     public bool spawned;
-    public int errors;
-    public string firstError = "";
+    public string removal = "";            // killed | destroyed | despawned (see SmokeRunner.Remove)
+    public string failure = "";            // the spawn or the removal itself threw, or nothing could be spawned
+    public int errors;                     // Error/Fatal log lines while this enemy was the one being tried
+    public List<string> newErrors = new List<string>();     // kinds of error first seen with this enemy
+    public List<string> alsoAppeared = new List<string>();  // other enemies that turned up meanwhile (spawned by it, or by the round)
+}
+
+/// <summary>One kind of logged error: the same source, message and top of the stack, however often it repeats.</summary>
+internal sealed class ErrorKind
+{
+    public string key;
+    public string text;
+    public int count;
 }
 
 [Serializable]
@@ -128,10 +142,13 @@ internal sealed class SmokeReport
 /// </summary>
 internal sealed class ErrorTap : ILogListener
 {
+    private static readonly Regex Digits = new Regex("[0-9]+", RegexOptions.Compiled);
+    private static readonly Regex BuildAddress = new Regex(@" \(at <[0-9a-f]+>:IL_[0-9A-Fa-f]+\)", RegexOptions.Compiled);
+
     private readonly object gate = new object();
     private int total;
-    private int sinceMark;
-    private string firstSinceMark = "";
+    private int windowCount;
+    private Dictionary<string, ErrorKind> window;      // null unless a window is open
     private StepRecord step;
 
     public int Total { get { lock (gate) return total; } }
@@ -141,23 +158,48 @@ internal sealed class ErrorTap : ILogListener
         lock (gate) step = record;
     }
 
-    /// <summary>Start a small counting window inside a step (used per spawned enemy).</summary>
-    public void Mark()
+    /// <summary>Start collecting the kinds of error logged from now on (used per spawned enemy).</summary>
+    public void OpenWindow()
     {
         lock (gate)
         {
-            sinceMark = 0;
-            firstSinceMark = "";
+            window = new Dictionary<string, ErrorKind>();
+            windowCount = 0;
         }
     }
 
-    public int SinceMark(out string first)
+    /// <summary>Close the window: every kind of error logged while it was open, in order of first appearance.</summary>
+    public List<ErrorKind> CloseWindow(out int count)
     {
         lock (gate)
         {
-            first = firstSinceMark;
-            return sinceMark;
+            var kinds = window != null ? new List<ErrorKind>(window.Values) : new List<ErrorKind>();
+            count = windowCount;
+            window = null;
+            return kinds;
         }
+    }
+
+    /// <summary>
+    /// "[source] message | top stack frames", without the per-build addresses. An exception that
+    /// repeats every frame gives the same text every time, so it can be recognised as one problem.
+    /// </summary>
+    private static string Describe(string source, string data)
+    {
+        var lines = data.Split('\n');
+        var text = "[" + source + "] " + lines[0].Trim();
+        var frames = 0;
+        for (var i = 1; i < lines.Length && frames < 3; i++)
+        {
+            var line = BuildAddress.Replace(lines[i], "").Trim();
+            if (line.Length == 0 || line == "Stack trace:")
+            {
+                continue;
+            }
+            text += (frames == 0 ? " | " : " < ") + line;
+            frames++;
+        }
+        return text.Length > 500 ? text.Substring(0, 500) : text;
     }
 
     public void LogEvent(object sender, LogEventArgs e)
@@ -166,7 +208,8 @@ internal sealed class ErrorTap : ILogListener
         {
             return;
         }
-        var text = "[" + e.Source.SourceName + "] " + (e.Data?.ToString() ?? "");
+        var data = e.Data?.ToString() ?? "";
+        var text = "[" + e.Source.SourceName + "] " + data;
         var newline = text.IndexOf('\n');
         if (newline > 0)
         {
@@ -179,10 +222,17 @@ internal sealed class ErrorTap : ILogListener
         lock (gate)
         {
             total++;
-            sinceMark++;
-            if (firstSinceMark.Length == 0)
+            if (window != null)
             {
-                firstSinceMark = text;
+                windowCount++;
+                var described = Describe(e.Source.SourceName, data);
+                var key = Digits.Replace(described, "#");
+                if (!window.TryGetValue(key, out var kind))
+                {
+                    kind = new ErrorKind { key = key, text = described };
+                    window[key] = kind;
+                }
+                kind.count++;
             }
             if (step != null)
             {
