@@ -299,3 +299,36 @@ One `MonsterEvent` is created with the enemy name `"Gallenarma "`. When that ene
 config keys then fail on it; SpectateEnemies stops registering enemies altogether (BepInEx does not allow a key
 that ends in whitespace). If the space is there to match the enemy's real name in Wesley's Moons, trimming the
 name given to the placeholder would avoid the problem without changing the lookup.
+
+---
+
+## Utility Furniture Pack: after its furniture has been bought, the game does not close on quit (Linux, Proton GE)
+
+- **Status:** not filed
+- **Where:** the Thunderstore page of `MelanieMelicious-MelanieMelicious_Utility_Furniture_Pack` gives no issue
+  link; its README says the author can be found in the Lethal Company Modding Discord.
+- **Versions:** Utility Furniture Pack 2.0.6, BepInExPack 5.4.2305, Lethal Company v81, Linux with Proton GE 11-7
+  on an NVIDIA card. Not seen on a Steam Deck with Valve's Proton. Not tried on Windows.
+
+**Title:** With furniture from the pack bought (the walls are enough), the game process stays after quitting
+
+**Text:**
+
+On one Linux machine the game does not exit after a session in which furniture from the pack was bought. Unity's
+`Player.log` ends with its usual `Input System module state changed to: Shutdown.` and never reaches the memory
+report that follows on a normal exit. The process then stays with its main thread running and every other
+thread asleep, and Steam keeps showing the game as running until the process is killed.
+
+How I narrowed it down (host a LAN lobby, buy every ship unlockable, leave, quit; nothing else):
+
+- no mods, or the libraries without the pack: the game closes;
+- the libraries plus this pack only: it does not close;
+- only `Enable Moveable Ship Parts` on: it closes;
+- only `Enable Fire Exit` on: it closes;
+- only `Enable Walls` on (all 15 walls bought, default types): it does not close;
+- every group on except `Enable Walls`: it does not close either, so the walls are not the only pieces involved.
+
+I have not found which other groups do it, which wall types, or what the engine is doing at that point; the
+pack's own code has nothing that runs at shutdown. Two runs on a Steam Deck that bought the same furniture ended
+normally, so it may depend on the Proton build or the graphics driver. If it helps I can try single groups or
+send the logs.

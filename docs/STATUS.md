@@ -7,10 +7,11 @@ the tests yet starts with [SETUP.md](SETUP.md).
 ## Where things stand
 
 `main` is the released 0.4.0 plus milestone 0.5.0 in progress: the enemies, vehicles and chaos layers are
-enabled, and two full trial runs on the PC passed every step. **0.5.0 is not released and not ready.** Three
-things are open, in this order: the game does not close by itself after a full run (below), the last run's log
-still has one message nobody has placed, and the qualifying run on the Deck has not been made. Nothing is left
-running and the game folder is clean.
+enabled, and two full trial runs on the PC passed every step. **0.5.0 is not released and not ready.** Open, in
+this order: the Giant Sapsucker threw on every think step in one sweep of three; one message in a log has not
+been placed; the scan has not yet come out clean on a fresh full run; and the qualifying run on the Deck has not
+been made. Separate from 0.5.0, and older than it: on the PC the game does not close after furniture from the
+Utility Furniture Pack has been bought. Nothing is left running and the game folder is clean.
 
 Released, all as GitHub pre-releases, nothing on Thunderstore:
 
@@ -51,11 +52,18 @@ on the allowlist: the pack has no daytime or evening outside music until SolidLi
   - The second run's furniture step bought 1 unlockable instead of 96: DawnLib had kept the first run's
     purchases under the test save's name. The tool now removes such files before and after a run, so the next
     run is a real furniture test again.
-- **After both full runs the game did not close by itself.** Unity logs its normal shutdown and the process
-  stays. The tool now waits 60 seconds and closes it (`--quit-wait`); the first time it waited 36 minutes. Three
-  host-only runs (`--moons none`) closed normally, with the 0.4.0 mods and with all of 0.5.0.
+- **After both full runs the game did not close by itself**, and 25 short runs on 2026-12-06 found why. It is
+  not 0.5.0: it is the **Utility Furniture Pack**, in the pack since 0.3.0. Once its furniture has been bought,
+  Unity logs its normal shutdown and the game's main thread keeps running. Landings, the enemy sweep and the
+  Company all close normally; `--moons none --furnish` hangs, with the 0.4.0 mods too, and with nothing but
+  foundation and that one mod. Its walls alone are enough, and with the walls switched off it still hangs, so no
+  single setting cures it. The Deck's earlier runs with `--furnish` ended in the normal time. The tool now waits
+  60 seconds and closes the game itself (`--quit-wait`); the first time it waited 36 minutes.
+- One of those short runs, a sweep of all 72 enemy types on one moon, logged **297 errors from the game's own
+  Giant Sapsucker**, one per think step for the five seconds it lived. The two full runs did not have them.
+  StarlancerAIFix is the likely cause. Not allowlisted.
 
-Everything is in [COMPAT.md](COMPAT.md), with four new report drafts in [UPSTREAM.md](UPSTREAM.md).
+Everything is in [COMPAT.md](COMPAT.md), with five new report drafts in [UPSTREAM.md](UPSTREAM.md).
 
 **Machines.** The Deck made every run up to 0.4.0. The Linux PC was set up on 2026-12-05 (ordinary Steam
 install, Proton GE 11-7, .NET SDK 10 from the distribution) and made every run for 0.5.0 so far. Timings from
@@ -68,35 +76,42 @@ on the PC and the qualifying run on the Deck.
 
 ### Milestone 0.5.0: enemies, vehicles and chaos together
 
-1. **Find what keeps the game from closing.** Each of these holds the screen for three to five minutes, so run
-   them when the owner is away. The report says "The game did not close by itself" when it happens.
-   - `smoke-test --moons Experimentation` (all of 0.5.0, one landing, no enemy sweep).
-   - `smoke-test --moons Experimentation --layers foundation qol ship casino` (the 0.4.0 mods, one landing). If
-     this one hangs too, the cause is older than 0.5.0 or belongs to this PC's Proton; try the same on the Deck
-     before going further.
-   - Otherwise add `enemies`, then `vehicles`, then `chaos` to `--layers`, and then take single mods out with
-     `--without`. Mirage (voice recording, native libraries) and LethalPhones are the first to try: nothing but
-     a guess points at them.
-
-   Whether a game that has to be closed from Steam blocks the release is the owner's call once the cause is
-   known.
+1. **Settle the Giant Sapsucker errors.** `NullReferenceException` in `GiantKiwiAI.CheckLOSForCreatures`, about
+   sixty a second while it lasts. StarlancerAIFix makes nine more enemy types count as threats the sapsucker can
+   see, and the sweep had left six of them near it. Read which value the routine takes from a threat and which
+   of the nine lacks it; or sweep three times without StarlancerAIFix
+   (`--without AudioKnight-StarlancerAIFix AudioKnight-StarlancerEnemyEscape Zigzag-PremiumScraps`, since the
+   other two depend on it) and three times with it. If it is StarlancerAIFix, look for a setting that empties
+   its list of enemies; else it goes to the test tier with the two that need it, which is the owner's call.
 2. Trial run again on the PC, about 15 minutes:
    `smoke-test --moons Experimentation Rend Gordion --enemies --furnish --all-entrances`. The log scan has to
-   come out clean, and the furniture step has to buy about 96 unlockables again. Things to read in the report:
+   come out clean. Things to read in the report:
+   - "The game did not close by itself" will be there on the PC as long as the furniture pack is in. It costs
+     a minute and does not fail the run.
    - New one-off messages. With 72 enemy types every run meets different ones; place each before it goes on
-     the allowlist.
+     the allowlist. One is waiting from the second full run: `Failed to call AnimationEvent Invoke of class
+     EnemyAnimationEvent`, enemy unknown, not allowlisted.
    - "networked objects in orbit": 407 before the first landing, 507 after the sweep, 544 after the next. That
      is Poltergeist's leftover helper per enemy, as measured before; decide whether Poltergeist stays.
    - Three bee hives were kept as scrap after the sweep landing of the first run, unexplained.
-3. Still open from this milestone, none of it blocking: CruiserTunes has no songs unless players add their own
+3. **The furniture pack and the game that does not close.** Not a 0.5.0 matter, but it should be known before
+   the next release. Two checks say whether it is this PC's Proton:
+   - on the Deck, `smoke-test --moons none --furnish` (two minutes; the report says so if the game hangs);
+   - on the PC, the same after switching Lethal Company from Proton GE to Valve's Proton in Steam (the owner's
+     to change).
+
+   Then the owner chooses: leave the pack in and say so in the notes, move it to the test tier (58 pieces of
+   furniture and the ship's fire exit go), or find the groups to switch off: each group alone on foundation,
+   about two minutes a run, with the pack's `[Store Toggle]` settings.
+4. Still open from this milestone, none of it blocking: CruiserTunes has no songs unless players add their own
    (keep it for its radio settings, or drop it); which enemies StarlancerEnemyEscape lets outside (by default
    few); the Buttery Fixes radar error did not appear, but nothing destroyed a live Butler either.
-4. Qualifying run on the Deck with the same options plus `--photos`, then: findings into `COMPAT.md`, a
-   changelog entry with "Tested" and "Not tested yet", commit, push, CI green, `git tag -a v0.5.0`, push the tag,
-   check the release. The Deck has not started this pack yet: its first start downloads 350 MB of new packages.
-   The changelog entry has to say three things players will notice: no outside music (SolidLib), spectating
-   enemies is gone for now (SpectateEnemies on trial), and the Cruiser's radio mod plays only songs they add
-   themselves.
+5. Qualifying run on the Deck with the same options as step 2 plus `--photos`, then: findings into `COMPAT.md`,
+   a changelog entry with "Tested" and "Not tested yet", commit, push, CI green, `git tag -a v0.5.0`, push the
+   tag, check the release. The Deck has not started this pack yet: its first start downloads 350 MB of new
+   packages. The changelog entry has to say three things players will notice: no outside music (SolidLib),
+   spectating enemies is gone for now (SpectateEnemies on trial), and the Cruiser's radio mod plays only songs
+   they add themselves.
 
 ### Milestone 0.6.0: moons, interiors and weather
 
@@ -163,11 +178,13 @@ All of them, with dates and details, are in [COMPAT.md](COMPAT.md).
 - SpectateEnemies cannot register enemies next to Brutal Company Minus Extra Reborn. On trial since 0.5.0.
 - SolidLib (with Surfaced) throws in place of the game's outside music, so none plays. Accepted; allowlisted.
 - RollingGiant does not start on a new install next to LethalPerformance. Fixed by shipping its config.
-- After a full run with the 0.5.0 mods the game does not close when told to quit. Twice out of twice on the PC;
-  cause not known.
+- On the PC the game does not close once furniture from the Utility Furniture Pack has been bought. In the pack
+  since 0.3.0; not seen on the Deck. Open.
+- The Giant Sapsucker threw on every think step in one sweep of three; StarlancerAIFix is suspected. Open.
 
 Report drafts for other people's mods are in [UPSTREAM.md](UPSTREAM.md): Buttery Fixes, ShipHatch, Emergency
-Dice (two), Poltergeist, RollingGiant, SolidLib, SpectateEnemies and Brutal Company. None has been filed.
+Dice (two), Poltergeist, RollingGiant, SolidLib, SpectateEnemies, Brutal Company and the Utility Furniture Pack.
+None has been filed.
 
 ## Not verified yet
 
