@@ -14,7 +14,7 @@
 [pack]
 team = "TheShackDev"
 name = "Lethal_Shack_Pack"
-version = "0.3.0"
+version = "0.4.0"
 profile = "Lethal Shack Pack"
 description = "Chaotic kitchen-sink Lethal Company for 9+ players: casino and gambling, dozens of new enemies, a bigger ship, around 100 moons, new vehicles, expanded inventory and the Yippee bug. Chaotic but winnable."
 website = "https://github.com/theshackdev/lethal-shack-pack"
@@ -114,17 +114,17 @@ mods = [
 [[layer]]
 id = "casino"
 title = "Casino and gambling"
-enabled = false
+enabled = true
 mods = [
   { id = "mrgrm7-LethalCasino", ack = "closed-source, last built for v73; works on v81 only together with Casino_v81_Patch", note = "Casino at the Company: slots, roulette, blackjack, wheel, bar, ATM." },
-  { id = "lethal_coder-Casino_v81_Patch", note = "Required for LethalCasino on v81." },
+  { id = "lethal_coder-Casino_v81_Patch", note = "Stops LethalCasino's main-menu patch, which throws on v81. LethalCasinoPlus repairs the same call another way; both together load cleanly." },
   { id = "confusingus-LethalCasinoTweaks", note = "Fixes blackjack shuffling." },
   { id = "POTATOH-CasinoBalanceTweaks", note = "Configurable payouts; used for the chaotic-but-winnable balance pass." },
   { id = "BLUJAY_LETHAL_MODS-LethalCasinoTracker", note = "Leaderboard." },
-  { id = "cernymatnyskutr-LethalCasinoPlus", note = "Extra tables, fortune wheel, arcades. Pick this or LethalCasino_Extended, not both." },
+  { id = "cernymatnyskutr-LethalCasinoPlus", note = "Extra tables, fortune wheel, arcades. At every start it also rewrites LethalCasino's DLL in place to repair it for v81 (see docs/COMPAT.md). Pick this or LethalCasino_Extended, not both." },
   { id = "beantin-LethalCasino_Extended", tier = "test", note = "Mines, Crash, Plinko. Alternative to LethalCasinoPlus." },
   { id = "Hamm3rhart-GamblingMachineAtTheCompanyForkV2", note = "Gamble scrap value at the Company. Explosion outcome only works for the host." },
-  { id = "slayer6409-Emergency_Dice_Updated", note = "Dice with random good, bad and chaotic effects." },
+  { id = "slayer6409-Emergency_Dice_Updated", note = "Dice with random good, bad and chaotic effects. Fetches joke text from its author's site at the start of every round." },
   "BLUJAY_LETHAL_MODS-LuckyLotteryTicket",
   "zeeblo-ShotgunRoulette",
   { id = "Azx-LethalCasinoAtmFix", tier = "test", note = "Updated after v73 but before v80." },

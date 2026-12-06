@@ -27,3 +27,17 @@ No sound-packs were found to load|^The game will freeze for a moment
 # parent is not a networked object) and puts it back, and logs this. The door works where it is: the smoke test
 # went in and came back out through it (--furnish --all-entrances, 2026-12-05).
 ^InvalidParentException: Invalid parenting, NetworkObject moved under a non-NetworkObject parent[\s\S]*\nFireExitPatch:PreLevelLoad\(\)
+
+# Emergency Dice Updated 1.14.2, once each time a lobby is left: its networker clears its own "Instance" and then
+# runs a reset that uses it. The game carries on to the main menu; the tail of that reset (lever shake, flying,
+# meteor overrides) is skipped until the next round ends. Known upstream (issue 28 in its repository), and the
+# same in its current source. Matched together with the despawn frame, so the reset failing anywhere else still
+# fails the scan.
+^NullReferenceException: Object reference not set to an instance of an object[\s\S]*\nMysteryDice\.Patches\.StartOfRoundPatch\.ResetSettingsShared \(\)[^\n]*\nMysteryDice\.Networker\.OnNetworkDespawn \(\)
+
+# Emergency Dice Updated, at the Company while the crew owns the furniture pack's ship fire exit: at every round
+# start it asks each entrance for its other side and logs this for any that has none. The ship's fire exit has no
+# other side at the Company, where there is no facility. The same run without that door logged nothing
+# (2026-12-05). On a moon with a facility this message would mean a real broken door; `smoke-test
+# --all-entrances` checks every door there directly, so the scan does not rely on it.
+^Something went wrong in the generation of the fire exits! \(ignorable if EntranceTeleportOptimisation is installed\)

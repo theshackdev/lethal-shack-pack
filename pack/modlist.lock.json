@@ -31,6 +31,8 @@
    "required_by": [
     "AinaVT-LethalConfig",
     "AllToasters-SpectateEnemies",
+    "BLUJAY_LETHAL_MODS-LethalCasinoTracker",
+    "BLUJAY_LETHAL_MODS-LuckyLotteryTicket",
     "ButteryStancakes-ButteryFixes",
     "ButteryStancakes-Chameleon",
     "ButteryStancakes-EnemySoundFixes",
@@ -52,8 +54,10 @@
     "FlipMods-ReservedWalkieSlot",
     "FlipMods-ReservedWeaponSlot",
     "FlipMods-TooManyEmotes",
+    "Hamm3rhart-GamblingMachineAtTheCompanyForkV2",
     "Hamunii-AutoHookGenPatcher",
     "Hamunii-DetourContext_Dispose_Fix",
+    "Hamunii-TypeLoadExceptionFixer",
     "Hardy-LCMaxSoundsFix",
     "IAmBatby-LethalLevelLoader",
     "LethalCompanyModding-LCUltrawide_Community",
@@ -62,6 +66,7 @@
     "MelanieMelicious-MelanieMelicious_2_sToRy_ShIp__works_w_Wider_Ship_Mod",
     "MelanieMelicious-MelanieMelicious_Utility_Furniture_Pack",
     "NotAtomicBomb-TerminalApi",
+    "POTATOH-CasinoBalanceTweaks",
     "RogueCodes-ReservedKeySlot",
     "Rune580-LethalCompany_InputUtils",
     "Scoops-LethalSponge",
@@ -73,8 +78,11 @@
     "WhiteSpike-Interactive_Terminal_API",
     "Zaggy1024-PathfindingLagFix",
     "Zaggy1024-PathfindingLib",
+    "cernymatnyskutr-LethalCasinoPlus",
     "coderCleric-Poltergeist",
+    "confusingus-LethalCasinoTweaks",
     "fumiko-CullFactory",
+    "lethal_coder-Casino_v81_Patch",
     "loaforc-loaforcsSoundAPI",
     "malco-Lategame_Upgrades",
     "mattymatty-AdditionalNetworking",
@@ -83,13 +91,34 @@
     "mattymatty-Matty_Fixes",
     "mattymatty-MonkeyInjectionLibrary",
     "mborsh-Wider_Ship_Mod",
+    "mrgrm7-LethalCasino",
     "mrov-MrovLib",
     "notnotnotswipez-MoreCompany",
+    "slayer6409-Emergency_Dice_Updated",
     "x753-More_Suits",
     "xilophor-LethalNetworkAPI",
     "xilophor-StaticNetcodeLib",
-    "yan-Second_Exterior_Ship_Ladder_Fix"
+    "yan-Second_Exterior_Ship_Ladder_Fix",
+    "zeeblo-ShotgunRoulette"
    ]
+  },
+  {
+   "id": "BLUJAY_LETHAL_MODS-LethalCasinoTracker",
+   "version": "1.1.0",
+   "direct": true,
+   "layer": "casino",
+   "tier": "use",
+   "size": 35603,
+   "required_by": []
+  },
+  {
+   "id": "BLUJAY_LETHAL_MODS-LuckyLotteryTicket",
+   "version": "1.1.0",
+   "direct": true,
+   "layer": "casino",
+   "tier": "use",
+   "size": 35043,
+   "required_by": []
   },
   {
    "id": "ButteryStancakes-ButteryFixes",
@@ -146,12 +175,30 @@
    "required_by": []
   },
   {
+   "id": "cernymatnyskutr-LethalCasinoPlus",
+   "version": "1.8.34",
+   "direct": true,
+   "layer": "casino",
+   "tier": "use",
+   "size": 144049345,
+   "required_by": []
+  },
+  {
    "id": "coderCleric-Poltergeist",
    "version": "1.2.12",
    "direct": true,
    "layer": "qol",
    "tier": "use",
    "size": 854679,
+   "required_by": []
+  },
+  {
+   "id": "confusingus-LethalCasinoTweaks",
+   "version": "2.0.1",
+   "direct": true,
+   "layer": "casino",
+   "tier": "use",
+   "size": 53540,
    "required_by": []
   },
   {
@@ -250,7 +297,8 @@
    "size": 48862,
    "required_by": [
     "Evaisa-LethalLib",
-    "malco-Lategame_Upgrades"
+    "malco-Lategame_Upgrades",
+    "slayer6409-Emergency_Dice_Updated"
    ]
   },
   {
@@ -261,8 +309,10 @@
    "tier": "use",
    "size": 585539,
    "required_by": [
+    "BLUJAY_LETHAL_MODS-LuckyLotteryTicket",
     "LethalCompanyModding-ShipInventoryUpdated",
-    "malco-Lategame_Upgrades"
+    "malco-Lategame_Upgrades",
+    "slayer6409-Emergency_Dice_Updated"
    ]
   },
   {
@@ -335,6 +385,15 @@
    "required_by": []
   },
   {
+   "id": "Hamm3rhart-GamblingMachineAtTheCompanyForkV2",
+   "version": "1.4.6",
+   "direct": true,
+   "layer": "casino",
+   "tier": "use",
+   "size": 10553028,
+   "required_by": []
+  },
+  {
    "id": "Hamunii-AutoHookGenPatcher",
    "version": "1.1.1",
    "direct": false,
@@ -354,6 +413,17 @@
    "size": 29571,
    "required_by": [
     "Hamunii-AutoHookGenPatcher"
+   ]
+  },
+  {
+   "id": "Hamunii-TypeLoadExceptionFixer",
+   "version": "1.0.4",
+   "direct": false,
+   "layer": null,
+   "tier": null,
+   "size": 33061,
+   "required_by": [
+    "slayer6409-Emergency_Dice_Updated"
    ]
   },
   {
@@ -377,6 +447,15 @@
    "required_by": [
     "MelanieMelicious-MelanieMelicious_Utility_Furniture_Pack"
    ]
+  },
+  {
+   "id": "lethal_coder-Casino_v81_Patch",
+   "version": "1.0.0",
+   "direct": true,
+   "layer": "casino",
+   "tier": "use",
+   "size": 149729,
+   "required_by": []
   },
   {
    "id": "LethalCompanyModding-LCUltrawide_Community",
@@ -536,7 +615,23 @@
    "tier": null,
    "size": 44870,
    "required_by": [
-    "Evaisa-LethalLib"
+    "Evaisa-LethalLib",
+    "Hamunii-TypeLoadExceptionFixer"
+   ]
+  },
+  {
+   "id": "mrgrm7-LethalCasino",
+   "version": "1.1.3",
+   "direct": true,
+   "layer": "casino",
+   "tier": "use",
+   "size": 158745471,
+   "required_by": [
+    "BLUJAY_LETHAL_MODS-LethalCasinoTracker",
+    "POTATOH-CasinoBalanceTweaks",
+    "cernymatnyskutr-LethalCasinoPlus",
+    "confusingus-LethalCasinoTweaks",
+    "lethal_coder-Casino_v81_Patch"
    ]
   },
   {
@@ -567,6 +662,15 @@
    "required_by": []
   },
   {
+   "id": "POTATOH-CasinoBalanceTweaks",
+   "version": "1.3.0",
+   "direct": true,
+   "layer": "casino",
+   "tier": "use",
+   "size": 58345,
+   "required_by": []
+  },
+  {
    "id": "RogueCodes-ReservedKeySlot",
    "version": "2.0.0",
    "direct": true,
@@ -588,7 +692,9 @@
     "FlipMods-TooManyEmotes",
     "WhiteSpike-Interactive_Terminal_API",
     "coderCleric-Poltergeist",
-    "malco-Lategame_Upgrades"
+    "confusingus-LethalCasinoTweaks",
+    "malco-Lategame_Upgrades",
+    "slayer6409-Emergency_Dice_Updated"
    ]
   },
   {
@@ -614,6 +720,15 @@
    ]
   },
   {
+   "id": "slayer6409-Emergency_Dice_Updated",
+   "version": "1.14.2",
+   "direct": true,
+   "layer": "casino",
+   "tier": "use",
+   "size": 35662528,
+   "required_by": []
+  },
+  {
    "id": "TeamXiaolan-DawnLib",
    "version": "0.9.27",
    "direct": true,
@@ -621,7 +736,8 @@
    "tier": "use",
    "size": 883074,
    "required_by": [
-    "TestAccount666-ShipWindows"
+    "TestAccount666-ShipWindows",
+    "slayer6409-Emergency_Dice_Updated"
    ]
   },
   {
@@ -724,8 +840,18 @@
    "size": 108958,
    "required_by": [
     "TeamXiaolan-DawnLib",
-    "Zaggy1024-PathfindingLagFix"
+    "Zaggy1024-PathfindingLagFix",
+    "slayer6409-Emergency_Dice_Updated"
    ]
+  },
+  {
+   "id": "zeeblo-ShotgunRoulette",
+   "version": "0.3.0",
+   "direct": true,
+   "layer": "casino",
+   "tier": "use",
+   "size": 73915,
+   "required_by": []
   }
  ]
 }

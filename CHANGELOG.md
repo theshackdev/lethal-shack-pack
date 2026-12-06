@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.4.0 — 2026-12-05
+
+- New layer: casino and gambling. A casino stands at the Company with slot machines, roulette, blackjack, the
+  wheel, a bar, a jukebox and an ATM; Casino Plus adds more tables and an arcade room; payouts can be tuned and
+  there is a leaderboard. Also a gambling machine at the Company, Emergency Dice, lottery tickets and shotgun
+  roulette.
+- Worth knowing: Emergency Dice fetches a few lists of joke text from its author's site at the start of every
+  round (text only), and it logs one harmless error each time you leave a lobby (see `docs/COMPAT.md`).
+
+Tested on a Steam Deck: all 70 plugins load with no errors, and the scripted in-game run passed on the Company,
+Experimentation and Rend with every ship unlockable bought first and every way into the facility used. At the
+Company the casino building, its tables and machines appear and are removed again at take-off. Pictures taken by
+the test show the hall with slot machines, the wheel, the jukebox and the bar, and the arcade room. The casino
+stands 1.2 m from the widened ship without touching it. A second run spawned each of the game's 29 enemy types
+with the new layers installed. No errors in the log.
+Not tested yet: playing any of the games, payouts and the ATM, the gambling machine, the dice, lottery tickets,
+shotgun roulette, walking from the ship into the casino by hand, multiplayer.
+
 ## 0.3.0 — 2026-12-05
 
 - New layer: a larger ship. 2-Story Ship adds an upper deck and Wider Ship a side wing with extra rooms; ship

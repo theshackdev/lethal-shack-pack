@@ -37,6 +37,7 @@ same build. A Thunderstore listing will follow at v1.0.
 | `docs/MODLIST.md` | Generated, human-readable mod list |
 | `docs/COMPAT.md` | Known conflicts and how each is handled |
 | `docs/TESTING.md` | Boot, solo and multiplayer checklists |
+| `docs/UPSTREAM.md` | Bug reports drafted for other people's mods, and whether each has been filed |
 | `tools/shackpack.py` | The build tool (Python 3.11+, no dependencies) |
 | `src/ShackSmoke/` | Test-only plugin that plays a scripted in-game check; never part of the pack |
 
