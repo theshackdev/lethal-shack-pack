@@ -103,6 +103,8 @@ internal sealed class EnemyRecord
     public int errors;                     // Error/Fatal log lines while this enemy was the one being tried
     public List<string> newErrors = new List<string>();     // kinds of error first seen with this enemy
     public List<string> alsoAppeared = new List<string>();  // other enemies that turned up meanwhile (spawned by it, or by the round)
+    public List<string> threatFaults = new List<string>();  // what it fails to hand to a creature that looks at it (see SmokeRunner.ThreatFaults)
+    public List<string> eyelessInReach = new List<string>(); // Giant Sapsucker only: threats in its reach that have no look transform
 }
 
 [Serializable]

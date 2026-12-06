@@ -8,9 +8,10 @@ the tests yet starts with [SETUP.md](SETUP.md).
 
 `main` is the released 0.4.0 plus milestone 0.5.0 in progress: the enemies, vehicles and chaos layers are
 enabled, and two full trial runs on the PC passed every step. **0.5.0 is not released and not ready.** Open, in
-this order: the Giant Sapsucker threw on every think step in one sweep of three; one message in a log has not
-been placed; the scan has not yet come out clean on a fresh full run; and the qualifying run on the Deck has not
-been made. Separate from 0.5.0, and older than it: on the PC the game does not close after furniture from the
+this order: the scan has not yet come out clean on a fresh full run; the Giant Sapsucker threw on every think step
+in one sweep of four, and what set it off is not found (it is not StarlancerAIFix; the sweep now names the cause
+if it happens again); one message in a log has not been placed; and the qualifying run on the Deck has not been
+made. Separate from 0.5.0, and older than it: on the PC the game does not close after furniture from the
 Utility Furniture Pack has been bought. Nothing is left running and the game folder is clean.
 
 Released, all as GitHub pre-releases, nothing on Thunderstore:
@@ -61,7 +62,15 @@ on the allowlist: the pack has no daytime or evening outside music until SolidLi
   60 seconds and closes the game itself (`--quit-wait`); the first time it waited 36 minutes.
 - One of those short runs, a sweep of all 72 enemy types on one moon, logged **297 errors from the game's own
   Giant Sapsucker**, one per think step for the five seconds it lived. The two full runs did not have them.
-  StarlancerAIFix is the likely cause. Not allowlisted.
+  Not allowlisted.
+- **Follow-up on the sapsucker, later on 2026-12-06: not seen again, cause not found.** The sapsucker draws a
+  line to the "eye" of every threat within about 40 m and throws when one has none. Two runs with a new check in
+  the sweep: 69 enemy types on Experimentation (clean scan, no sapsucker errors; the day ended before Tulip
+  Snake, Urchin and Vermin), and a Coil Crab kept alive with a sapsucker spawned on the same spot (clean). StarlancerAIFix's nine
+  enemies all have an eye, so it is no longer the suspect. Biodiversity's Coil Crab has none, by its own code,
+  but the sapsucker's search does not find the crab, so that does no harm as things are. The sweep now names
+  every enemy without an eye and what was in the sapsucker's reach, and `--enemies NAME NAME --together` puts
+  named enemies side by side in three minutes ([TESTING.md](TESTING.md)).
 
 Everything is in [COMPAT.md](COMPAT.md), with five new report drafts in [UPSTREAM.md](UPSTREAM.md).
 
@@ -76,16 +85,15 @@ on the PC and the qualifying run on the Deck.
 
 ### Milestone 0.5.0: enemies, vehicles and chaos together
 
-1. **Settle the Giant Sapsucker errors.** `NullReferenceException` in `GiantKiwiAI.CheckLOSForCreatures`, about
-   sixty a second while it lasts. StarlancerAIFix makes nine more enemy types count as threats the sapsucker can
-   see, and the sweep had left six of them near it. Read which value the routine takes from a threat and which
-   of the nine lacks it; or sweep three times without StarlancerAIFix
-   (`--without AudioKnight-StarlancerAIFix AudioKnight-StarlancerEnemyEscape Zigzag-PremiumScraps`, since the
-   other two depend on it) and three times with it. If it is StarlancerAIFix, look for a setting that empties
-   its list of enemies; else it goes to the test tier with the two that need it, which is the owner's call.
-2. Trial run again on the PC, about 15 minutes:
+1. Trial run again on the PC, about 15 minutes:
    `smoke-test --moons Experimentation Rend Gordion --enemies --furnish --all-entrances`. The log scan has to
    come out clean. Things to read in the report:
+   - **The Giant Sapsucker.** If `NullReferenceException` in `GiantKiwiAI.CheckLOSForCreatures` comes back, the
+     report has a line "In reach of the GiantKiwi while it was tried" that names the threat without an eye, and
+     a list of every enemy without one (so far only the Coil Crab, which the sapsucker does not see). That names
+     the mod; then a setting, a report, or the test tier. If the errors are there and that line is not, the
+     cause is not a threat's eye: look at the sapsucker's own eggs next, which the same routine reads. If the
+     run is clean, it stays as seen once and not explained, and off the allowlist.
    - "The game did not close by itself" will be there on the PC as long as the furniture pack is in. It costs
      a minute and does not fail the run.
    - New one-off messages. With 72 enemy types every run meets different ones; place each before it goes on
@@ -94,7 +102,7 @@ on the PC and the qualifying run on the Deck.
    - "networked objects in orbit": 407 before the first landing, 507 after the sweep, 544 after the next. That
      is Poltergeist's leftover helper per enemy, as measured before; decide whether Poltergeist stays.
    - Three bee hives were kept as scrap after the sweep landing of the first run, unexplained.
-3. **The furniture pack and the game that does not close.** Not a 0.5.0 matter, but it should be known before
+2. **The furniture pack and the game that does not close.** Not a 0.5.0 matter, but it should be known before
    the next release. Two checks say whether it is this PC's Proton:
    - on the Deck, `smoke-test --moons none --furnish` (two minutes; the report says so if the game hangs);
    - on the PC, the same after switching Lethal Company from Proton GE to Valve's Proton in Steam (the owner's
@@ -103,10 +111,10 @@ on the PC and the qualifying run on the Deck.
    Then the owner chooses: leave the pack in and say so in the notes, move it to the test tier (58 pieces of
    furniture and the ship's fire exit go), or find the groups to switch off: each group alone on foundation,
    about two minutes a run, with the pack's `[Store Toggle]` settings.
-4. Still open from this milestone, none of it blocking: CruiserTunes has no songs unless players add their own
+3. Still open from this milestone, none of it blocking: CruiserTunes has no songs unless players add their own
    (keep it for its radio settings, or drop it); which enemies StarlancerEnemyEscape lets outside (by default
    few); the Buttery Fixes radar error did not appear, but nothing destroyed a live Butler either.
-5. Qualifying run on the Deck with the same options as step 2 plus `--photos`, then: findings into `COMPAT.md`,
+4. Qualifying run on the Deck with the same options as step 1 plus `--photos`, then: findings into `COMPAT.md`,
    a changelog entry with "Tested" and "Not tested yet", commit, push, CI green, `git tag -a v0.5.0`, push the
    tag, check the release. The Deck has not started this pack yet: its first start downloads 350 MB of new
    packages. The changelog entry has to say three things players will notice: no outside music (SolidLib),
@@ -180,7 +188,8 @@ All of them, with dates and details, are in [COMPAT.md](COMPAT.md).
 - RollingGiant does not start on a new install next to LethalPerformance. Fixed by shipping its config.
 - On the PC the game does not close once furniture from the Utility Furniture Pack has been bought. In the pack
   since 0.3.0; not seen on the Deck. Open.
-- The Giant Sapsucker threw on every think step in one sweep of three; StarlancerAIFix is suspected. Open.
+- The Giant Sapsucker threw on every think step in one sweep of four. Not seen again and not explained;
+  StarlancerAIFix is cleared. Open.
 
 Report drafts for other people's mods are in [UPSTREAM.md](UPSTREAM.md): Buttery Fixes, ShipHatch, Emergency
 Dice (two), Poltergeist, RollingGiant, SolidLib, SpectateEnemies, Brutal Company and the Utility Furniture Pack.

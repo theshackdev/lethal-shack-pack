@@ -1143,7 +1143,8 @@ internal sealed class SmokeRunner : MonoBehaviour
 
     // ------------------------------------------------------------------ enemies
 
-    private bool WantsEnemySweep => cfg.SpawnEnemies.Value.Trim().Equals("all", StringComparison.OrdinalIgnoreCase);
+    private bool WantsEnemySweep => cfg.SpawnEnemies.Value.Trim().Length > 0
+                                    && !cfg.SpawnEnemies.Value.Trim().Equals("none", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
     /// Spawns every enemy type once, one at a time, far from the ship, lets it live a few seconds
@@ -1154,12 +1155,16 @@ internal sealed class SmokeRunner : MonoBehaviour
     /// step fails when an enemy cannot be spawned or removed, or when the round ends under it.
     /// A day is not long enough for a very large roster, so what is left carries over to the
     /// next moon with an interior.
+    /// With names in SpawnEnemies only those are tried, in the order given, and with
+    /// EnemiesTogether each one stays until the last has had its turn: that is how two enemies
+    /// are made to meet when the question is what one does to the other.
     /// </summary>
     private IEnumerator SweepEnemies(SelectableLevel level)
     {
         var step = Begin("enemies:" + level.PlanetName);
         var round = StartOfRound.Instance;
         var manager = RoundManager.Instance;
+        var unknownNames = new List<string>();
         if (enemyQueue == null)
         {
             var types = new Dictionary<string, EnemyType>(StringComparer.OrdinalIgnoreCase);
@@ -1173,7 +1178,19 @@ internal sealed class SmokeRunner : MonoBehaviour
                     }
                 }
             }
-            enemyQueue = new Queue<EnemyType>(types.Values.OrderBy(t => t.enemyName, StringComparer.OrdinalIgnoreCase));
+            if (cfg.SpawnEnemies.Value.Trim().Equals("all", StringComparison.OrdinalIgnoreCase))
+            {
+                enemyQueue = new Queue<EnemyType>(types.Values.OrderBy(t => t.enemyName, StringComparer.OrdinalIgnoreCase));
+            }
+            else
+            {
+                enemyQueue = new Queue<EnemyType>();
+                foreach (var wanted in cfg.SpawnEnemies.Value.Split(',').Select(n => n.Trim()).Where(n => n.Length > 0))
+                {
+                    if (types.TryGetValue(wanted, out var named)) enemyQueue.Enqueue(named);
+                    else unknownNames.Add(wanted);
+                }
+            }
             enemyTypesTotal = enemyQueue.Count;
         }
 
@@ -1195,6 +1212,13 @@ internal sealed class SmokeRunner : MonoBehaviour
         var failures = 0;
         var withNewErrors = new List<string>();
         var roundEnded = false;
+        foreach (var unknown in unknownNames)
+        {
+            report.enemies.Add(new EnemyRecord { name = unknown, failure = "no enemy type of this name is on any moon's list" });
+            failures++;
+            log.LogWarning($"ENEMY {unknown}: no enemy type of this name is on any moon's list");
+        }
+        var kept = new List<(EnemyAI enemy, NetworkObject spawned, EnemyRecord record)>();
         while (enemyQueue.Count > 0)
         {
             if (!round.shipHasLanded || round.shipIsLeaving || round.inShipPhase)
@@ -1247,6 +1271,28 @@ internal sealed class SmokeRunner : MonoBehaviour
             {
                 if (enemy != null)
                 {
+                    record.threatFaults = ThreatFaults(enemy);
+                    if (enemy is GiantKiwiAI bird)
+                    {
+                        record.eyelessInReach = EyelessThreatsInReach(bird);
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                log.LogWarning($"ENEMY {record.name}: asking it as a threat threw: {e.Message}");
+            }
+
+            // With EnemiesTogether it stays where it is until the last one has had its turn.
+            var stays = cfg.EnemiesTogether.Value && enemyQueue.Count > 0 && enemy != null;
+            try
+            {
+                if (stays)
+                {
+                    kept.Add((enemy, spawned, record));
+                }
+                else if (enemy != null)
+                {
                     record.removal = Remove(enemy, spawned);
                 }
                 else if (spawned != null && spawned.IsSpawned)
@@ -1263,8 +1309,16 @@ internal sealed class SmokeRunner : MonoBehaviour
 
             try
             {
+                // A body that stays is still a threat to look at: ask again what it hands over now.
+                if (enemy != null && enemy.isEnemyDead)
+                {
+                    foreach (var fault in ThreatFaults(enemy).Where(f => !record.threatFaults.Contains(f)).ToList())
+                    {
+                        record.threatFaults.Add(fault + " once it is dead");
+                    }
+                }
                 // A kill the enemy shrugged off: it still has to leave the map before the next one.
-                if (enemy != null && !enemy.isEnemyDead && spawned != null && spawned.IsSpawned)
+                if (!stays && enemy != null && !enemy.isEnemyDead && spawned != null && spawned.IsSpawned)
                 {
                     manager.DespawnEnemyOnServer(spawned);
                     record.removal += ", then despawned";
@@ -1304,6 +1358,26 @@ internal sealed class SmokeRunner : MonoBehaviour
             }
             report.Save();
         }
+        foreach (var (keptEnemy, keptObject, keptRecord) in kept)
+        {
+            try
+            {
+                keptRecord.removal = keptEnemy != null ? Remove(keptEnemy, keptObject) + ", after the others" : "gone by itself";
+            }
+            catch (Exception e)
+            {
+                if (keptRecord.failure.Length == 0)
+                {
+                    keptRecord.failure = "removal threw: " + e.Message;
+                    failures++;
+                }
+            }
+        }
+        if (kept.Count > 0)
+        {
+            yield return Pause(1.5f);
+            report.Save();
+        }
         round.allowLocalPlayerDeath = playerCouldDie;
 
         var detail = $"{tried} tried here ({enemyTypesTotal - enemyQueue.Count} of {enemyTypesTotal} so far), " +
@@ -1321,6 +1395,66 @@ internal sealed class SmokeRunner : MonoBehaviour
             detail += "; the day is getting late, the rest are for the next moon";
         }
         End(step, failures == 0 && !roundEnded, detail);
+    }
+
+    /// <summary>
+    /// What an enemy fails to hand over when another creature looks at it as a threat. The game's
+    /// Giant Sapsucker draws a line to the look transform of every threat in its reach and does not
+    /// expect that to be missing: one enemy without it stops the sapsucker's thinking, with an
+    /// exception on every frame, for as long as it stays in reach. An enemy gets such a component
+    /// from its own mod or from another one, so each is asked here what it would hand over.
+    /// </summary>
+    private static List<string> ThreatFaults(EnemyAI enemy)
+    {
+        var faults = new List<string>();
+        foreach (var threat in enemy.GetComponentsInChildren<IVisibleThreat>(true))
+        {
+            var from = threat.GetType().FullName;
+            try
+            {
+                if (threat.GetThreatLookTransform() == null) faults.Add(from + " has no look transform");
+                if (threat.GetThreatTransform() == null) faults.Add(from + " has no transform");
+            }
+            catch (Exception e)
+            {
+                faults.Add(from + " threw " + e.GetType().Name);
+            }
+        }
+        return faults;
+    }
+
+    /// <summary>
+    /// The threats in a Giant Sapsucker's reach that have no look transform: the same search it
+    /// makes itself, so an exception from its line-of-sight check can be laid at the right door.
+    /// </summary>
+    private static List<string> EyelessThreatsInReach(GiantKiwiAI bird)
+    {
+        var found = new List<string>();
+        if (bird.eye == null)
+        {
+            return found;
+        }
+        var seen = new HashSet<Transform>();
+        foreach (var hit in Physics.OverlapSphere(bird.eye.position + bird.eye.up * 8f, 40f, bird.visibleThreatsMask, QueryTriggerInteraction.Collide))
+        {
+            if (hit == null || !seen.Add(hit.transform) || !hit.transform.TryGetComponent<IVisibleThreat>(out var threat))
+            {
+                continue;
+            }
+            try
+            {
+                if (threat.GetThreatLookTransform() != null) continue;
+            }
+            catch (Exception)
+            {
+                continue;       // ThreatFaults reports that one against its own enemy
+            }
+            var owner = hit.GetComponentInParent<EnemyAI>();
+            var name = owner != null && owner.enemyType != null ? owner.enemyType.enemyName : Plain(hit.transform.name);
+            var dead = owner != null && owner.isEnemyDead ? ", dead" : "";
+            found.Add($"{name} ({Vector3.Distance(bird.transform.position, hit.transform.position):0} m away{dead})");
+        }
+        return found;
     }
 
     /// <summary>

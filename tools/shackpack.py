@@ -1431,7 +1431,9 @@ def _arm_smoke(args) -> None:
         "Run": {"Enabled": "true", "Online": "true" if args.online else "false", "Moons": ", ".join(args.moons),
                 "SkipMoons": ", ".join(args.skip_moons),
                 "SaveFile": SMOKE_SAVE, "EnterFacility": "false" if args.no_facility else "true",
-                "SpawnEnemies": "all" if args.enemies else "none", "Photos": "true" if args.photos else "false",
+                "SpawnEnemies": "none" if args.enemies is None else ", ".join(args.enemies) or "all",
+                "EnemiesTogether": "true" if args.together else "false",
+                "Photos": "true" if args.photos else "false",
                 "Furnish": "true" if args.furnish else "false",
                 "AllEntrances": "true" if args.all_entrances else "false",
                 "QuitWhenDone": "true"},
@@ -1527,6 +1529,15 @@ def _print_smoke_report(report: dict) -> None:
         extras = sorted({name for e in enemies for name in e.get("alsoAppeared", [])})
         if extras:
             print(f"  Also turned up during the sweep: {', '.join(extras)}")
+        eyeless = [(e["name"], fault) for e in enemies for fault in e.get("threatFaults", [])]
+        if eyeless:
+            print("  Enemies that give a Giant Sapsucker nothing to look at (it throws on every frame while one is in "
+                  "its reach):")
+            for name, fault in eyeless:
+                print(f"    {name}: {fault}")
+        for enemy in enemies:
+            if enemy.get("eyelessInReach"):
+                print(f"  In reach of the {enemy['name']} while it was tried: {', '.join(enemy['eyelessInReach'])}")
 
 
 def _enemy_error_is_known(text: str, allow: list[re.Pattern], baseline: set[str]) -> bool:
@@ -1546,7 +1557,8 @@ def cmd_smoke_test(args) -> int:
     report_path = BOOT_PROFILE / "BepInEx" / "ShackSmoke.report.json"
     print(f"Plan: moons [{', '.join(args.moons)}]"
           + (", every ship unlockable bought" if args.furnish else "")
-          + (", every enemy type spawned once" if args.enemies else "")
+          + ("" if args.enemies is None else ", every enemy type spawned once" if not args.enemies
+             else f", enemies spawned{' together' if args.together else ''}: {', '.join(args.enemies)}")
           + (", online (private Steam lobby)" if args.online else ", LAN mode on this machine only"))
 
     outcome = "timed out"
@@ -1677,7 +1689,11 @@ def main(argv=None) -> int:
                    help="moons to land on (parts of their names), or 'all' / 'none'")
     p.add_argument("--skip-moons", nargs="*", default=["Liquidation"], metavar="NAME",
                    help="moons left out of 'all' (default: Liquidation, an unfinished base-game moon with no scene)")
-    p.add_argument("--enemies", action="store_true", help="also spawn every enemy type once and record errors per enemy")
+    p.add_argument("--enemies", nargs="*", metavar="NAME",
+                   help="also spawn every enemy type once and record errors per enemy; with names (as the report "
+                        "prints them), only those, in that order")
+    p.add_argument("--together", action="store_true",
+                   help="with --enemies NAME NAME: keep each one alive until the last has had its turn, so they meet")
     p.add_argument("--furnish", action="store_true",
                    help="before the first landing, buy every ship unlockable (furniture, upgrades, suits) and record errors per item")
     p.add_argument("--photos", nargs="?", const="latest", metavar="NAME",

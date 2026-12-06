@@ -82,6 +82,16 @@ and closes the game. About two minutes per moon on a Steam Deck. It needs the .N
   keeps repeating is charged only to the enemy it started with. The player cannot die while the sweep runs.
   If the roster is too big for one in-game day, the rest carry over to the next moon with an interior, so give
   a large pack several moons.
+- The sweep also asks every enemy what it hands to a creature that looks at it as a threat. The game's Giant
+  Sapsucker draws a line to the look transform ("eye") of every threat within about 40 m and throws on every
+  frame when one has none. The report names each enemy without one, alive or as a body, and for the sapsucker
+  itself which of them were in its reach while it was tried. This does not fail the step; the log scan judges
+  the errors. Outside enemies are all spawned at the same spot, so a body left there is in reach of every
+  outside enemy tried later on the same moon.
+- `--enemies NAME NAME` tries only the named types, in that order (names as the report prints them, such as
+  `"Coil Crab" GiantKiwi`), and `--together` keeps each one alive until the last has had its turn. That is the
+  quick way to ask what one enemy does to another: about three minutes with `--no-facility --surface 5`, where
+  the whole roster takes ten. A name that is on no moon's list fails the step.
 - `--furnish` buys every ship unlockable before the first landing (furniture, upgrades, suits), one at a time, by
   sending what the terminal sends, without spending credits. Each one then appears where its mod puts it. The
   report lists any that could not be bought or that brought a new kind of error.
