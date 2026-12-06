@@ -701,6 +701,13 @@ def load_baseline() -> set[str]:
     return {line for line in BASELINE.read_text(encoding="utf-8").splitlines() if line and not line.startswith("#")}
 
 
+def load_allowlist() -> list[re.Pattern]:
+    if not ALLOWLIST.exists():
+        return []
+    return [re.compile(raw.strip()) for raw in ALLOWLIST.read_text(encoding="utf-8").splitlines()
+            if raw.strip() and not raw.lstrip().startswith("#")]
+
+
 def save_baseline(log_path: Path) -> int:
     """Add every warning and error in this log to the baseline of what the unmodded game prints."""
     known = load_baseline()
@@ -742,11 +749,7 @@ def scan_log(path: Path, max_groups: int = 25) -> bool:
                 entries.append([m[1], m[2].strip(), m[3], []])
             elif entries:
                 entries[-1][3].append(line)
-    allow = []
-    if ALLOWLIST.exists():
-        for raw in ALLOWLIST.read_text(encoding="utf-8").splitlines():
-            if raw.strip() and not raw.lstrip().startswith("#"):
-                allow.append(re.compile(raw.strip()))
+    allow = load_allowlist()
 
     stamp = dt.datetime.fromtimestamp(path.stat().st_mtime).strftime("%Y-%m-%d %H:%M")
     loaded = [e for e in entries if e[1] == "BepInEx" and e[2].startswith("Loading [")]
@@ -1392,11 +1395,33 @@ def _print_smoke_report(report: dict) -> None:
               f"{census['buyableItems']} store items, {census['buyableVehicles']} vehicles, "
               f"{census['unlockables']} ship unlockables, {census.get('inventorySlots', '?')} inventory slots, "
               f"{census.get('terminalKeywords', '?')} terminal words, {census.get('shipObjects', '?')} placeable ship objects")
-    bad = [e for e in report.get("enemies", []) if not e["spawned"] or e["errors"] or e["firstError"]]
-    if report.get("enemies"):
-        print(f"Enemies spawned one by one: {len(report['enemies'])}, with problems: {len(bad)}")
-        for enemy in bad[:40]:
-            print(f"  ! {enemy['name']}: spawned={enemy['spawned']} errors={enemy['errors']} {enemy['firstError'][:160]}")
+    enemies = report.get("enemies", [])
+    if enemies:
+        allow, baseline = load_allowlist(), load_baseline()
+        broken = [e for e in enemies if not e["spawned"] or e.get("failure")]
+        noisy = [(e, kept) for e in enemies if (kept := [t for t in e.get("newErrors", [])
+                                                         if not _enemy_error_is_known(t, allow, baseline)])]
+        removal = collections.Counter(e.get("removal") or "not removed" for e in enemies)
+        print(f"Enemies tried one by one: {len(enemies)} ({', '.join(f'{n} {k}' for k, n in removal.most_common())}); "
+              f"could not be spawned or removed: {len(broken)}; logged a new kind of error: {len(noisy)}")
+        for enemy in broken[:40]:
+            print(f"  ! {enemy['name']}: spawned={enemy['spawned']} {enemy.get('failure', '')[:200]}")
+        for enemy, kept in noisy[:40]:
+            print(f"  ! {enemy['name']} ({enemy.get('removal') or 'not removed'}), {enemy['errors']} error line(s):")
+            for text in kept[:3]:
+                print(f"      {text[:300]}")
+        extras = sorted({name for e in enemies for name in e.get("alsoAppeared", [])})
+        if extras:
+            print(f"  Also turned up during the sweep: {', '.join(extras)}")
+
+
+def _enemy_error_is_known(text: str, allow: list[re.Pattern], baseline: set[str]) -> bool:
+    """An error from the smoke report ("[source] message | frame < frame") that the log scan would leave out too."""
+    m = re.match(r"\[(.*?)\] (.*)$", text, re.S)
+    source, rest = (m[1], m[2]) if m else ("", text)
+    message, _, frames = rest.partition(" | ")
+    as_logged = message + "\n" + frames.replace(" < ", "\n")
+    return any(rx.search(as_logged) for rx in allow) or _log_key("Error", source.strip(), message) in baseline
 
 
 def cmd_smoke_test(args) -> int:

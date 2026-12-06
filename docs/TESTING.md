@@ -70,8 +70,14 @@ and closes the game. About two minutes per moon on a Steam Deck. It needs the .N
 - **Your saves are not touched.** The run plays on its own save file, and the tool copies the game's whole save
   folder aside before every launch and puts every file back afterwards (the last ten copies are kept in
   `~/.cache/shackpack/save-backups`).
-- `--moons all` lands on every registered moon. `--enemies` also spawns every enemy type once, on the first moon
-  with an interior, and lists the ones that throw errors.
+- `--moons all` lands on every registered moon.
+- `--enemies` also tries every enemy type, one at a time, on the first moon with an interior: spawn it far from
+  the ship, let it live four seconds, then end it the way the game would (kill it if it can die and leave the
+  body; otherwise destroy it as a sandworm would; plain despawning is the last resort). The report lists each
+  enemy that could not be spawned, and each one that brought a new kind of error into the log. An error that
+  keeps repeating is charged only to the enemy it started with. The player cannot die while the sweep runs.
+  If the roster is too big for one in-game day, the rest carry over to the next moon with an interior, so give
+  a large pack several moons.
 - The report says how far the run got and which step each error happened in. It also counts what the mods
   registered (moons, enemy types, items, vehicles, ship unlockables), which is a quick way to see that a content
   layer actually arrived.

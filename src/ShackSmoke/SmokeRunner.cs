@@ -24,7 +24,12 @@ internal sealed class SmokeRunner : MonoBehaviour
     private readonly ErrorTap tap = new ErrorTap();
     private bool waitOk;
     private bool aborted;
-    private bool sweptEnemies;
+    private Queue<EnemyType> enemyQueue;                 // enemy types still to try; null until the first sweep
+    private int enemyTypesTotal;
+    private readonly HashSet<string> knownErrorKinds = new HashSet<string>();
+
+    /// <summary>The sweep stops for the day at this point (1 = midnight, when the ship leaves by itself).</summary>
+    private const float SweepUntilTimeOfDay = 0.7f;
 
     public void Init(SmokeSettings settings, ManualLogSource logger)
     {
@@ -174,6 +179,15 @@ internal sealed class SmokeRunner : MonoBehaviour
         {
             yield return Visit(level);
             if (aborted) yield break;
+        }
+        if (WantsEnemySweep && enemyQueue == null)
+        {
+            End(Begin("enemies"), false, "no moon with an interior was visited, so no enemy was tried");
+        }
+        else if (WantsEnemySweep && enemyQueue.Count > 0)
+        {
+            End(Begin("enemies-left"), false, $"{enemyQueue.Count} of {enemyTypesTotal} enemy types were never tried: the days ran out. " +
+                                              "Land on more moons. Not tried: " + string.Join(", ", enemyQueue.Take(12).Select(t => t.enemyName)));
         }
         yield return LeaveLobby();
     }
@@ -470,11 +484,10 @@ internal sealed class SmokeRunner : MonoBehaviour
         {
             yield return EnterFacility(landing);
         }
-        if (!sweptEnemies && level.spawnEnemiesAndScrap && landing.insideAiNodes > 0
-            && cfg.SpawnEnemies.Value.Trim().Equals("all", StringComparison.OrdinalIgnoreCase))
+        if (WantsEnemySweep && (enemyQueue == null || enemyQueue.Count > 0)
+            && level.spawnEnemiesAndScrap && landing.insideAiNodes > 0 && !player.isPlayerDead)
         {
-            sweptEnemies = true;
-            yield return SweepEnemies();
+            yield return SweepEnemies(level);
         }
 
         // ---- leave
@@ -571,74 +584,210 @@ internal sealed class SmokeRunner : MonoBehaviour
 
     // ------------------------------------------------------------------ enemies
 
-    private IEnumerator SweepEnemies()
+    private bool WantsEnemySweep => cfg.SpawnEnemies.Value.Trim().Equals("all", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Spawns every enemy type once, one at a time, far from the ship, lets it live a few seconds
+    /// and then ends it. Errors logged meanwhile are recorded against it, but a kind of error
+    /// already seen earlier in the sweep is not: an exception some mod throws every frame from
+    /// then on belongs to the enemy it started with, not to every enemy after it.
+    /// Logged errors do not fail this step; the log scan judges those, with its allowlist. The
+    /// step fails when an enemy cannot be spawned or removed, or when the round ends under it.
+    /// A day is not long enough for a very large roster, so what is left carries over to the
+    /// next moon with an interior.
+    /// </summary>
+    private IEnumerator SweepEnemies(SelectableLevel level)
     {
-        var step = Begin("enemies");
+        var step = Begin("enemies:" + level.PlanetName);
+        var round = StartOfRound.Instance;
         var manager = RoundManager.Instance;
-        var types = new Dictionary<string, EnemyType>(StringComparer.OrdinalIgnoreCase);
-        foreach (var level in StartOfRound.Instance.levels.Where(l => l != null))
+        if (enemyQueue == null)
         {
-            foreach (var entry in level.Enemies.Concat(level.OutsideEnemies).Concat(level.DaytimeEnemies))
+            var types = new Dictionary<string, EnemyType>(StringComparer.OrdinalIgnoreCase);
+            foreach (var l in round.levels.Where(l => l != null))
             {
-                if (entry?.enemyType != null && !types.ContainsKey(entry.enemyType.enemyName))
+                foreach (var entry in l.Enemies.Concat(l.OutsideEnemies).Concat(l.DaytimeEnemies))
                 {
-                    types[entry.enemyType.enemyName] = entry.enemyType;
+                    if (entry?.enemyType != null && !types.ContainsKey(entry.enemyType.enemyName))
+                    {
+                        types[entry.enemyType.enemyName] = entry.enemyType;
+                    }
                 }
             }
+            enemyQueue = new Queue<EnemyType>(types.Values.OrderBy(t => t.enemyName, StringComparer.OrdinalIgnoreCase));
+            enemyTypesTotal = enemyQueue.Count;
         }
 
-        var shipPosition = StartOfRound.Instance.middleOfShipNode.position;
-        var failures = 0;
-        foreach (var type in types.Values.OrderBy(t => t.enemyName, StringComparer.OrdinalIgnoreCase))
+        // The tester must outlive the sweep: a dead lone player ends the round. This is the
+        // switch the game's own debug menu uses; it is put back afterwards and is never saved.
+        var playerCouldDie = round.allowLocalPlayerDeath;
+        round.allowLocalPlayerDeath = false;
+
+        // Whatever is already being logged before anything is spawned is nobody's fault here.
+        tap.OpenWindow();
+        yield return Pause(2f);
+        foreach (var kind in tap.CloseWindow(out _))
         {
+            knownErrorKinds.Add(kind.key);
+        }
+
+        var shipPosition = round.middleOfShipNode.position;
+        var tried = 0;
+        var failures = 0;
+        var withNewErrors = new List<string>();
+        var roundEnded = false;
+        while (enemyQueue.Count > 0)
+        {
+            if (!round.shipHasLanded || round.shipIsLeaving || round.inShipPhase)
+            {
+                roundEnded = true;
+                break;
+            }
+            if (TimeOfDay.Instance.normalizedTimeOfDay > SweepUntilTimeOfDay)
+            {
+                break;
+            }
+            var type = enemyQueue.Dequeue();
+            tried++;
             var outside = type.isOutsideEnemy || type.isDaytimeEnemy;
-            var record = new EnemyRecord { name = type.enemyName, outside = outside };
+            var record = new EnemyRecord { name = type.enemyName, outside = outside, canDie = type.canDie, canBeDestroyed = type.canBeDestroyed };
             report.enemies.Add(record);
             var nodes = outside ? manager.outsideAINodes : manager.insideAINodes;
             if (type.enemyPrefab == null || nodes == null || nodes.Length == 0)
             {
-                record.firstError = type.enemyPrefab == null ? "no prefab" : "nowhere to spawn it";
+                record.failure = type.enemyPrefab == null ? "no prefab" : "nowhere to spawn it";
                 failures++;
+                log.LogWarning($"ENEMY {record.name}: {record.failure}");
                 continue;
             }
-            // As far from the ship as the map allows, so nothing wanders in and kills the tester.
+            // As far from the ship as the map allows, so nothing wanders in and bothers the tester.
             var spot = nodes.Where(n => n != null)
                 .OrderByDescending(n => (n.transform.position - shipPosition).sqrMagnitude).First().transform.position;
+            var alreadyThere = new HashSet<EnemyAI>(manager.SpawnedEnemies.Where(e => e != null));
 
-            tap.Mark();
+            tap.OpenWindow();
             NetworkObject spawned = null;
+            EnemyAI enemy = null;
             try
             {
                 manager.SpawnEnemyGameObject(spot, 0f, -1, type).TryGet(out spawned);
+                if (spawned != null)
+                {
+                    enemy = spawned.GetComponentInParent<EnemyAI>();
+                    if (enemy == null) enemy = spawned.GetComponentInChildren<EnemyAI>();
+                }
                 record.spawned = spawned != null;
             }
             catch (Exception e)
             {
-                record.firstError = "spawn threw: " + e.Message;
+                record.failure = "spawn threw: " + e.Message;
             }
             yield return Pause(cfg.EnemySeconds.Value);
+
             try
             {
-                if (spawned != null && spawned.IsSpawned)
+                if (enemy != null)
+                {
+                    record.removal = Remove(enemy, spawned);
+                }
+                else if (spawned != null && spawned.IsSpawned)
                 {
                     manager.DespawnEnemyOnServer(spawned);
+                    record.removal = "despawned";
                 }
             }
             catch (Exception e)
             {
-                if (record.firstError.Length == 0) record.firstError = "despawn threw: " + e.Message;
+                if (record.failure.Length == 0) record.failure = "removal threw: " + e.Message;
+            }
+            yield return Pause(1.5f);        // death code, drops and whatever a dying enemy spawns
+
+            try
+            {
+                // A kill the enemy shrugged off: it still has to leave the map before the next one.
+                if (enemy != null && !enemy.isEnemyDead && spawned != null && spawned.IsSpawned)
+                {
+                    manager.DespawnEnemyOnServer(spawned);
+                    record.removal += ", then despawned";
+                }
+                foreach (var other in manager.SpawnedEnemies.Where(e => e != null && e != enemy && !alreadyThere.Contains(e)).ToList())
+                {
+                    record.alsoAppeared.Add(other.enemyType != null ? other.enemyType.enemyName : other.name);
+                    if (!other.isEnemyDead)
+                    {
+                        Remove(other, other.thisNetworkObject);
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                if (record.failure.Length == 0) record.failure = "clearing up threw: " + e.Message;
             }
             yield return Pause(0.5f);
 
-            record.errors = tap.SinceMark(out var first);
-            if (record.firstError.Length == 0) record.firstError = first;
-            if (!record.spawned || record.errors > 0 || record.firstError.Length > 0)
+            var kinds = tap.CloseWindow(out record.errors);
+            foreach (var kind in kinds)
+            {
+                if (knownErrorKinds.Add(kind.key) && record.newErrors.Count < 5)
+                {
+                    record.newErrors.Add(kind.text);
+                }
+            }
+            if (!record.spawned || record.failure.Length > 0)
             {
                 failures++;
-                log.LogWarning($"ENEMY {record.name}: spawned={record.spawned} errors={record.errors} {record.firstError}");
+                log.LogWarning($"ENEMY {record.name}: spawned={record.spawned} {record.failure}");
+            }
+            if (record.newErrors.Count > 0)
+            {
+                withNewErrors.Add(record.name);
+                log.LogWarning($"ENEMY {record.name}: new error: {record.newErrors[0]}");
             }
             report.Save();
         }
-        End(step, failures == 0, $"{types.Count} enemy types tried, {failures} with problems");
+        round.allowLocalPlayerDeath = playerCouldDie;
+
+        var detail = $"{tried} tried here ({enemyTypesTotal - enemyQueue.Count} of {enemyTypesTotal} so far), " +
+                     $"{failures} could not be spawned or removed";
+        if (withNewErrors.Count > 0)
+        {
+            detail += "; new errors with: " + string.Join(", ", withNewErrors);
+        }
+        if (roundEnded)
+        {
+            detail += "; the round ended during the sweep";
+        }
+        else if (enemyQueue.Count > 0)
+        {
+            detail += "; the day is getting late, the rest are for the next moon";
+        }
+        End(step, failures == 0 && !roundEnded, detail);
+    }
+
+    /// <summary>
+    /// Ends an enemy the way the game itself would. One that can die is killed and its body left
+    /// where it fell, as after a fight. One that cannot die but can be destroyed goes the way of
+    /// an enemy that falls out of the world or is eaten by a sandworm. Only an enemy the game
+    /// never removes mid-round is plainly despawned, which is a test-only act: mods that keep
+    /// track of such an enemy need not expect it.
+    /// </summary>
+    private static string Remove(EnemyAI enemy, NetworkObject networkObject)
+    {
+        var type = enemy.enemyType;
+        if (type != null && type.canDie)
+        {
+            enemy.KillEnemyOnOwnerClient();
+            return "killed";
+        }
+        if (type != null && type.canBeDestroyed)
+        {
+            enemy.KillEnemyOnOwnerClient(overrideDestroy: true);
+            return "destroyed";
+        }
+        if (networkObject != null && networkObject.IsSpawned)
+        {
+            RoundManager.Instance.DespawnEnemyOnServer(networkObject);
+        }
+        return "despawned";
     }
 }

@@ -8,7 +8,8 @@ gets checked inside a real game without anyone holding a controller:
 3. counts what the installed mods registered: moons, enemy types, items, store items, vehicles, ship unlockables;
 4. for each moon in its plan: routes there, pulls the lever, waits for the landing, stays a while, walks through
    the main entrance and back, takes off again;
-5. optionally spawns every enemy type once and records errors per enemy;
+5. optionally tries every enemy type once (spawn, a few seconds alive, then killed or removed the way the game
+   would do it) and records which enemy each new kind of error started with;
 6. leaves the lobby the way the pause menu does, writes `BepInEx/ShackSmoke.report.json`, and closes the game.
 
 Every stage waits on the game's own state with a timeout, so a stuck loading screen ends as a failed step in the
