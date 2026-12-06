@@ -1144,6 +1144,69 @@ def _restore_saves(compat: Path, snapshot: Path | None, test_save: str | None = 
     print("Save folder: " + ("; ".join(notes) if notes else "unchanged") + f". Backup: {snapshot}")
 
 
+RUN_STATE = TEST_ROOT / "run-state.json"
+
+
+def _tidy_after_interrupted_run(restore_saves: bool = False, quiet: bool = False) -> bool:
+    """Undo what a test run left behind if it was cut off (session closed, tool killed).
+
+    Loader files are removed from the game folder and the test's save file is deleted. The save
+    folder is only rolled back when asked: someone may have played since the run was cut off.
+    """
+    game, compat = _game_dirs()
+    state = {}
+    if RUN_STATE.is_file():
+        try:
+            state = json.loads(RUN_STATE.read_text(encoding="utf-8"))
+        except ValueError:
+            state = {}
+    leftovers = [Path(p) for p in state.get("added", []) if Path(p).is_file()]
+    for item in sorted(BOOT_PROFILE.iterdir()) if BOOT_PROFILE.is_dir() else []:   # no state file: match by content
+        target = game / item.name
+        if (item.is_file() and item.name != "shackpack-profile.json" and target.is_file()
+                and target not in leftovers and target.read_bytes() == item.read_bytes()):
+            leftovers.append(target)
+    interrupted = bool(leftovers) or (compat / SAVE_SUBDIR / SMOKE_SAVE).exists()
+    if not interrupted and not restore_saves:
+        RUN_STATE.unlink(missing_ok=True)
+        if not quiet:
+            print("Nothing to tidy: no loader files in the game folder, no test save.")
+        return False
+    if _game_pids():
+        raise Fail("the game is still running; close it first (or: shackpack.py cleanup --stop-game)")
+    for path in leftovers:
+        path.unlink(missing_ok=True)
+    if leftovers:
+        print(f"Removed loader files left in the game folder: {', '.join(p.name for p in leftovers)}")
+    backups = sorted(p for p in SAVE_BACKUPS.iterdir() if p.is_dir()) if SAVE_BACKUPS.is_dir() else []
+    snapshot = Path(state["snapshot"]) if state.get("snapshot") and Path(state["snapshot"]).is_dir() else (
+        backups[-1] if backups else None)
+    if restore_saves:
+        _restore_saves(compat, snapshot, SMOKE_SAVE)
+    else:
+        for path in (compat / SAVE_SUBDIR).glob(SMOKE_SAVE + "*"):
+            if path.is_file():
+                path.unlink()
+                print(f"Removed the test save {path.name}")
+        if snapshot is not None:
+            differ = [f.relative_to(snapshot).as_posix() for f in sorted(snapshot.rglob("*")) if f.is_file()
+                      and (not (compat / SAVE_SUBDIR / f.relative_to(snapshot)).is_file()
+                           or (compat / SAVE_SUBDIR / f.relative_to(snapshot)).read_bytes() != f.read_bytes())]
+            if differ:
+                print(f"Save folder NOT rolled back: {len(differ)} file(s) differ from the backup taken before the "
+                      f"run ({', '.join(differ[:4])}). If nobody has played since, run:\n"
+                      "  python3 tools/shackpack.py cleanup --restore-saves")
+    RUN_STATE.unlink(missing_ok=True)
+    return True
+
+
+def cmd_cleanup(args) -> int:
+    if args.stop_game:
+        _stop_game()
+    _tidy_after_interrupted_run(args.restore_saves)
+    return 0
+
+
 class GameRun:
     """Launch the game on the test profile; on exit close it and leave the machine as it was."""
 
@@ -1158,6 +1221,7 @@ class GameRun:
         self.game, self.compat = _game_dirs()
         if _game_pids():
             raise Fail("Lethal Company is already running; close it first")
+        _tidy_after_interrupted_run(quiet=True)
         preloader = BOOT_PROFILE / "BepInEx" / "core" / "BepInEx.Preloader.dll"
         if not preloader.is_file():
             raise Fail(f"no BepInEx preloader at {preloader}; run install first")
@@ -1167,6 +1231,8 @@ class GameRun:
         self.snapshot = _snapshot_saves(self.compat)
         self.added = _link_loader_files(BOOT_PROFILE, self.game)
         print(f"Loader files placed in the game folder: {', '.join(p.name for p in self.added) or 'already present'}")
+        RUN_STATE.write_text(json.dumps({"added": [str(p) for p in self.added], "test_save": self.test_save,
+                                         "snapshot": str(self.snapshot) if self.snapshot else None}), encoding="utf-8")
 
         version_file = BOOT_PROFILE / ".doorstop_version"
         major = int(version_file.read_text().strip().split(".")[0]) if version_file.is_file() else 3
@@ -1193,6 +1259,7 @@ class GameRun:
         for path in self.added:
             path.unlink(missing_ok=True)
         _restore_saves(self.compat, self.snapshot, self.test_save)
+        RUN_STATE.unlink(missing_ok=True)
 
 
 def _remove_smoke_plugin() -> None:
@@ -1293,6 +1360,7 @@ def _arm_smoke(args) -> None:
     shutil.copyfile(dll, folder / dll.name)
     settings = {
         "Run": {"Enabled": "true", "Online": "true" if args.online else "false", "Moons": ", ".join(args.moons),
+                "SkipMoons": ", ".join(args.skip_moons),
                 "SaveFile": SMOKE_SAVE, "EnterFacility": "false" if args.no_facility else "true",
                 "SpawnEnemies": "all" if args.enemies else "none", "QuitWhenDone": "true"},
         "Timing": {"SurfaceSeconds": str(args.surface), "LandTimeout": str(args.land_timeout)},
@@ -1322,7 +1390,8 @@ def _print_smoke_report(report: dict) -> None:
         print(f"Content registered: {census['levels']} levels ({census['moonsInCatalogue']} in the moon catalogue), "
               f"{census['enemyTypes']} enemy types, {census['items']} items ({census['scrapItems']} scrap), "
               f"{census['buyableItems']} store items, {census['buyableVehicles']} vehicles, "
-              f"{census['unlockables']} ship unlockables")
+              f"{census['unlockables']} ship unlockables, {census.get('inventorySlots', '?')} inventory slots, "
+              f"{census.get('terminalKeywords', '?')} terminal words, {census.get('shipObjects', '?')} placeable ship objects")
     bad = [e for e in report.get("enemies", []) if not e["spawned"] or e["errors"] or e["firstError"]]
     if report.get("enemies"):
         print(f"Enemies spawned one by one: {len(report['enemies'])}, with problems: {len(bad)}")
@@ -1451,6 +1520,8 @@ def main(argv=None) -> int:
     selection(p)
     p.add_argument("--moons", nargs="+", default=["Experimentation"], metavar="NAME",
                    help="moons to land on (parts of their names), or 'all' / 'none'")
+    p.add_argument("--skip-moons", nargs="*", default=["Liquidation"], metavar="NAME",
+                   help="moons left out of 'all' (default: Liquidation, an unfinished base-game moon with no scene)")
     p.add_argument("--enemies", action="store_true", help="also spawn every enemy type once and record errors per enemy")
     p.add_argument("--no-facility", action="store_true", help="do not walk through the main entrance")
     p.add_argument("--online", action="store_true", help="host a private Steam lobby instead of LAN mode")
@@ -1464,6 +1535,12 @@ def main(argv=None) -> int:
     p.add_argument("--start-timeout", type=int, default=150, help="seconds to wait for BepInEx to start logging")
     p.add_argument("--max", type=int, default=25, help="error groups to print")
     p.set_defaults(fn=cmd_smoke_test)
+
+    p = sub.add_parser("cleanup", help="tidy up after a test run that was cut off (loader files, test save)")
+    p.add_argument("--stop-game", action="store_true", help="close the game first if it is still running")
+    p.add_argument("--restore-saves", action="store_true",
+                   help="also roll the save folder back to the backup taken before the run")
+    p.set_defaults(fn=cmd_cleanup)
 
     p = sub.add_parser("pull-config", help="copy tuned config files from a profile into pack/config")
     p.add_argument("files", nargs="*", help="file names or globs to start tracking; default: refresh tracked files")

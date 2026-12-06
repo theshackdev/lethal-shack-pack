@@ -73,6 +73,7 @@ finished: host, land, 20 seconds on the surface, into the facility and back, tak
 | Date | Selection | Moons | Result | Left in the log |
 |---|---|---|---|---|
 | 2026-12-05 | no mods (loader only) | Experimentation, Gordion, Rend | passed | Becomes the baseline of what the game prints by itself |
+| 2026-12-05 | no mods (loader only) | all 13 levels | 12 passed; Liquidation cannot be landed on | Liquidation is an unfinished moon with no scene in the game (Unity reports that its scene "has not been added to the build settings"), so pulling the lever there hangs the landing for good. `--moons all` now leaves it out, and the plugin refuses to pull the lever for any moon whose scene is missing |
 | 2026-12-05 | foundation | Experimentation, Rend | passed | Two messages from the foundation libraries, both allowlisted (below) |
 | 2026-12-05 | foundation + qol (pack 0.2.0) | Experimentation, Gordion, Rend | passed | The same two messages, nothing from the qol layer |
 

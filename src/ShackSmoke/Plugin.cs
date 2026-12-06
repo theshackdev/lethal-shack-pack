@@ -41,6 +41,7 @@ internal sealed class SmokeSettings
     public readonly ConfigEntry<bool> Enabled;
     public readonly ConfigEntry<bool> Online;
     public readonly ConfigEntry<string> Moons;
+    public readonly ConfigEntry<string> SkipMoons;
     public readonly ConfigEntry<string> SaveFile;
     public readonly ConfigEntry<bool> EnterFacility;
     public readonly ConfigEntry<string> SpawnEnemies;
@@ -61,6 +62,8 @@ internal sealed class SmokeSettings
             "false = LAN mode, listening on this machine only (no Steam lobby is created). true = a private Steam lobby.");
         Moons = config.Bind("Run", "Moons", "Experimentation",
             "Moons to land on, in order: comma-separated parts of their names, 'all', or 'none'.");
+        SkipMoons = config.Bind("Run", "SkipMoons", "Liquidation",
+            "Moons left out of 'all'. Liquidation is an unfinished moon in the base game with no scene to load.");
         SaveFile = config.Bind("Run", "SaveFile", "ShackSmokeSave",
             "Save file the test plays on. It is deleted at the start of every run. The player's own files are refused.");
         EnterFacility = config.Bind("Run", "EnterFacility", true,

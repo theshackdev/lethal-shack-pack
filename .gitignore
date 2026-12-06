@@ -10,3 +10,6 @@ obj/
 *.user
 .vs/
 .idea/
+
+# session notes with local paths; not part of the project
+handoff.md

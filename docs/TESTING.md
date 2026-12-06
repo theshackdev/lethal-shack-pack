@@ -76,6 +76,10 @@ and closes the game. About two minutes per moon on a Steam Deck. It needs the .N
   registered (moons, enemy types, items, vehicles, ship unlockables), which is a quick way to see that a content
   layer actually arrived.
 
+If a run is cut off (the tool is killed, the machine sleeps), `python3 tools/shackpack.py cleanup` removes the
+loader files from the game folder and deletes the test save. It leaves the rest of the save folder alone unless
+you add `--restore-saves`, because someone may have played in the meantime.
+
 `pack/log-baseline.txt` holds the warnings and errors the game prints with no mods at all, so the log triage only
 shows what mods add. Refresh it after a game update:
 

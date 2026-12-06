@@ -50,6 +50,11 @@ internal sealed class CensusRecord
     public int enemyTypes;
     public int bestiaryEntries;
     public int vanillaInteriors;
+    public int inventorySlots;         // the player's item slots (4 in the unmodded game)
+    public int hudSlotFrames;
+    public int terminalKeywords;       // words the terminal understands; mods that add commands raise this
+    public int shipObjects;            // furniture and fixtures that can be placed in the ship
+    public int networkPrefabs;
     public List<string> enemyNames = new List<string>();
     public List<LevelRecord> levelList = new List<LevelRecord>();
 }

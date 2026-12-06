@@ -167,7 +167,8 @@ internal sealed class SmokeRunner : MonoBehaviour
         var step = Begin("census");
         report.census = TakeCensus();
         End(step, true, $"{report.census.levels} levels, {report.census.enemyTypes} enemy types, {report.census.items} items, " +
-                        $"{report.census.unlockables} unlockables, {report.census.buyableVehicles} vehicles");
+                        $"{report.census.unlockables} unlockables, {report.census.buyableVehicles} vehicles, " +
+                        $"{report.census.inventorySlots} inventory slots");
 
         foreach (var level in PickLevels())
         {
@@ -331,8 +332,15 @@ internal sealed class SmokeRunner : MonoBehaviour
         census.scrapItems = round.allItemsList.itemsList.Count(i => i != null && i.isScrap);
         census.unlockables = round.unlockablesList.unlockables.Count;
         census.vanillaInteriors = RoundManager.Instance.dungeonFlowTypes?.Length ?? 0;
+        var player = GameNetworkManager.Instance.localPlayerController;
+        census.inventorySlots = player != null && player.ItemSlots != null ? player.ItemSlots.Length : 0;
+        census.hudSlotFrames = HUDManager.Instance != null && HUDManager.Instance.itemSlotIconFrames != null
+            ? HUDManager.Instance.itemSlotIconFrames.Length : 0;
+        census.shipObjects = Object.FindObjectsOfType<PlaceableShipObject>().Length;
+        census.networkPrefabs = NetworkManager.Singleton.NetworkConfig.Prefabs.Prefabs.Count;
         if (terminal != null)
         {
+            census.terminalKeywords = terminal.terminalNodes?.allKeywords?.Length ?? 0;
             census.moonsInCatalogue = terminal.moonsCatalogueList?.Length ?? 0;
             census.buyableItems = terminal.buyableItemsList?.Length ?? 0;
             census.buyableVehicles = terminal.buyableVehicles?.Length ?? 0;
@@ -351,7 +359,8 @@ internal sealed class SmokeRunner : MonoBehaviour
         }
         if (wanted.Any(w => w.Equals("all", StringComparison.OrdinalIgnoreCase)))
         {
-            return levels;
+            var skip = cfg.SkipMoons.Value.Split(',').Select(s => s.Trim()).Where(s => s.Length > 0).ToList();
+            return levels.Where(l => !skip.Any(s => l.PlanetName.IndexOf(s, StringComparison.OrdinalIgnoreCase) >= 0)).ToList();
         }
         var picked = new List<SelectableLevel>();
         foreach (var name in wanted)
@@ -407,6 +416,12 @@ internal sealed class SmokeRunner : MonoBehaviour
         if (!waitOk)
         {
             End(step, false, "the lever stayed locked: " + lever.triggerScript.disabledHoverTip);
+            yield break;
+        }
+        // Pulling the lever for a moon whose scene cannot be loaded leaves the ship stuck mid-landing for good.
+        if (!Application.CanStreamedLevelBeLoaded(level.sceneName))
+        {
+            End(step, false, $"its scene '{level.sceneName}' is not available, so the lever was not pulled");
             yield break;
         }
         End(step, true);
