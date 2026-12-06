@@ -1533,6 +1533,8 @@ def cmd_smoke_test(args) -> int:
 
     outcome = "timed out"
     seen = 0
+    finished_at = None        # when the plugin logged its RESULT line; it tells the game to quit right after
+    hung_on_quit = False
     with GameRun(test_save=SMOKE_SAVE) as run:
         log = run.log
         while run.elapsed() < args.timeout:
@@ -1543,12 +1545,19 @@ def cmd_smoke_test(args) -> int:
                     text = line.decode("utf-8", "replace").strip()
                     if not text.endswith(" BEGIN"):
                         print(f"  {run.elapsed():>5.0f}s  {text[:200]}")
+                    if text.startswith("RESULT ") and finished_at is None:
+                        finished_at = run.elapsed()
                 seen = len(steps)
             elif run.elapsed() > args.start_timeout:
                 outcome = "BepInEx never started"
                 break
             if run.elapsed() > 30 and not _game_pids():
                 outcome = "game closed"
+                break
+            if finished_at is not None and run.elapsed() - finished_at > args.quit_wait:
+                # Seen with pack 0.5.0 under Proton: Unity finishes shutting down and the process stays.
+                outcome = f"the test finished, but the game was still running {args.quit_wait}s after it was told to quit"
+                hung_on_quit = True
                 break
         print(f"Run ended: {outcome} ({run.elapsed():.0f}s)")
     try:
@@ -1562,6 +1571,10 @@ def cmd_smoke_test(args) -> int:
         _collect_photos(args.photos)
     if report.get("status") == "running":
         print("The game stopped or was stopped in the middle of the step marked '....'.")
+    if hung_on_quit:
+        print(f"  ! The game did not close by itself: {args.quit_wait}s after the test told it to quit, its process was "
+              "still there, and the tool closed it. This does not fail the run. A player would see the same thing as "
+              "a game that Steam still shows as running after they quit.")
     if args.save_baseline and log.is_file():
         print(f"Baseline: {save_baseline(log)} new message(s) added to {BASELINE.relative_to(ROOT)}")
     failed = scan_log(log, args.max) if log.is_file() else True
@@ -1662,6 +1675,8 @@ def main(argv=None) -> int:
     p.add_argument("--fresh-config", action="store_true", help="discard configs written by earlier boots")
     p.add_argument("--no-install", action="store_true", help="reuse the test profile as it is")
     p.add_argument("--timeout", type=int, default=1500, help="give up on the whole run after this many seconds")
+    p.add_argument("--quit-wait", type=int, default=60,
+                   help="seconds to give the game to close by itself once the test has finished")
     p.add_argument("--start-timeout", type=int, default=150, help="seconds to wait for BepInEx to start logging")
     p.add_argument("--max", type=int, default=25, help="error groups to print")
     p.set_defaults(fn=cmd_smoke_test)

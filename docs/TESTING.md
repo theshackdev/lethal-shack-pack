@@ -86,6 +86,10 @@ and closes the game. About two minutes per moon on a Steam Deck. It needs the .N
   exits, and doors that mods add.
 - After leaving the lobby the test looks for ship objects that are still alive at the main menu, and fails the
   last step if it finds one. A mod that leaves one behind makes the game throw on every frame there.
+- When the test has finished it tells the game to quit. If the game's process is still there 60 seconds later
+  (`--quit-wait`), the tool closes it and says so in the report. That does not fail the run, but it is a finding:
+  a player would see a game that Steam still shows as running after they quit. A run with `--moons none` (host,
+  leave, quit; about a minute and a half) is the quick way to ask this question of a selection of mods.
 - For every landing the report lists what mods spawned there besides scrap and enemies (the casino and its
   tables at the Company, for example), names any of it that has a solid part inside the ship's bounds and by how
   much, and names what is still there once the ship is back in orbit. None of this fails a step: the ship's
