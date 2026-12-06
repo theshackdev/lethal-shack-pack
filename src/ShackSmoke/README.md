@@ -10,7 +10,9 @@ gets checked inside a real game without anyone holding a controller:
    the main entrance and back, takes off again;
 5. optionally tries every enemy type once (spawn, a few seconds alive, then killed or removed the way the game
    would do it) and records which enemy each new kind of error started with;
-6. leaves the lobby the way the pause menu does, writes `BepInEx/ShackSmoke.report.json`, and closes the game.
+6. optionally saves pictures of the landed ship (outside, each floor inside, the view around it) with the game's
+   spectator camera, for the things only eyes can judge;
+7. leaves the lobby the way the pause menu does, writes `BepInEx/ShackSmoke.report.json`, and closes the game.
 
 Every stage waits on the game's own state with a timeout, so a stuck loading screen ends as a failed step in the
 report instead of a hang. Errors logged by any mod are counted against the step that was running.

@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using BepInEx.Logging;
 using GameNetcodeStuff;
@@ -480,6 +481,10 @@ internal sealed class SmokeRunner : MonoBehaviour
         landing.enemiesAlive = RoundManager.Instance.SpawnedEnemies.Count(e => e != null);
         End(step, true, $"{landing.enemiesAlive} enemies alive");
 
+        if (cfg.Photos.Value)
+        {
+            yield return TakePhotos(level);
+        }
         if (cfg.EnterFacility.Value && level.spawnEnemiesAndScrap && landing.entrances > 0)
         {
             yield return EnterFacility(landing);
@@ -580,6 +585,212 @@ internal sealed class SmokeRunner : MonoBehaviour
             yield return Pause(1.5f);
         }
         End(step, true, player.isPlayerDead ? "went in; died inside" : "went in and came back out");
+    }
+
+    // ------------------------------------------------------------------ photos
+
+    private const int PhotoWidth = 1280;
+    private const int PhotoHeight = 720;
+
+    /// <summary>
+    /// Pictures of the landed ship from fixed viewpoints, for what only eyes can judge: stairs
+    /// that lead nowhere, a window in the wrong wall, furniture inside a bulkhead. They are taken
+    /// with the game's own spectator camera into a texture of its own, so the player does not
+    /// move and what is on screen does not change. The viewpoints follow the ship's bounds, so a
+    /// ship some mod has enlarged is framed the same way as the original.
+    /// </summary>
+    private IEnumerator TakePhotos(SelectableLevel level)
+    {
+        var step = Begin("photos:" + level.PlanetName);
+        var round = StartOfRound.Instance;
+        var camera = round.spectateCamera;
+        if (camera == null || round.shipBounds == null || round.elevatorTransform == null)
+        {
+            End(step, false, "no spectator camera or ship bounds to work with");
+            yield break;
+        }
+        var outer = round.shipBounds.bounds;
+        var room = round.shipInnerRoomBounds != null ? round.shipInnerRoomBounds.bounds : outer;
+        var forward = Vector3.ProjectOnPlane(round.elevatorTransform.forward, Vector3.up).normalized;
+        if (forward.sqrMagnitude < 0.5f) forward = Vector3.forward;
+
+        var shots = new List<KeyValuePair<string, Pose>>();
+        void Shot(string name, Vector3 from, Vector3 direction, Vector3 up)
+        {
+            shots.Add(new KeyValuePair<string, Pose>(name, new Pose(from, Quaternion.LookRotation(direction, up))));
+        }
+        // The hull from its four diagonals, a little above the roof line, and from straight above.
+        var reach = Mathf.Max(outer.extents.x, outer.extents.z) + 7f;
+        for (var i = 0; i < 4; i++)
+        {
+            var side = Quaternion.AngleAxis(45f + 90f * i, Vector3.up) * forward;
+            var from = outer.center + side * reach + Vector3.up * (outer.extents.y + 2f);
+            Shot("outside-" + (i + 1), from, outer.center - from, Vector3.up);
+        }
+        Shot("outside-above", outer.center + Vector3.up * (outer.extents.y + 22f), Vector3.down, forward);
+        // Each floor of the room, looking across it from its far corners.
+        var floors = FindFloorViews(room, round.collidersAndRoomMaskAndDefault, forward);
+        for (var floor = 0; floor < floors.Count; floor++)
+        {
+            for (var i = 0; i < floors[floor].Count; i++)
+            {
+                shots.Add(new KeyValuePair<string, Pose>($"inside-floor{floor + 1}-{i + 1}", floors[floor][i]));
+            }
+        }
+        // What stands around the ship, seen from just above its roof.
+        for (var i = 0; i < 4; i++)
+        {
+            var away = Quaternion.AngleAxis(90f * i, Vector3.up) * forward;
+            Shot("around-" + (i + 1), outer.center + Vector3.up * (outer.extents.y + 3f), away * 10f + Vector3.down * 2f, Vector3.up);
+        }
+
+        var folder = Path.Combine(BepInEx.Paths.BepInExRootPath, "ShackSmoke.photos");
+        var prefix = new string(level.PlanetName.Where(char.IsLetterOrDigit).ToArray());
+        var texture = new RenderTexture(PhotoWidth, PhotoHeight, 24, RenderTextureFormat.ARGB32);
+        var picture = new Texture2D(PhotoWidth, PhotoHeight, TextureFormat.RGB24, false);
+        var wasEnabled = camera.enabled;
+        var oldTarget = camera.targetTexture;
+        var oldFieldOfView = camera.fieldOfView;
+        var oldPosition = camera.transform.localPosition;
+        var oldRotation = camera.transform.localRotation;
+        var saved = 0;
+        var problem = "";
+        try
+        {
+            Directory.CreateDirectory(folder);
+            camera.targetTexture = texture;
+            camera.fieldOfView = 75f;
+            camera.enabled = true;
+        }
+        catch (Exception e)
+        {
+            problem = e.Message;
+        }
+        foreach (var shot in shots)
+        {
+            if (problem.Length > 0) break;
+            // A few frames each, so the picture is not the first frame after a jump.
+            for (var frame = 0; frame < 4; frame++)
+            {
+                camera.transform.SetPositionAndRotation(shot.Value.position, shot.Value.rotation);
+                yield return new WaitForEndOfFrame();
+            }
+            try
+            {
+                var before = RenderTexture.active;
+                RenderTexture.active = texture;
+                picture.ReadPixels(new Rect(0, 0, PhotoWidth, PhotoHeight), 0, 0);
+                picture.Apply();
+                RenderTexture.active = before;
+                File.WriteAllBytes(Path.Combine(folder, $"{prefix}-{saved + 1:00}-{shot.Key}.png"), picture.EncodeToPNG());
+                saved++;
+            }
+            catch (Exception e)
+            {
+                problem = e.Message;
+            }
+        }
+        camera.enabled = wasEnabled;
+        camera.targetTexture = oldTarget;
+        camera.fieldOfView = oldFieldOfView;
+        camera.transform.localPosition = oldPosition;
+        camera.transform.localRotation = oldRotation;
+        texture.Release();
+        Destroy(texture);
+        Destroy(picture);
+
+        var sizes = $"ship bounds {outer.size.x:0.0} x {outer.size.z:0.0} m and {outer.size.y:0.0} m tall, " +
+                    $"room bounds {room.size.x:0.0} x {room.size.z:0.0} m and {room.size.y:0.0} m tall, " +
+                    $"{floors.Count} floor(s) found at " +
+                    string.Join(", ", floors.Select(f => $"{f[0].position.y - EyeHeight - room.min.y:+0.0;-0.0} m"));
+        End(step, problem.Length == 0 && saved == shots.Count,
+            problem.Length == 0 ? $"{saved} pictures; {sizes}" : $"{saved} of {shots.Count} pictures, then: {problem}; {sizes}");
+    }
+
+    private const float EyeHeight = 1.7f;
+
+    /// <summary>
+    /// Where to stand and where to look inside the ship: for each floor (three at most), up to
+    /// four views from its far corners towards its middle. Rays dropped through a grid over the
+    /// room find every surface that can be stood on with headroom and a ceiling somewhere above;
+    /// surfaces at about the same height make a floor if there are enough of them (a cupboard top
+    /// is not a floor). On each floor the room is cut into four quarters around its middle, and
+    /// the farthest standing place in each quarter with a clear look inwards gets a picture.
+    /// </summary>
+    private static List<List<Pose>> FindFloorViews(Bounds room, int mask, Vector3 forward)
+    {
+        const int grid = 10;
+        var spots = new List<Vector3>();
+        for (var ix = 1; ix < grid; ix++)
+        {
+            for (var iz = 1; iz < grid; iz++)
+            {
+                var top = new Vector3(Mathf.Lerp(room.min.x, room.max.x, ix / (float)grid), room.max.y,
+                    Mathf.Lerp(room.min.z, room.max.z, iz / (float)grid));
+                foreach (var hit in Physics.RaycastAll(top, Vector3.down, room.size.y + 1f, mask, QueryTriggerInteraction.Ignore))
+                {
+                    var feet = hit.point + Vector3.up * 0.2f;
+                    if (hit.normal.y > 0.7f
+                        && !Physics.Raycast(feet, Vector3.up, 2f, mask, QueryTriggerInteraction.Ignore)
+                        && Physics.Raycast(feet, Vector3.up, 40f, mask, QueryTriggerInteraction.Ignore))
+                    {
+                        spots.Add(hit.point + Vector3.up * EyeHeight);
+                    }
+                }
+            }
+        }
+        var floors = new List<List<Pose>>();
+        var level = new List<Vector3>();
+        foreach (var spot in spots.OrderBy(v => v.y).Concat(new[] { new Vector3(0f, float.MaxValue, 0f) }))
+        {
+            if (level.Count > 0 && spot.y - level[level.Count - 1].y > 0.75f)
+            {
+                if (level.Count >= 6 && floors.Count < 3)
+                {
+                    var views = ViewsAcross(level, mask, forward);
+                    if (views.Count > 0) floors.Add(views);
+                }
+                level.Clear();
+            }
+            level.Add(spot);
+        }
+        if (floors.Count == 0)
+        {
+            var middle = new Vector3(room.center.x, room.min.y + EyeHeight, room.center.z);
+            floors.Add(Enumerable.Range(0, 4)
+                .Select(i => new Pose(middle, Quaternion.LookRotation(Quaternion.AngleAxis(90f * i, Vector3.up) * forward))).ToList());
+        }
+        return floors;
+    }
+
+    private static List<Pose> ViewsAcross(List<Vector3> level, int mask, Vector3 forward)
+    {
+        var middle = level.Aggregate(Vector3.zero, (sum, v) => sum + v) / level.Count;
+        var views = new List<Pose>();
+        for (var quarter = 0; quarter < 4; quarter++)
+        {
+            var best = Vector3.zero;
+            var bestDistance = 0f;
+            foreach (var spot in level)
+            {
+                var offset = Vector3.ProjectOnPlane(spot - middle, Vector3.up);
+                var distance = offset.magnitude;
+                if (distance <= bestDistance || distance < 1.5f
+                    || Mathf.FloorToInt(Mathf.Repeat(Vector3.SignedAngle(forward, offset, Vector3.up), 360f) / 90f) % 4 != quarter
+                    || Physics.Raycast(spot, -offset.normalized, Mathf.Min(4f, distance), mask, QueryTriggerInteraction.Ignore))
+                {
+                    continue;
+                }
+                best = spot;
+                bestDistance = distance;
+            }
+            if (bestDistance > 0f)
+            {
+                var inwards = Vector3.ProjectOnPlane(middle - best, Vector3.up).normalized;
+                views.Add(new Pose(best, Quaternion.LookRotation(inwards + Vector3.down * 0.12f)));
+            }
+        }
+        return views;
     }
 
     // ------------------------------------------------------------------ enemies

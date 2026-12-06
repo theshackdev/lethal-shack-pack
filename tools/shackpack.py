@@ -1329,6 +1329,7 @@ SMOKE_SRC = ROOT / "src" / "ShackSmoke"
 SMOKE_DLL = SMOKE_SRC / "bin" / "Release" / "netstandard2.1" / "TheShackDev.ShackSmoke.dll"
 SMOKE_FOLDER = "TheShackDev-ShackSmoke"
 SMOKE_SAVE = "ShackSmokeSave"
+SMOKE_PHOTOS = BOOT_PROFILE / "BepInEx" / "ShackSmoke.photos"
 SMOKE_STEP_RE = re.compile(rb"\[Message:\s*ShackSmoke\] ((?:STEP|RESULT) [^\r\n]*)")
 
 
@@ -1365,7 +1366,8 @@ def _arm_smoke(args) -> None:
         "Run": {"Enabled": "true", "Online": "true" if args.online else "false", "Moons": ", ".join(args.moons),
                 "SkipMoons": ", ".join(args.skip_moons),
                 "SaveFile": SMOKE_SAVE, "EnterFacility": "false" if args.no_facility else "true",
-                "SpawnEnemies": "all" if args.enemies else "none", "QuitWhenDone": "true"},
+                "SpawnEnemies": "all" if args.enemies else "none", "Photos": "true" if args.photos else "false",
+                "QuitWhenDone": "true"},
         "Timing": {"SurfaceSeconds": str(args.surface), "LandTimeout": str(args.land_timeout)},
     }
     lines = []
@@ -1375,6 +1377,21 @@ def _arm_smoke(args) -> None:
     config.parent.mkdir(parents=True, exist_ok=True)
     config.write_text("\n".join(lines), encoding="utf-8")
     (BOOT_PROFILE / "BepInEx" / "ShackSmoke.report.json").unlink(missing_ok=True)
+    shutil.rmtree(SMOKE_PHOTOS, ignore_errors=True)
+
+
+def _collect_photos(name: str) -> None:
+    """Move the pictures the test plugin took into dist/photos/<name>, where they are easy to open."""
+    shots = sorted(SMOKE_PHOTOS.glob("*.png")) if SMOKE_PHOTOS.is_dir() else []
+    if not shots:
+        print("Pictures: none were taken")
+        return
+    target = DIST / "photos" / re.sub(r"[^A-Za-z0-9._-]+", "-", name).strip("-.")
+    shutil.rmtree(target, ignore_errors=True)
+    target.mkdir(parents=True)
+    for shot in shots:
+        shutil.move(str(shot), target / shot.name)
+    print(f"Pictures: {len(shots)} in {target.relative_to(ROOT)}")
 
 
 def _print_smoke_report(report: dict) -> None:
@@ -1461,6 +1478,8 @@ def cmd_smoke_test(args) -> int:
         print("No smoke report was written: the test plugin never started.")
         report = {"status": "failed"}
     _print_smoke_report(report)
+    if args.photos:
+        _collect_photos(args.photos)
     if report.get("status") == "running":
         print("The game stopped or was stopped in the middle of the step marked '....'.")
     if args.save_baseline and log.is_file():
@@ -1548,6 +1567,8 @@ def main(argv=None) -> int:
     p.add_argument("--skip-moons", nargs="*", default=["Liquidation"], metavar="NAME",
                    help="moons left out of 'all' (default: Liquidation, an unfinished base-game moon with no scene)")
     p.add_argument("--enemies", action="store_true", help="also spawn every enemy type once and record errors per enemy")
+    p.add_argument("--photos", nargs="?", const="latest", metavar="NAME",
+                   help="after every landing, save pictures of the ship and its surroundings to dist/photos/NAME")
     p.add_argument("--no-facility", action="store_true", help="do not walk through the main entrance")
     p.add_argument("--online", action="store_true", help="host a private Steam lobby instead of LAN mode")
     p.add_argument("--save-baseline", action="store_true",

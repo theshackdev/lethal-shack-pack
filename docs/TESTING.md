@@ -78,6 +78,11 @@ and closes the game. About two minutes per moon on a Steam Deck. It needs the .N
   keeps repeating is charged only to the enemy it started with. The player cannot die while the sweep runs.
   If the roster is too big for one in-game day, the rest carry over to the next moon with an interior, so give
   a large pack several moons.
+- `--photos NAME` saves pictures of the landed ship after every landing, to `dist/photos/NAME`: the hull from four
+  sides and from above, every floor inside from its far corners, and the view around the ship. They are taken
+  with the game's spectator camera, so nothing on screen changes. Use them to look for what a log cannot show:
+  stairs that lead nowhere, furniture in a wall, a building that did not appear. The step also reports the size
+  of the ship's bounds and how many floors it found.
 - The report says how far the run got and which step each error happened in. It also counts what the mods
   registered (moons, enemy types, items, vehicles, ship unlockables), which is a quick way to see that a content
   layer actually arrived.
@@ -93,9 +98,10 @@ shows what mods add. Refresh it after a game update:
 python3 tools/shackpack.py smoke-test --layers none --add BepInEx-BepInExPack --moons all --save-baseline
 ```
 
-**What it does not prove.** It cannot tell that something looks wrong (a floating staircase, a misplaced
-window), that a gamble pays out the right amount, or that two players stay in sync. Those stay on the checklists
-below.
+**What it does not prove.** It cannot tell by itself that something looks wrong (a floating staircase, a
+misplaced window); `--photos` gives pictures to judge that from, but someone still has to look at them. It
+cannot tell that a gamble pays out the right amount, or that two players stay in sync. Those stay on the
+checklists below.
 
 ## 3. Solo checklist
 
@@ -114,7 +120,8 @@ Host a lobby alone and tick off whatever the enabled layers add. Items marked âš
 - [ ] Emote wheel, suit rack paging, spectating enemies after death.
 
 **Ship**
-- [ ] Ship is enlarged; stairs, doors, ladder and windows work; nothing floats or clips.
+- [ ] Ship is enlarged; stairs, doors, ladder and windows work; nothing floats or clips
+      (`smoke-test --photos ship` gives pictures of the hull and of each floor to check first).
 - [ ] Furniture, terminal, charging station, storage chute and monitors are reachable.
 - [ ] âš™ Take-off and landing on a vanilla and a modded moon. By hand: items stay on the ship.
 

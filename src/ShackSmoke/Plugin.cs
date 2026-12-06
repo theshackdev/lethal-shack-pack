@@ -45,6 +45,7 @@ internal sealed class SmokeSettings
     public readonly ConfigEntry<string> SaveFile;
     public readonly ConfigEntry<bool> EnterFacility;
     public readonly ConfigEntry<string> SpawnEnemies;
+    public readonly ConfigEntry<bool> Photos;
     public readonly ConfigEntry<float> MenuSettleSeconds;
     public readonly ConfigEntry<float> OrbitSettleSeconds;
     public readonly ConfigEntry<float> SurfaceSeconds;
@@ -70,6 +71,8 @@ internal sealed class SmokeSettings
             "Walk the player through the main entrance and back out on every moon that has an interior.");
         SpawnEnemies = config.Bind("Run", "SpawnEnemies", "none",
             "'all' spawns every registered enemy type once, on the first moon with an interior, then kills or removes it, and records errors per enemy. 'none' skips this.");
+        Photos = config.Bind("Run", "Photos", false,
+            "After every landing, save pictures of the ship (outside, inside, and the view around it) to BepInEx/ShackSmoke.photos.");
         MenuSettleSeconds = config.Bind("Timing", "MenuSettleSeconds", 8f, "Wait at the main menu before hosting.");
         OrbitSettleSeconds = config.Bind("Timing", "OrbitSettleSeconds", 10f, "Wait in orbit after the lobby has loaded.");
         SurfaceSeconds = config.Bind("Timing", "SurfaceSeconds", 20f, "Stay landed this long before going inside or leaving.");
