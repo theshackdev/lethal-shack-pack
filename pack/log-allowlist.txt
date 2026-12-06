@@ -21,3 +21,9 @@ No sound-packs were found to load|^The game will freeze for a moment
 # Unity, once on the first landing: a UI material is missing a texture slot. Cosmetic. Appears with only the
 # foundation layer installed and not in the unmodded game; which foundation mod owns the material is not known.
 ^Material 'Hidden/UI Default with Premultiplied Alpha \(Soft Masked\)' .* doesn't have a texture property '_SoftMask'
+
+# Utility Furniture Pack, once per landing while the crew owns its ship fire exit: before each level loads it tries
+# to move the exit's door under the moon's "Teleports" object, the game's networking refuses the move (the new
+# parent is not a networked object) and puts it back, and logs this. The door works where it is: the smoke test
+# went in and came back out through it (--furnish --all-entrances, 2026-12-05).
+^InvalidParentException: Invalid parenting, NetworkObject moved under a non-NetworkObject parent[\s\S]*\nFireExitPatch:PreLevelLoad\(\)

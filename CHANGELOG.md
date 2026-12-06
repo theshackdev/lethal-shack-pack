@@ -1,16 +1,19 @@
 # Changelog
 
-## 0.3.0 (unreleased)
+## 0.3.0 — 2026-12-05
 
-- New layer: a two-storey ship (2-Story Ship), ship windows with shutters, a utility furniture pack and a
-  buyable roof hatch.
+- New layer: a larger ship. 2-Story Ship adds an upper deck and Wider Ship a side wing with extra rooms; ship
+  windows with shutters, and a utility furniture pack (beds, shelves, walls, a ship fire exit and more).
 - Ship Windows is set up the way 2-Story Ship asks: the poster beside the right window stays where it is.
+- Left out for now: ShipHatch (the roof hatch). Once bought, its hatch is left behind when you quit to the main
+  menu and the game then logs an error every frame (see `docs/COMPAT.md`).
 
-Tested on a Steam Deck: automated boot (all 54 plugins load with no errors) and the scripted in-game run on
-Experimentation, the Company and Rend, with no errors in the log. Pictures taken by the test show the two-storey
-hull, the usual ground floor and the new upper deck with its stair opening.
-Not tested yet: the windows, shutters and hatch (they are bought in the store), walking the stairs and ladder by
-hand, items staying on the ship, multiplayer.
+Tested on a Steam Deck: all 56 plugins load with no errors, and the scripted in-game run passed on
+Experimentation, the Company and Rend with every ship unlockable bought first and every way into the facility
+used, the ship's own fire exit included. No errors in the log. Pictures taken by the test show one coherent hull,
+the ground floor with its new side rooms, and the upper deck.
+Not tested yet: the windows and shutters up close, walking the stairs and ladders by hand, items staying on the
+ship, multiplayer.
 
 ## 0.2.0 — 2026-12-05
 

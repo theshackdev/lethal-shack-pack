@@ -103,10 +103,10 @@ mods = [
   "MelanieMelicious-MelanieMelicious_2_sToRy_ShIp__works_w_Wider_Ship_Mod",
   { id = "TestAccount666-ShipWindows", note = "With 2-Story: reset its config, avoid vanilla mode, set Don't Move Posters = true." },
   "MelanieMelicious-MelanieMelicious_Utility_Furniture_Pack",
-  { id = "BLUJAY_LETHAL_MODS-ShipHatch", note = "Needs 2-Story Ship." },
-  { id = "mborsh-Wider_Ship_Mod", tier = "test", note = "Last updated before v80. Most of its config is ignored when 2-Story is present." },
-  { id = "yan-Second_Exterior_Ship_Ladder_Fix", tier = "test", note = "Only relevant with Wider Ship." },
-  { id = "CutyIMoDo-ShipBoundaryFix", tier = "test", note = "Fixes stutter with Wider Ship + Wesley's Interiors." },
+  { id = "BLUJAY_LETHAL_MODS-ShipHatch", tier = "test", note = "Needs 2-Story Ship. 1.0.0 leaves its hatch behind when you quit to the menu (docs/COMPAT.md); back in when that is fixed." },
+  { id = "mborsh-Wider_Ship_Mod", ack = "last updated before v80; boots, lands and takes off cleanly on v81 next to 2-Story Ship (docs/COMPAT.md)", note = "Most of its config is ignored when 2-Story is present." },
+  { id = "yan-Second_Exterior_Ship_Ladder_Fix", note = "Only relevant with Wider Ship." },
+  { id = "CutyIMoDo-ShipBoundaryFix", ack = "from February 2026, just before v80; loads and runs cleanly on v81 with Wider Ship", note = "Fixes stutter with Wider Ship + Wesley's Interiors." },
   { id = "mrov-BiggerShip", tier = "test", note = "Fallback: whole new larger ship. Do not combine with Wider or 2-Story." },
 ]
 

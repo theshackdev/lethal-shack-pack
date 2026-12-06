@@ -31,13 +31,13 @@
    "required_by": [
     "AinaVT-LethalConfig",
     "AllToasters-SpectateEnemies",
-    "BLUJAY_LETHAL_MODS-ShipHatch",
     "ButteryStancakes-ButteryFixes",
     "ButteryStancakes-Chameleon",
     "ButteryStancakes-EnemySoundFixes",
     "ButteryStancakes-JetpackFixes",
     "ButteryStancakes-MaskFixes",
     "ButteryStancakes-SpawnCycleFixes",
+    "CutyIMoDo-ShipBoundaryFix",
     "Davesco-ClickableTerminal",
     "Davesco-CorrectControllerIcon",
     "Dev1A3-LethalFixes",
@@ -82,21 +82,14 @@
     "mattymatty-LobbyControl",
     "mattymatty-Matty_Fixes",
     "mattymatty-MonkeyInjectionLibrary",
+    "mborsh-Wider_Ship_Mod",
     "mrov-MrovLib",
     "notnotnotswipez-MoreCompany",
     "x753-More_Suits",
     "xilophor-LethalNetworkAPI",
-    "xilophor-StaticNetcodeLib"
+    "xilophor-StaticNetcodeLib",
+    "yan-Second_Exterior_Ship_Ladder_Fix"
    ]
-  },
-  {
-   "id": "BLUJAY_LETHAL_MODS-ShipHatch",
-   "version": "1.0.0",
-   "direct": true,
-   "layer": "ship",
-   "tier": "use",
-   "size": 34730,
-   "required_by": []
   },
   {
    "id": "ButteryStancakes-ButteryFixes",
@@ -159,6 +152,15 @@
    "layer": "qol",
    "tier": "use",
    "size": 854679,
+   "required_by": []
+  },
+  {
+   "id": "CutyIMoDo-ShipBoundaryFix",
+   "version": "1.0.1",
+   "direct": true,
+   "layer": "ship",
+   "tier": "use",
+   "size": 11260,
    "required_by": []
   },
   {
@@ -259,7 +261,6 @@
    "tier": "use",
    "size": 585539,
    "required_by": [
-    "BLUJAY_LETHAL_MODS-ShipHatch",
     "LethalCompanyModding-ShipInventoryUpdated",
     "malco-Lategame_Upgrades"
    ]
@@ -470,7 +471,9 @@
    "layer": "foundation",
    "tier": "use",
    "size": 181370,
-   "required_by": []
+   "required_by": [
+    "mborsh-Wider_Ship_Mod"
+   ]
   },
   {
    "id": "mattymatty-MonkeyInjectionLibrary",
@@ -486,15 +489,24 @@
    ]
   },
   {
+   "id": "mborsh-Wider_Ship_Mod",
+   "version": "1.4.3",
+   "direct": true,
+   "layer": "ship",
+   "tier": "use",
+   "size": 2810515,
+   "required_by": [
+    "CutyIMoDo-ShipBoundaryFix"
+   ]
+  },
+  {
    "id": "MelanieMelicious-MelanieMelicious_2_sToRy_ShIp__works_w_Wider_Ship_Mod",
    "version": "2.2.17",
    "direct": true,
    "layer": "ship",
    "tier": "use",
    "size": 1839321,
-   "required_by": [
-    "BLUJAY_LETHAL_MODS-ShipHatch"
-   ]
+   "required_by": []
   },
   {
    "id": "MelanieMelicious-MelanieMelicious_Utility_Furniture_Pack",
@@ -684,6 +696,15 @@
    "required_by": [
     "EliteMasterEric-Coroner"
    ]
+  },
+  {
+   "id": "yan-Second_Exterior_Ship_Ladder_Fix",
+   "version": "0.4.5",
+   "direct": true,
+   "layer": "ship",
+   "tier": "use",
+   "size": 22205,
+   "required_by": []
   },
   {
    "id": "Zaggy1024-PathfindingLagFix",
