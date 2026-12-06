@@ -29,6 +29,7 @@ import subprocess
 import sys
 import time
 import tomllib
+import typing
 import urllib.error
 import urllib.request
 import zipfile
@@ -52,8 +53,47 @@ R2_PROFILES = Path.home() / ".config" / "r2modmanPlus-local" / "LethalCompany" /
 KEEP_VERSIONS = 40           # versions of history kept per package in the cache
 ZIP_DATE = (2026, 1, 1, 0, 0, 0)  # fixed timestamp so builds are reproducible
 
-# Local test profile for boot tests, kept apart from r2modman's own data.
-TEST_ROOT = Path.home() / ".cache" / "shackpack"
+
+class Steam(typing.NamedTuple):
+    root: Path                 # the folder that holds steam.sh and steamapps/
+    launch: tuple[str, ...]    # the command that hands arguments to Steam
+    sandbox: Path | None       # a sandboxed Steam sees nothing of the home folder but this
+
+
+def _find_steam() -> Steam | None:
+    """Steam on Linux: installed the ordinary way first, then as a Flatpak, then as a Snap.
+
+    SHACKPACK_STEAM_ROOT names the folder to use when Steam is somewhere else or there is more than one.
+    Only the ordinary install has been run for real (SteamOS); the other two are found and started through
+    their own launchers, but that has not been tried on a machine that has them.
+    """
+    home = Path.home()
+    flatpak = home / ".var" / "app" / "com.valvesoftware.Steam"
+    snap = home / "snap" / "steam" / "common"
+    override = os.environ.get("SHACKPACK_STEAM_ROOT")
+    if override:
+        candidates = [Path(override).expanduser()]
+    else:
+        candidates = [home / ".local/share/Steam", home / ".steam/steam", home / ".steam/root",
+                      home / ".steam/debian-installation",
+                      flatpak / ".local/share/Steam", flatpak / "data/Steam", snap / ".local/share/Steam"]
+    for cand in candidates:
+        if not (cand / "steam.sh").is_file():
+            continue
+        root = cand.resolve()
+        if flatpak.resolve() in root.parents:
+            return Steam(root, ("flatpak", "run", "com.valvesoftware.Steam"), flatpak.resolve())
+        if snap.resolve() in root.parents:
+            return Steam(root, ("snap", "run", "steam"), snap.resolve())
+        return Steam(root, (str(root / "steam.sh"),), None)
+    return None
+
+
+STEAM = _find_steam()
+# Local test profile for boot tests, kept apart from r2modman's own data. The game is started with the
+# profile's path, so the profile has to be somewhere Steam can see: a sandboxed Steam gets it inside its
+# own folder.
+TEST_ROOT = (STEAM.sandbox if STEAM and STEAM.sandbox else Path.home()) / ".cache" / "shackpack"
 PKG_CACHE = TEST_ROOT / "packages"
 BOOT_PROFILE = TEST_ROOT / "profiles" / "boot"
 STEAM_APP_ID = "1966720"
@@ -984,11 +1024,18 @@ def cmd_install(args) -> int:
     return 0
 
 
+def _steam() -> Steam:
+    if STEAM is None:
+        override = os.environ.get("SHACKPACK_STEAM_ROOT")
+        if override:
+            raise Fail(f"SHACKPACK_STEAM_ROOT is set to {override}, but there is no steam.sh in that folder")
+        raise Fail("Steam was not found in the usual places under your home folder (ordinary install, Flatpak, "
+                   "Snap). Set SHACKPACK_STEAM_ROOT to the folder that holds steam.sh and steamapps/.")
+    return STEAM
+
+
 def _steam_root() -> Path:
-    for cand in (Path.home() / ".local/share/Steam", Path.home() / ".steam/steam", Path.home() / ".steam/root"):
-        if (cand / "steam.sh").is_file():
-            return cand.resolve()
-    raise Fail("Steam installation not found")
+    return _steam().root
 
 
 def _game_dirs() -> tuple[Path, Path]:
@@ -1245,7 +1292,7 @@ class GameRun:
         else:
             doorstop = ["--doorstop-enable", "true", "--doorstop-target", target]
         self.log.unlink(missing_ok=True)
-        command = [str(_steam_root() / "steam.sh"), "-applaunch", STEAM_APP_ID, *doorstop]
+        command = [*_steam().launch, "-applaunch", STEAM_APP_ID, *doorstop]
         print("Launching: " + " ".join(command))
         subprocess.Popen(command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
         self.started = time.time()

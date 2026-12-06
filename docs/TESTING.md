@@ -1,6 +1,7 @@
 # Testing
 
-Each layer in `pack/modlist.toml` goes through the same loop before the next one is enabled.
+Each layer in `pack/modlist.toml` goes through the same loop before the next one is enabled. A machine that has
+not run these tests yet is set up with [SETUP.md](SETUP.md).
 
 ## 1. Boot test (every change)
 

@@ -6,9 +6,10 @@ A chaotic, kitchen-sink **Lethal Company** modpack for big lobbies (9+ players),
 gambling, dozens of new enemies, a bigger ship, around 100 moons, new vehicles, expanded inventory and the
 Yippee bug. Chaotic, but tuned so a decent crew can still make quota.
 
-> **Status: work in progress.** The pack is built in layers. Enabled so far: the foundation (loader, libraries,
-> performance, big lobbies) and the inventory, terminal and social layer. [docs/MODLIST.md](docs/MODLIST.md)
-> shows what is in the pack today and what is planned. Targets game version **v81**.
+> **Status: work in progress.** The pack is built in layers. Released so far: the foundation (loader, libraries,
+> performance, big lobbies), the inventory, terminal and social layer, the large ship, and the casino. Still to
+> come: enemies, moons, vehicles and the chaos layer. [docs/STATUS.md](docs/STATUS.md) says where the work stands
+> and [docs/MODLIST.md](docs/MODLIST.md) what is in the pack today. Targets game version **v81**.
 
 ## Install
 
@@ -38,6 +39,9 @@ same build. A Thunderstore listing will follow at v1.0.
 | `docs/COMPAT.md` | Known conflicts and how each is handled |
 | `docs/TESTING.md` | Boot, solo and multiplayer checklists |
 | `docs/UPSTREAM.md` | Bug reports drafted for other people's mods, and whether each has been filed |
+| `docs/STATUS.md` | Where the work stands and what comes next; the handoff between sessions and machines |
+| `docs/SETUP.md` | What another Linux machine needs before it can run the tests |
+| `CLAUDE.md` | Working notes for the AI assistant: decisions already made, rules, how the work is done |
 | `tools/shackpack.py` | The build tool (Python 3.11+, no dependencies) |
 | `src/ShackSmoke/` | Test-only plugin that plays a scripted in-game check; never part of the pack |
 
