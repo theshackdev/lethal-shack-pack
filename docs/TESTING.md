@@ -78,6 +78,13 @@ and closes the game. About two minutes per moon on a Steam Deck. It needs the .N
   keeps repeating is charged only to the enemy it started with. The player cannot die while the sweep runs.
   If the roster is too big for one in-game day, the rest carry over to the next moon with an interior, so give
   a large pack several moons.
+- `--furnish` buys every ship unlockable before the first landing (furniture, upgrades, suits), one at a time, by
+  sending what the terminal sends, without spending credits. Each one then appears where its mod puts it. The
+  report lists any that could not be bought or that brought a new kind of error.
+- `--all-entrances` goes in and back out through every way into the facility, not only the main entrance: fire
+  exits, and doors that mods add.
+- After leaving the lobby the test looks for ship objects that are still alive at the main menu, and fails the
+  last step if it finds one. A mod that leaves one behind makes the game throw on every frame there.
 - `--photos NAME` saves pictures of the landed ship after every landing, to `dist/photos/NAME`: the hull from four
   sides and from above, every floor inside from its far corners, and the view around the ship. They are taken
   with the game's spectator camera, so nothing on screen changes. Use them to look for what a log cannot show:
@@ -122,7 +129,8 @@ Host a lobby alone and tick off whatever the enabled layers add. Items marked �
 **Ship**
 - [ ] Ship is enlarged; stairs, doors, ladder and windows work; nothing floats or clips
       (`smoke-test --photos ship` gives pictures of the hull and of each floor to check first).
-- [ ] Furniture, terminal, charging station, storage chute and monitors are reachable.
+- [ ] Furniture, terminal, charging station, storage chute and monitors are reachable
+      (⚙ `--furnish` buys every unlockable; by hand: use a few).
 - [ ] ⚙ Take-off and landing on a vanilla and a modded moon. By hand: items stay on the ship.
 
 **Casino and gambling**

@@ -96,6 +96,18 @@ internal sealed class EnemyRecord
     public List<string> alsoAppeared = new List<string>();  // other enemies that turned up meanwhile (spawned by it, or by the round)
 }
 
+[Serializable]
+internal sealed class UnlockableRecord
+{
+    public int id;
+    public string name;
+    public string kind;                    // suit | object
+    public bool bought;
+    public string failure = "";
+    public int errors;
+    public List<string> newErrors = new List<string>();     // kinds of error first seen while this one was bought
+}
+
 /// <summary>One kind of logged error: the same source, message and top of the stack, however often it repeats.</summary>
 internal sealed class ErrorKind
 {
@@ -119,6 +131,7 @@ internal sealed class SmokeReport
     public CensusRecord census;
     public List<LandingRecord> landings = new List<LandingRecord>();
     public List<EnemyRecord> enemies = new List<EnemyRecord>();
+    public List<UnlockableRecord> unlockables = new List<UnlockableRecord>();
 
     [NonSerialized] public string path = Path.Combine(Paths.BepInExRootPath, "ShackSmoke.report.json");
 

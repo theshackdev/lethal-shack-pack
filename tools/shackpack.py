@@ -1367,6 +1367,8 @@ def _arm_smoke(args) -> None:
                 "SkipMoons": ", ".join(args.skip_moons),
                 "SaveFile": SMOKE_SAVE, "EnterFacility": "false" if args.no_facility else "true",
                 "SpawnEnemies": "all" if args.enemies else "none", "Photos": "true" if args.photos else "false",
+                "Furnish": "true" if args.furnish else "false",
+                "AllEntrances": "true" if args.all_entrances else "false",
                 "QuitWhenDone": "true"},
         "Timing": {"SurfaceSeconds": str(args.surface), "LandTimeout": str(args.land_timeout)},
     }
@@ -1412,9 +1414,23 @@ def _print_smoke_report(report: dict) -> None:
               f"{census['buyableItems']} store items, {census['buyableVehicles']} vehicles, "
               f"{census['unlockables']} ship unlockables, {census.get('inventorySlots', '?')} inventory slots, "
               f"{census.get('terminalKeywords', '?')} terminal words, {census.get('shipObjects', '?')} placeable ship objects")
+    allow, baseline = load_allowlist(), load_baseline()
+    unlockables = report.get("unlockables", [])
+    if unlockables:
+        broken = [u for u in unlockables if not u["bought"] or u.get("failure")]
+        noisy = [(u, kept) for u in unlockables if (kept := [t for t in u.get("newErrors", [])
+                                                             if not _enemy_error_is_known(t, allow, baseline)])]
+        kinds = collections.Counter(u["kind"] for u in unlockables)
+        print(f"Ship unlockables bought one by one: {len(unlockables)} ({', '.join(f'{n} {k}s' for k, n in kinds.most_common())}); "
+              f"could not be bought: {len(broken)}; logged a new kind of error: {len(noisy)}")
+        for item in broken[:40]:
+            print(f"  ! {item['name']}: bought={item['bought']} {item.get('failure', '')[:200]}")
+        for item, kept in noisy[:40]:
+            print(f"  ! {item['name']} ({item['kind']}), {item['errors']} error line(s):")
+            for text in kept[:3]:
+                print(f"      {text[:300]}")
     enemies = report.get("enemies", [])
     if enemies:
-        allow, baseline = load_allowlist(), load_baseline()
         broken = [e for e in enemies if not e["spawned"] or e.get("failure")]
         noisy = [(e, kept) for e in enemies if (kept := [t for t in e.get("newErrors", [])
                                                          if not _enemy_error_is_known(t, allow, baseline)])]
@@ -1448,6 +1464,7 @@ def cmd_smoke_test(args) -> int:
     _arm_smoke(args)
     report_path = BOOT_PROFILE / "BepInEx" / "ShackSmoke.report.json"
     print(f"Plan: moons [{', '.join(args.moons)}]"
+          + (", every ship unlockable bought" if args.furnish else "")
           + (", every enemy type spawned once" if args.enemies else "")
           + (", online (private Steam lobby)" if args.online else ", LAN mode on this machine only"))
 
@@ -1567,9 +1584,13 @@ def main(argv=None) -> int:
     p.add_argument("--skip-moons", nargs="*", default=["Liquidation"], metavar="NAME",
                    help="moons left out of 'all' (default: Liquidation, an unfinished base-game moon with no scene)")
     p.add_argument("--enemies", action="store_true", help="also spawn every enemy type once and record errors per enemy")
+    p.add_argument("--furnish", action="store_true",
+                   help="before the first landing, buy every ship unlockable (furniture, upgrades, suits) and record errors per item")
     p.add_argument("--photos", nargs="?", const="latest", metavar="NAME",
                    help="after every landing, save pictures of the ship and its surroundings to dist/photos/NAME")
     p.add_argument("--no-facility", action="store_true", help="do not walk through the main entrance")
+    p.add_argument("--all-entrances", action="store_true",
+                   help="also go in and out through every other entrance (fire exits, doors that mods add)")
     p.add_argument("--online", action="store_true", help="host a private Steam lobby instead of LAN mode")
     p.add_argument("--save-baseline", action="store_true",
                    help="record this run's warnings and errors as what the unmodded game prints (run it with no mods)")

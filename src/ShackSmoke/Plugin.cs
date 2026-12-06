@@ -44,8 +44,10 @@ internal sealed class SmokeSettings
     public readonly ConfigEntry<string> SkipMoons;
     public readonly ConfigEntry<string> SaveFile;
     public readonly ConfigEntry<bool> EnterFacility;
+    public readonly ConfigEntry<bool> AllEntrances;
     public readonly ConfigEntry<string> SpawnEnemies;
     public readonly ConfigEntry<bool> Photos;
+    public readonly ConfigEntry<bool> Furnish;
     public readonly ConfigEntry<float> MenuSettleSeconds;
     public readonly ConfigEntry<float> OrbitSettleSeconds;
     public readonly ConfigEntry<float> SurfaceSeconds;
@@ -69,10 +71,14 @@ internal sealed class SmokeSettings
             "Save file the test plays on. It is deleted at the start of every run. The player's own files are refused.");
         EnterFacility = config.Bind("Run", "EnterFacility", true,
             "Walk the player through the main entrance and back out on every moon that has an interior.");
+        AllEntrances = config.Bind("Run", "AllEntrances", false,
+            "Also go in and back out through every other entrance: fire exits, and doors that mods add.");
         SpawnEnemies = config.Bind("Run", "SpawnEnemies", "none",
             "'all' spawns every registered enemy type once, on the first moon with an interior, then kills or removes it, and records errors per enemy. 'none' skips this.");
         Photos = config.Bind("Run", "Photos", false,
             "After every landing, save pictures of the ship (outside, inside, and the view around it) to BepInEx/ShackSmoke.photos.");
+        Furnish = config.Bind("Run", "Furnish", false,
+            "Before the first landing, buy every ship unlockable (furniture, upgrades, suits) the way the terminal does, without spending credits, and record errors per item.");
         MenuSettleSeconds = config.Bind("Timing", "MenuSettleSeconds", 8f, "Wait at the main menu before hosting.");
         OrbitSettleSeconds = config.Bind("Timing", "OrbitSettleSeconds", 10f, "Wait in orbit after the lobby has loaded.");
         SurfaceSeconds = config.Bind("Timing", "SurfaceSeconds", 20f, "Stay landed this long before going inside or leaving.");

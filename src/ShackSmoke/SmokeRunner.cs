@@ -176,6 +176,10 @@ internal sealed class SmokeRunner : MonoBehaviour
                         $"{report.census.unlockables} unlockables, {report.census.buyableVehicles} vehicles, " +
                         $"{report.census.inventorySlots} inventory slots");
 
+        if (cfg.Furnish.Value)
+        {
+            yield return Furnish();
+        }
         foreach (var level in PickLevels())
         {
             yield return Visit(level);
@@ -207,7 +211,20 @@ internal sealed class SmokeRunner : MonoBehaviour
             yield break;
         }
         yield return Pause(3f);
-        End(step, true, "back at the main menu");
+        // Ship furniture belongs to the lobby. A piece still alive here was not cleaned up by its mod:
+        // it throws on every frame at the menu and turns up again in the next lobby.
+        // (Searched this way because the usual search skips objects flagged "hidden, don't save", and
+        // those are exactly the ones the game's own clean-up misses. Prefabs are never active, so
+        // "active and enabled" leaves only live objects.)
+        var leftBehind = Resources.FindObjectsOfTypeAll<AutoParentToShip>()
+            .Where(o => o != null && o.isActiveAndEnabled)
+            .Select(o => (o.transform.root != o.transform ? o.transform.root.name + "/" : "") + o.name
+                         + (o.unlockableID >= 0 ? $" (unlockable {o.unlockableID})" : "")
+                         + (o.hideFlags != HideFlags.None ? $" [{o.hideFlags}]" : ""))
+            .ToList();
+        End(step, leftBehind.Count == 0, leftBehind.Count == 0
+            ? "back at the main menu"
+            : $"back at the main menu, but {leftBehind.Count} ship object(s) outlived the lobby: " + string.Join(", ", leftBehind.Take(10)));
     }
 
     private IEnumerator ChooseLaunchMode()
@@ -554,12 +571,19 @@ internal sealed class SmokeRunner : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Through the main entrance and back out, the way pressing E on the door does it. With
+    /// AllEntrances every other way in is tried too (fire exits, and doors mods add), each with
+    /// the way back out that belongs to it.
+    /// </summary>
     private IEnumerator EnterFacility(LandingRecord landing)
     {
         var step = Begin("facility:" + landing.moon);
         var player = GameNetworkManager.Instance.localPlayerController;
-        var door = Object.FindObjectsOfType<EntranceTeleport>().FirstOrDefault(e => e.isEntranceToBuilding && e.entranceId == 0);
-        if (door == null)
+        var doors = Object.FindObjectsOfType<EntranceTeleport>().Where(e => e.isEntranceToBuilding)
+            .OrderBy(e => e.entranceId).ThenBy(e => e.name, StringComparer.Ordinal).ToList();
+        var main = doors.FirstOrDefault(e => e.entranceId == 0);
+        if (main == null)
         {
             End(step, false, "no main entrance on the surface");
             yield break;
@@ -569,22 +593,127 @@ internal sealed class SmokeRunner : MonoBehaviour
             End(step, true, "skipped: the player is dead");
             yield break;
         }
-        door.TeleportPlayer();            // what pressing E on the main entrance does
+        if (!cfg.AllEntrances.Value)
+        {
+            doors = new List<EntranceTeleport> { main };
+        }
+
+        var problems = new List<string>();
+        var worked = 0;
+        foreach (var door in doors)
+        {
+            if (player.isPlayerDead) break;
+            var label = door == main ? "the main entrance" : $"'{door.name}' (entrance {door.entranceId})";
+            door.TeleportPlayer();
+            yield return Pause(2f);
+            if (!player.isInsideFactory)
+            {
+                problems.Add(label + " did not let the player in");
+                continue;
+            }
+            if (door == main)
+            {
+                landing.enteredFacility = true;
+                yield return Pause(cfg.FacilitySeconds.Value);
+            }
+            var exit = Object.FindObjectsOfType<EntranceTeleport>().FirstOrDefault(e => !e.isEntranceToBuilding && e.entranceId == door.entranceId);
+            if (exit != null && !player.isPlayerDead)
+            {
+                exit.TeleportPlayer();
+                yield return Pause(1.5f);
+            }
+            if (player.isPlayerDead) break;
+            if (player.isInsideFactory)
+            {
+                problems.Add(label + (exit == null ? " has no way back out" : " did not let the player back out"));
+                var mainExit = Object.FindObjectsOfType<EntranceTeleport>().FirstOrDefault(e => !e.isEntranceToBuilding && e.entranceId == 0);
+                if (mainExit != null)
+                {
+                    mainExit.TeleportPlayer();
+                    yield return Pause(1.5f);
+                }
+                continue;
+            }
+            worked++;
+        }
+        var summary = doors.Count == 1
+            ? (problems.Count == 0 ? "went in and came back out" : problems[0])
+            : $"{worked} of {doors.Count} entrances lead in and back out" + (problems.Count > 0 ? ": " + string.Join("; ", problems) : "");
+        End(step, problems.Count == 0, player.isPlayerDead ? summary + "; the player died inside" : summary);
+    }
+
+    // ------------------------------------------------------------------ ship unlockables
+
+    /// <summary>
+    /// Buys every ship unlockable that is not there yet, one at a time, by sending what the
+    /// terminal sends when a player buys it, with the crew's credits left as they are. Each one
+    /// then spawns at the spot its mod gave it, which is what a crew would see after buying it.
+    /// Errors are charged the same way as in the enemy sweep. The step fails when a purchase
+    /// throws or does not take.
+    /// </summary>
+    private IEnumerator Furnish()
+    {
+        var step = Begin("furnish");
+        var round = StartOfRound.Instance;
+        var terminal = Object.FindObjectOfType<Terminal>();
+        var items = round.unlockablesList.unlockables;
+
+        tap.OpenWindow();
+        yield return Pause(1f);
+        foreach (var kind in tap.CloseWindow(out _))
+        {
+            knownErrorKinds.Add(kind.key);
+        }
+
+        var suits = 0;
+        var objects = 0;
+        var failures = 0;
+        var withNewErrors = new List<string>();
+        for (var i = 0; i < items.Count; i++)
+        {
+            var item = items[i];
+            if (item == null || item.alreadyUnlocked || item.hasBeenUnlockedByPlayer)
+            {
+                continue;
+            }
+            var record = new UnlockableRecord { id = i, name = item.unlockableName, kind = item.unlockableType == 0 ? "suit" : "object" };
+            report.unlockables.Add(record);
+            tap.OpenWindow();
+            try
+            {
+                round.BuyShipUnlockableServerRpc(i, terminal.groupCredits);
+            }
+            catch (Exception e)
+            {
+                record.failure = "buying threw: " + e.Message;
+            }
+            yield return Pause(0.25f);
+            record.bought = item.hasBeenUnlockedByPlayer;
+            foreach (var kind in tap.CloseWindow(out record.errors))
+            {
+                if (knownErrorKinds.Add(kind.key) && record.newErrors.Count < 5)
+                {
+                    record.newErrors.Add(kind.text);
+                }
+            }
+            if (record.bought && record.failure.Length == 0)
+            {
+                if (item.unlockableType == 0) suits++; else objects++;
+            }
+            else
+            {
+                failures++;
+                log.LogWarning($"UNLOCKABLE {record.name}: bought={record.bought} {record.failure}");
+            }
+            if (record.newErrors.Count > 0)
+            {
+                withNewErrors.Add(record.name);
+                log.LogWarning($"UNLOCKABLE {record.name}: new error: {record.newErrors[0]}");
+            }
+        }
         yield return Pause(2f);
-        landing.enteredFacility = player.isInsideFactory;
-        if (!landing.enteredFacility)
-        {
-            End(step, false, "the main entrance did not let the player in");
-            yield break;
-        }
-        yield return Pause(cfg.FacilitySeconds.Value);
-        var exit = Object.FindObjectsOfType<EntranceTeleport>().FirstOrDefault(e => !e.isEntranceToBuilding && e.entranceId == 0);
-        if (exit != null && !player.isPlayerDead)
-        {
-            exit.TeleportPlayer();
-            yield return Pause(1.5f);
-        }
-        End(step, true, player.isPlayerDead ? "went in; died inside" : "went in and came back out");
+        End(step, failures == 0, $"{suits} suits and {objects} objects bought, {failures} could not be bought" +
+                                 (withNewErrors.Count > 0 ? "; new errors with: " + string.Join(", ", withNewErrors.Take(12)) : ""));
     }
 
     // ------------------------------------------------------------------ photos

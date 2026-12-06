@@ -6,13 +6,14 @@ gets checked inside a real game without anyone holding a controller:
 1. picks LAN mode on the launch screen (no Steam lobby is created; the host listens on this machine only);
 2. hosts a lobby on its own throw-away save file, `ShackSmokeSave`;
 3. counts what the installed mods registered: moons, enemy types, items, store items, vehicles, ship unlockables;
-4. for each moon in its plan: routes there, pulls the lever, waits for the landing, stays a while, walks through
+4. optionally buys every ship unlockable the way the terminal does, and records errors per item;
+5. for each moon in its plan: routes there, pulls the lever, waits for the landing, stays a while, walks through
    the main entrance and back, takes off again;
-5. optionally tries every enemy type once (spawn, a few seconds alive, then killed or removed the way the game
+6. optionally tries every enemy type once (spawn, a few seconds alive, then killed or removed the way the game
    would do it) and records which enemy each new kind of error started with;
-6. optionally saves pictures of the landed ship (outside, each floor inside, the view around it) with the game's
+7. optionally saves pictures of the landed ship (outside, each floor inside, the view around it) with the game's
    spectator camera, for the things only eyes can judge;
-7. leaves the lobby the way the pause menu does, writes `BepInEx/ShackSmoke.report.json`, and closes the game.
+8. leaves the lobby the way the pause menu does, checks that no ship object outlived it, writes `BepInEx/ShackSmoke.report.json`, and closes the game.
 
 Every stage waits on the game's own state with a timeout, so a stuck loading screen ends as a failed step in the
 report instead of a hang. Errors logged by any mod are counted against the step that was running.
