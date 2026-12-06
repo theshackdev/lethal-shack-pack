@@ -14,7 +14,7 @@
 [pack]
 team = "TheShackDev"
 name = "Lethal_Shack_Pack"
-version = "0.2.0"
+version = "0.3.0"
 profile = "Lethal Shack Pack"
 description = "Chaotic kitchen-sink Lethal Company for 9+ players: casino and gambling, dozens of new enemies, a bigger ship, around 100 moons, new vehicles, expanded inventory and the Yippee bug. Chaotic but winnable."
 website = "https://github.com/theshackdev/lethal-shack-pack"
@@ -97,7 +97,7 @@ mods = [
 [[layer]]
 id = "ship"
 title = "Large ship"
-enabled = false
+enabled = true
 about = "Primary: 2-Story Ship + Wider Ship. Fallback if Wider Ship misbehaves on v81: BiggerShip instead of both."
 mods = [
   "MelanieMelicious-MelanieMelicious_2_sToRy_ShIp__works_w_Wider_Ship_Mod",

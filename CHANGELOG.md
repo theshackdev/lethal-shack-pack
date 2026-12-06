@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.3.0 (unreleased)
+
+- New layer: a two-storey ship (2-Story Ship), ship windows with shutters, a utility furniture pack and a
+  buyable roof hatch.
+- Ship Windows is set up the way 2-Story Ship asks: the poster beside the right window stays where it is.
+
+Tested on a Steam Deck: automated boot (all 54 plugins load with no errors) and the scripted in-game run on
+Experimentation, the Company and Rend, with no errors in the log. Pictures taken by the test show the two-storey
+hull, the usual ground floor and the new upper deck with its stair opening.
+Not tested yet: the windows, shutters and hatch (they are bought in the store), walking the stairs and ladder by
+hand, items staying on the ship, multiplayer.
+
 ## 0.2.0 — 2026-12-05
 
 - New layer: reserved item slots (flashlight, walkie, weapon, spray paint, key), ship storage chute, Lategame

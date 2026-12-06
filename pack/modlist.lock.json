@@ -31,6 +31,7 @@
    "required_by": [
     "AinaVT-LethalConfig",
     "AllToasters-SpectateEnemies",
+    "BLUJAY_LETHAL_MODS-ShipHatch",
     "ButteryStancakes-ButteryFixes",
     "ButteryStancakes-Chameleon",
     "ButteryStancakes-EnemySoundFixes",
@@ -58,12 +59,16 @@
     "LethalCompanyModding-LCUltrawide_Community",
     "LethalCompanyModding-ShipInventoryUpdated",
     "LethalCompanyModding-VertexLibrary",
+    "MelanieMelicious-MelanieMelicious_2_sToRy_ShIp__works_w_Wider_Ship_Mod",
+    "MelanieMelicious-MelanieMelicious_Utility_Furniture_Pack",
     "NotAtomicBomb-TerminalApi",
     "RogueCodes-ReservedKeySlot",
     "Rune580-LethalCompany_InputUtils",
     "Scoops-LethalSponge",
     "Sigurd-CSync",
     "TeamXiaolan-DawnLib",
+    "TestAccount666-ShipWindows",
+    "TestAccount666-TestAccountCore",
     "Verity-TooManySuits",
     "WhiteSpike-Interactive_Terminal_API",
     "Zaggy1024-PathfindingLagFix",
@@ -83,6 +88,15 @@
     "xilophor-LethalNetworkAPI",
     "xilophor-StaticNetcodeLib"
    ]
+  },
+  {
+   "id": "BLUJAY_LETHAL_MODS-ShipHatch",
+   "version": "1.0.0",
+   "direct": true,
+   "layer": "ship",
+   "tier": "use",
+   "size": 34730,
+   "required_by": []
   },
   {
    "id": "ButteryStancakes-ButteryFixes",
@@ -245,6 +259,7 @@
    "tier": "use",
    "size": 585539,
    "required_by": [
+    "BLUJAY_LETHAL_MODS-ShipHatch",
     "LethalCompanyModding-ShipInventoryUpdated",
     "malco-Lategame_Upgrades"
    ]
@@ -358,7 +373,9 @@
    "layer": "foundation",
    "tier": "use",
    "size": 246066,
-   "required_by": []
+   "required_by": [
+    "MelanieMelicious-MelanieMelicious_Utility_Furniture_Pack"
+   ]
   },
   {
    "id": "LethalCompanyModding-LCUltrawide_Community",
@@ -469,6 +486,26 @@
    ]
   },
   {
+   "id": "MelanieMelicious-MelanieMelicious_2_sToRy_ShIp__works_w_Wider_Ship_Mod",
+   "version": "2.2.17",
+   "direct": true,
+   "layer": "ship",
+   "tier": "use",
+   "size": 1839321,
+   "required_by": [
+    "BLUJAY_LETHAL_MODS-ShipHatch"
+   ]
+  },
+  {
+   "id": "MelanieMelicious-MelanieMelicious_Utility_Furniture_Pack",
+   "version": "2.0.6",
+   "direct": true,
+   "layer": "ship",
+   "tier": "use",
+   "size": 2253431,
+   "required_by": []
+  },
+  {
    "id": "MonoDetour-MonoDetour",
    "version": "0.7.1900",
    "direct": false,
@@ -571,7 +608,29 @@
    "layer": "foundation",
    "tier": "use",
    "size": 883074,
+   "required_by": [
+    "TestAccount666-ShipWindows"
+   ]
+  },
+  {
+   "id": "TestAccount666-ShipWindows",
+   "version": "2.11.1",
+   "direct": true,
+   "layer": "ship",
+   "tier": "use",
+   "size": 8608741,
    "required_by": []
+  },
+  {
+   "id": "TestAccount666-TestAccountCore",
+   "version": "1.18.0",
+   "direct": false,
+   "layer": null,
+   "tier": null,
+   "size": 141192,
+   "required_by": [
+    "TestAccount666-ShipWindows"
+   ]
   },
   {
    "id": "Verity-TooManySuits",
@@ -591,6 +650,7 @@
    "size": 48746,
    "required_by": [
     "LethalCompanyModding-ShipInventoryUpdated",
+    "TestAccount666-ShipWindows",
     "malco-Lategame_Upgrades"
    ]
   },

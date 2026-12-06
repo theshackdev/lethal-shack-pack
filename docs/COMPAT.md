@@ -12,7 +12,7 @@ Status: **open** = not yet tested in this pack · **confirmed** = reproduced her
 | LethalCasino on v81 | Throws on load without a patch | Casino_v81_Patch page | Ship `lethal_coder-Casino_v81_Patch`. Trial boot 2026-12-05: loads with the patch, no errors up to the main menu; the casino itself is not yet checked in a game | open |
 | LethalCasinoPlus + LethalCasino_Extended | Overlapping games (Mines, Crash, Plinko) | package descriptions | Ship one; Plus is the default | open |
 | 2-Story Ship + Wider Ship | Most Wider Ship config is ignored | Wider Ship README | Configure through 2-Story only | open |
-| 2-Story Ship + ShipWindows | Windows misplaced | 2-Story README | Reset ShipWindows config, no vanilla mode, `Don't Move Posters = true` | open |
+| 2-Story Ship + ShipWindows | Windows misplaced | 2-Story README | `pack/config/TestAccount666.ShipWindows.cfg` sets `5. Move Posters = false` (what ShipWindows 2.11 calls the README's "Don't Move Posters") and leaves vanilla mode off. Smoke test clean on 2026-12-05. The windows are bought in the store, so where they sit has not been looked at yet | open |
 | Wider Ship + Wesley's Interiors | Stutter | ShipBoundaryFix page | Ship `CutyIMoDo-ShipBoundaryFix` if Wider Ship is kept | open |
 | BiggerShip + Wider / 2-Story | All three replace ship geometry (inferred, not documented) | — | Never combined; BiggerShip is the fallback | open |
 | Mirage + Skinwalkers | Desynced voices | Mirage FAQ | Skinwalkers excluded | resolved |
@@ -78,6 +78,7 @@ finished: host, land, 20 seconds on the surface, into the facility and back, tak
 | 2026-12-05 | foundation + qol (pack 0.2.0) | Experimentation, Gordion, Rend | passed | The same two messages, nothing from the qol layer |
 | 2026-12-05 | foundation + qol, with `--enemies` | Experimentation, Gordion, Rend | every step passed except the enemy sweep | 14,485 identical errors, all caused by how the sweep removes enemies (below). The sweep needs changing before its per-enemy results mean anything |
 | 2026-12-05 | foundation + qol (pack 0.2.0), with `--enemies`, sweep reworked (ShackSmoke 0.2.0) | Experimentation, Gordion, Rend | passed, log scan clean | Only the two allowlisted messages. All 29 enemy types spawned and were ended without a single error: 18 killed, 7 destroyed, 3 despawned, and the Maneater, which shrugs off a kill as a baby, despawned. The dying Butler released Butler Bees, a 30th enemy type that is in no moon's spawn list |
+| 2026-12-05 | foundation + qol + ship (pack 0.3.0) | Experimentation, Gordion, Rend | passed, log scan clean | Nothing new from the ship mods, in errors or in warnings. Ship unlockables 135 → 195, terminal words 202 → 262. Pictures (`--photos`): a two-storey hull with ladder and catwalk, the usual ground floor, and an upper deck 5 m above it with lamps and a railed stair opening; nothing floating or cut off in them |
 
 Found this way:
 
