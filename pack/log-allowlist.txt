@@ -79,3 +79,24 @@ No sound-packs were found to load|^The game will freeze for a moment
 # is. Cosmetic at worst. Which mod does it is not known: it is not in the 0.4.0 selection and not Brutal Company
 # (host-only trial runs, 2026-12-06).
 ^Can't remove Canvas because CanvasScaler \(Script\) depends on it
+
+# SolidLib 1.3.1, which Surfaced needs, each time the game wants to play its outside music: SolidLib replaces
+# that routine and its replacement reads a private field of the game without being built to be allowed to, so it
+# throws and no music plays, neither the game's nor the per-moon music SolidLib is there to add. Nothing else
+# depends on it. Accepted by the pack owner on 2026-12-06 so that Surfaced can stay: the pack has no daytime or
+# evening outside music until SolidLib is fixed (report drafted in docs/UPSTREAM.md). Take this entry out when a
+# fixed SolidLib is in the lock.
+^FieldAccessException: Field `SoundManager:timeSincePlayingLastMusic' is inaccessible from method `SolidLib\.Patches\.SoundManager_Patch:SPlayRandomOutsideMusic_Prefix
+
+# Unity's audio system, once a few seconds after a Soul Devourer (Moai Enemy 2.8.2) spawns: the mod starts the
+# creature's voice at a fixed time mark, and the clip that is playing is shorter than that. The engine ignores
+# the seek and plays from where it was. The message has no stack, so this entry covers any ignored audio seek;
+# all of them are harmless in the same way.
+SoundChannel\.cpp\(\d+\) : Error executing result \(An invalid seek position was passed to this function\. \)
+
+# Unity's navigation, once in the second 0.5.0 smoke run, two milliseconds after a Biodiversity Mic Bird was hit:
+# an enemy asked for a path while it was not standing on the navigation mesh (the Mic Bird walks back to its
+# spawn point from wherever it is), and the engine ignored the request. The message has no stack, so this entry
+# covers any enemy doing the same. One line is noise; if a run counts many of them, an enemy is stuck: look at
+# the "+N allowlisted" figure when it jumps.
+^"SetDestination" can only be called on an active agent that has been placed on a NavMesh\.

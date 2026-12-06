@@ -34,15 +34,6 @@
    ]
   },
   {
-   "id": "AllToasters-SpectateEnemies",
-   "version": "2.9.1",
-   "direct": true,
-   "layer": "qol",
-   "tier": "use",
-   "size": 103468,
-   "required_by": []
-  },
-  {
    "id": "AmesBoys-ImmortalSnail",
    "version": "0.7.8",
    "direct": true,
@@ -119,7 +110,6 @@
     "347956-JPOGTrex",
     "4902-Cruiser_Additions",
     "AinaVT-LethalConfig",
-    "AllToasters-SpectateEnemies",
     "AudioKnight-StarlancerAIFix",
     "AudioKnight-StarlancerEnemyEscape",
     "AuroraBytes-FacelessStalker_Fork",
@@ -1049,7 +1039,6 @@
    "tier": "use",
    "size": 301927,
    "required_by": [
-    "AllToasters-SpectateEnemies",
     "Davesco-CorrectControllerIcon",
     "Dev1A3-BetterVehicleControls",
     "FlipMods-TooManyEmotes",

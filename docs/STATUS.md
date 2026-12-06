@@ -7,8 +7,9 @@ the tests yet starts with [SETUP.md](SETUP.md).
 ## Where things stand
 
 `main` is the released 0.4.0 plus milestone 0.5.0 in progress: the enemies, vehicles and chaos layers are
-enabled, and the trial run on the PC is done. **0.5.0 is not released and not ready**: two conflicts wait for a
-decision about which mods stay (below), and the qualifying run on the Deck has not been made. Nothing is left
+enabled, and two full trial runs on the PC passed every step. **0.5.0 is not released and not ready.** Three
+things are open, in this order: the game does not close by itself after a full run (below), the last run's log
+still has one message nobody has placed, and the qualifying run on the Deck has not been made. Nothing is left
 running and the game folder is clean.
 
 Released, all as GitHub pre-releases, nothing on Thunderstore:
@@ -20,32 +21,39 @@ Released, all as GitHub pre-releases, nothing on Thunderstore:
 | `v0.3.0` | large ship (2-Story Ship and Wider Ship, windows, furniture) |
 | `v0.4.0` | casino and gambling |
 
-Layers in `pack/modlist.toml` (version `0.5.0`; the lock holds 132 packages, 125 plugins, 886 MB):
+Layers in `pack/modlist.toml` (version `0.5.0`; the lock holds 131 packages, 124 plugins, 886 MB):
 
 | Layer | Mods (use / on trial) | State |
 |---|---|---|
 | foundation | 30 / 0 | Released in v0.1.0 |
-| qol | 16 / 3 | Released in v0.2.0. BetterUtilitySlot stays on trial (fails next to DawnLib). SpectateEnemies stops working next to Brutal Company (below) |
+| qol | 15 / 4 | Released in v0.2.0. BetterUtilitySlot stays on trial (fails next to DawnLib). SpectateEnemies went on trial for 0.5.0: it cannot register enemies next to Brutal Company |
 | ship | 6 / 2 | Released in v0.3.0. ShipHatch stays on trial (leaves its hatch behind at the main menu) |
 | casino | 10 / 4 | Released in v0.4.0. Nobody has played a table |
-| enemies | 26 / 4 | Enabled, trial run done on the PC. 72 enemy types register and all of them spawn. SolidLib, which Surfaced needs, stops the game's outside music (below) |
-| vehicles | 6 / 2 | Enabled, trial run done on the PC. The Company Hauler is in the store; nothing has bought or driven one |
-| chaos | 9 / 0 | Enabled, trial run done on the PC. Nobody has seen a Brutal Company event |
+| enemies | 26 / 4 | Enabled, trial runs done on the PC. 72 enemy types register and all of them spawn. SolidLib, which Surfaced needs, stops the game's outside music; accepted so that Surfaced can stay |
+| vehicles | 6 / 2 | Enabled, trial runs done on the PC. The Company Hauler is in the store; nothing has bought or driven one |
+| chaos | 9 / 0 | Enabled, trial runs done on the PC. Nobody has seen a Brutal Company event |
 | moons | 19 / 12 | Not started |
+
+**Decided by the owner on 2026-12-06.** SpectateEnemies goes to the test tier, because Brutal Company is the
+centre of the chaos layer and the two do not work together. Surfaced stays, and with it SolidLib, whose error is
+on the allowlist: the pack has no daytime or evening outside music until SolidLib is fixed.
 
 **What ran last (2026-12-05 and 06, Linux PC).**
 
-- Boot tests of 0.5.0: 125 plugins, main menu after 46 s from a fresh config, log scan clean. Getting there took
-  one fix and one allowlist entry: RollingGiant does not start on a new install next to LethalPerformance, so
-  `pack/config/nomnomab.rollinggiant.cfg` now ships its config; and CruiserTunes says three times at every start
-  that it has no songs.
-- `smoke-test --moons Experimentation Rend Gordion --enemies --furnish --all-entrances`: **every step passed**,
-  96 ship unlockables bought, three of three entrances used on both facility moons, all 72 enemy types spawned.
-  The log scan did **not** pass: 31 errors of 7 kinds. Five kinds are understood and harmless and are on the
-  allowlist now; with those the same log scans down to the two conflicts below.
-- After that run the game did not close by itself, and the tool waited 36 minutes for it. The tool now waits 60
-  seconds and closes it (`--quit-wait`). Three host-only runs afterwards closed normally, so it has been seen
-  once and is not explained.
+- Boot tests of 0.5.0: clean from a fresh config. One fix on the way: RollingGiant does not start on a new
+  install next to LethalPerformance, so `pack/config/nomnomab.rollinggiant.cfg` ships its config.
+- `smoke-test --moons Experimentation Rend Gordion --enemies --furnish --all-entrances`, twice. Both times
+  every step passed, all 72 enemy types spawned and all three ways into the facility worked on both moons.
+  - First run: 31 errors of 7 kinds. Five kinds harmless and allowlisted, two real conflicts, since decided.
+  - Second run, after the decisions: 3 errors of 3 kinds, all new one-off messages from Unity itself. Two are
+    placed and allowlisted. **One is not**: `Failed to call AnimationEvent Invoke of class EnemyAnimationEvent`,
+    once, enemy unknown. It is not on the allowlist, so a run fails on it if it comes back.
+  - The second run's furniture step bought 1 unlockable instead of 96: DawnLib had kept the first run's
+    purchases under the test save's name. The tool now removes such files before and after a run, so the next
+    run is a real furniture test again.
+- **After both full runs the game did not close by itself.** Unity logs its normal shutdown and the process
+  stays. The tool now waits 60 seconds and closes it (`--quit-wait`); the first time it waited 36 minutes. Three
+  host-only runs (`--moons none`) closed normally, with the 0.4.0 mods and with all of 0.5.0.
 
 Everything is in [COMPAT.md](COMPAT.md), with four new report drafts in [UPSTREAM.md](UPSTREAM.md).
 
@@ -60,36 +68,35 @@ on the PC and the qualifying run on the Deck.
 
 ### Milestone 0.5.0: enemies, vehicles and chaos together
 
-1. **Two decisions about which mods stay. Both are the owner's.** Neither error is on the allowlist, so the log
-   scan fails until each is settled one way or the other.
-   - **SpectateEnemies and Brutal Company do not work together.** Brutal Company makes placeholder enemies, one
-     of them with a space at the end of its name, and SpectateEnemies stops registering enemies when it meets
-     it, so no real enemy can be spectated. Choices: move `AllToasters-SpectateEnemies` to the test tier
-     (suggested: Brutal Company is the centre of the chaos layer, and SpectateEnemies does nothing while both
-     are in); or move Brutal Company out; or keep both, allowlist the error and accept that spectating enemies
-     is off.
-   - **SolidLib stops the game's outside music.** It comes in with Surfaced, and its replacement for the game's
-     outside-music routine throws every time. Choices: keep Surfaced, allowlist the error and note in the
-     changelog that the pack has no daytime or evening music (suggested: Surfaced is a large share of the new
-     enemies, and the loss is a few music cues); or move `SurfacedTeam-Surfaced` to the test tier until SolidLib
-     is fixed.
+1. **Find what keeps the game from closing.** Each of these holds the screen for three to five minutes, so run
+   them when the owner is away. The report says "The game did not close by itself" when it happens.
+   - `smoke-test --moons Experimentation` (all of 0.5.0, one landing, no enemy sweep).
+   - `smoke-test --moons Experimentation --layers foundation qol ship casino` (the 0.4.0 mods, one landing). If
+     this one hangs too, the cause is older than 0.5.0 or belongs to this PC's Proton; try the same on the Deck
+     before going further.
+   - Otherwise add `enemies`, then `vehicles`, then `chaos` to `--layers`, and then take single mods out with
+     `--without`. Mirage (voice recording, native libraries) and LethalPhones are the first to try: nothing but
+     a guess points at them.
 
-   A mod goes to the test tier with `tier = "test"` and a `note` in `pack/modlist.toml`; an accepted error goes
-   into `pack/log-allowlist.txt` with a comment saying why. Then `resolve`.
+   Whether a game that has to be closed from Steam blocks the release is the owner's call once the cause is
+   known.
 2. Trial run again on the PC, about 15 minutes:
-   `boot-test`, then `smoke-test --moons Experimentation Rend Gordion --enemies --furnish --all-entrances`.
-   The log scan has to come out clean this time. Things to read in the report:
-   - "The game did not close by itself". If that line comes back, find what it needs: the same run without
-     `--enemies`, then `--layers foundation qol ship casino enemies`, then adding `vehicles` and `chaos`.
-   - "networked objects in orbit": 404 before the first landing, 488 after the sweep, 510 after the next. That is
-     Poltergeist's leftover helper per enemy, as measured before; decide whether Poltergeist stays.
-   - Three bee hives were kept as scrap after the sweep landing, unexplained.
-3. Also still open from this milestone, none of it blocking: CruiserTunes has no songs unless players add their
-   own (keep it for its radio settings, or drop it); which enemies StarlancerEnemyEscape lets outside (by default
+   `smoke-test --moons Experimentation Rend Gordion --enemies --furnish --all-entrances`. The log scan has to
+   come out clean, and the furniture step has to buy about 96 unlockables again. Things to read in the report:
+   - New one-off messages. With 72 enemy types every run meets different ones; place each before it goes on
+     the allowlist.
+   - "networked objects in orbit": 407 before the first landing, 507 after the sweep, 544 after the next. That
+     is Poltergeist's leftover helper per enemy, as measured before; decide whether Poltergeist stays.
+   - Three bee hives were kept as scrap after the sweep landing of the first run, unexplained.
+3. Still open from this milestone, none of it blocking: CruiserTunes has no songs unless players add their own
+   (keep it for its radio settings, or drop it); which enemies StarlancerEnemyEscape lets outside (by default
    few); the Buttery Fixes radar error did not appear, but nothing destroyed a live Butler either.
 4. Qualifying run on the Deck with the same options plus `--photos`, then: findings into `COMPAT.md`, a
    changelog entry with "Tested" and "Not tested yet", commit, push, CI green, `git tag -a v0.5.0`, push the tag,
    check the release. The Deck has not started this pack yet: its first start downloads 350 MB of new packages.
+   The changelog entry has to say three things players will notice: no outside music (SolidLib), spectating
+   enemies is gone for now (SpectateEnemies on trial), and the Cruiser's radio mod plays only songs they add
+   themselves.
 
 ### Milestone 0.6.0: moons, interiors and weather
 
@@ -127,8 +134,7 @@ on the PC and the qualifying run on the Deck.
 
 ## What the owner can do now
 
-First, the two decisions at the top of "Next steps". Then, on v0.4.0, what no test can do and what does not wait
-for the next layer:
+On v0.4.0, what no test can do and what does not wait for the next layer:
 
 - Import `Lethal_Shack_Pack-0.4.0.r2z` from the Releases page into r2modman. The format has only been checked
   against r2modman's source, and it is how friends will install the pack.
@@ -154,10 +160,11 @@ All of them, with dates and details, are in [COMPAT.md](COMPAT.md).
 - LethalLevelLoader holds the main menu and the ship lever until its bundles are loaded, and adds 9950 to the
   lobby version number.
 
-- SpectateEnemies cannot register enemies next to Brutal Company Minus Extra Reborn. Open: the owner's call.
-- SolidLib (with Surfaced) throws in place of the game's outside music, so none plays. Open: the owner's call.
+- SpectateEnemies cannot register enemies next to Brutal Company Minus Extra Reborn. On trial since 0.5.0.
+- SolidLib (with Surfaced) throws in place of the game's outside music, so none plays. Accepted; allowlisted.
 - RollingGiant does not start on a new install next to LethalPerformance. Fixed by shipping its config.
-- After one full run with the 0.5.0 mods the game did not close when told to quit. Seen once, not explained.
+- After a full run with the 0.5.0 mods the game does not close when told to quit. Twice out of twice on the PC;
+  cause not known.
 
 Report drafts for other people's mods are in [UPSTREAM.md](UPSTREAM.md): Buttery Fixes, ShipHatch, Emergency
 Dice (two), Poltergeist, RollingGiant, SolidLib, SpectateEnemies and Brutal Company. None has been filed.

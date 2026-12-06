@@ -87,7 +87,7 @@ mods = [
   { id = "Toxc-ControllerTerminalKeyboard", tier = "test", note = "On-screen keyboard; alternative to ClickableTerminal." },
   "FlipMods-TooManyEmotes",
   "EliteMasterEric-Coroner",
-  "AllToasters-SpectateEnemies",
+  { id = "AllToasters-SpectateEnemies", tier = "test", note = "Spectate enemies after death. Stops registering enemies next to Brutal Company Minus Extra Reborn, whose placeholder enemy 'Gallenarma ' has a name BepInEx refuses as a config key (docs/COMPAT.md); back in when either mod is fixed." },
   { id = "coderCleric-Poltergeist", note = "Dead players become ghosts that can mess with the living." },
   "x753-More_Suits",
   "Verity-TooManySuits",
