@@ -1,0 +1,629 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using BepInEx.Logging;
+using GameNetcodeStuff;
+using Unity.Netcode;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using Object = UnityEngine.Object;
+
+namespace TheShackDev.ShackSmoke;
+
+/// <summary>
+/// The scripted run. Each stage uses the same entry points a player's clicks reach (the launch
+/// screen's choice, the Host button, the ship lever, the entrance door), then waits on the
+/// game's own state flags with a timeout, so a stuck load ends as a failed step with a report.
+/// </summary>
+internal sealed class SmokeRunner : MonoBehaviour
+{
+    private SmokeSettings cfg;
+    private ManualLogSource log;
+    private readonly SmokeReport report = new SmokeReport();
+    private readonly ErrorTap tap = new ErrorTap();
+    private bool waitOk;
+    private bool aborted;
+    private bool sweptEnemies;
+
+    public void Init(SmokeSettings settings, ManualLogSource logger)
+    {
+        cfg = settings;
+        log = logger;
+        report.online = cfg.Online.Value;
+        report.saveFile = cfg.SaveFile.Value;
+        BepInEx.Logging.Logger.Listeners.Add(tap);
+        report.Save();
+    }
+
+    private void Start()
+    {
+        StartCoroutine(Guard(Run()));
+    }
+
+    // ------------------------------------------------------------------ plumbing
+
+    /// <summary>
+    /// Runs nested enumerators itself instead of handing them to Unity, so an exception anywhere
+    /// in the script ends the run with a report rather than silently killing the coroutine.
+    /// </summary>
+    private IEnumerator Guard(IEnumerator root)
+    {
+        var stack = new Stack<IEnumerator>();
+        stack.Push(root);
+        while (stack.Count > 0 && !aborted)
+        {
+            object current = null;
+            bool moved;
+            try
+            {
+                moved = stack.Peek().MoveNext();
+                if (moved)
+                {
+                    current = stack.Peek().Current;
+                }
+            }
+            catch (Exception e)
+            {
+                Abort("the test script threw: " + e);
+                break;
+            }
+            if (!moved)
+            {
+                stack.Pop();
+            }
+            else if (current is IEnumerator nested)
+            {
+                stack.Push(nested);
+            }
+            else
+            {
+                yield return current;
+            }
+        }
+        yield return Finish();
+    }
+
+    private IEnumerator Until(Func<bool> condition, float timeout)
+    {
+        waitOk = false;
+        var deadline = Time.realtimeSinceStartup + timeout;
+        while (Time.realtimeSinceStartup < deadline)
+        {
+            if (condition())
+            {
+                waitOk = true;
+                yield break;
+            }
+            yield return null;
+        }
+    }
+
+    private static IEnumerator Pause(float seconds)
+    {
+        yield return new WaitForSecondsRealtime(seconds);
+    }
+
+    private StepRecord Begin(string name)
+    {
+        var step = new StepRecord { name = name, startedAt = Time.realtimeSinceStartup };
+        report.steps.Add(step);
+        tap.Watch(step);
+        log.LogMessage("STEP " + name + " BEGIN");
+        report.Save();
+        return step;
+    }
+
+    private void End(StepRecord step, bool ok, string detail = "")
+    {
+        step.seconds = Mathf.Round((Time.realtimeSinceStartup - step.startedAt) * 10f) / 10f;
+        step.status = ok ? "ok" : "failed";
+        step.detail = detail;
+        log.LogMessage($"STEP {step.name} {(ok ? "OK" : "FAILED")} {step.seconds}s {detail}");
+        if (!ok && report.failure.Length == 0)
+        {
+            report.failure = step.name + ": " + detail;
+        }
+        report.Save();
+    }
+
+    /// <summary>Stop the run: the game is in a state the script cannot continue from.</summary>
+    private void Abort(string why)
+    {
+        aborted = true;
+        if (report.failure.Length == 0)
+        {
+            report.failure = why;
+        }
+        log.LogError("ABORT " + why);
+    }
+
+    private IEnumerator Finish()
+    {
+        tap.Watch(null);
+        report.totalErrors = tap.Total;
+        var failed = report.failure.Length > 0 || report.steps.Any(s => s.status != "ok");
+        report.status = failed ? "failed" : "passed";
+        report.Save();
+        log.LogMessage($"RESULT {report.status} errors={report.totalErrors} {report.failure}");
+        if (cfg.QuitWhenDone.Value)
+        {
+            yield return Pause(2f);
+            Application.Quit();
+        }
+    }
+
+    // ------------------------------------------------------------------ the run
+
+    private IEnumerator Run()
+    {
+        yield return ChooseLaunchMode();
+        if (aborted) yield break;
+        yield return WaitForMainMenu();
+        if (aborted) yield break;
+        yield return HostLobby();
+        if (aborted) yield break;
+
+        var step = Begin("census");
+        report.census = TakeCensus();
+        End(step, true, $"{report.census.levels} levels, {report.census.enemyTypes} enemy types, {report.census.items} items, " +
+                        $"{report.census.unlockables} unlockables, {report.census.buyableVehicles} vehicles");
+
+        foreach (var level in PickLevels())
+        {
+            yield return Visit(level);
+            if (aborted) yield break;
+        }
+        yield return LeaveLobby();
+    }
+
+    /// <summary>Back to the main menu the way the pause menu's Quit button does it, so mods get to save.</summary>
+    private IEnumerator LeaveLobby()
+    {
+        var step = Begin("leave");
+        yield return Until(() => StartOfRound.Instance.inShipPhase && !StartOfRound.Instance.shipIsLeaving, cfg.StepTimeout.Value);
+        GameNetworkManager.Instance.Disconnect();
+        yield return Until(() => StartOfRound.Instance == null && SceneManager.GetActiveScene().name == "MainMenu"
+                                 && Object.FindObjectOfType<MenuManager>() != null, cfg.StepTimeout.Value);
+        if (!waitOk)
+        {
+            End(step, false, "never got back to the main menu (scene: " + SceneManager.GetActiveScene().name + ")");
+            yield break;
+        }
+        yield return Pause(3f);
+        End(step, true, "back at the main menu");
+    }
+
+    private IEnumerator ChooseLaunchMode()
+    {
+        var step = Begin("launch-mode");
+        yield return Until(() => Object.FindObjectOfType<PreInitSceneScript>() != null || Object.FindObjectOfType<MenuManager>() != null,
+            cfg.StepTimeout.Value);
+        if (!waitOk)
+        {
+            End(step, false, "neither the launch screen nor the main menu appeared");
+            Abort(report.failure);
+            yield break;
+        }
+        var launch = Object.FindObjectOfType<PreInitSceneScript>();
+        if (launch == null)
+        {
+            End(step, true, "already past the launch screen");
+            yield break;
+        }
+        yield return Pause(1.5f);
+        launch.ChooseLaunchOption(cfg.Online.Value);
+        End(step, true, cfg.Online.Value ? "chose Online" : "chose LAN");
+    }
+
+    private IEnumerator WaitForMainMenu()
+    {
+        var step = Begin("main-menu");
+        // LethalLevelLoader holds the MainMenu scene back until it has processed every content
+        // bundle, so with a big pack this is the long wait.
+        yield return Until(() => SceneManager.GetActiveScene().name == "MainMenu"
+                                 && Object.FindObjectOfType<MenuManager>() != null
+                                 && GameNetworkManager.Instance != null
+                                 && NetworkManager.Singleton != null,
+            cfg.StepTimeout.Value * 3f);
+        if (!waitOk)
+        {
+            End(step, false, "the main menu never opened (scene: " + SceneManager.GetActiveScene().name + ")");
+            Abort(report.failure);
+            yield break;
+        }
+        yield return Pause(cfg.MenuSettleSeconds.Value);
+        // LethalLevelLoader adds 9950 to the version number so modded lobbies only match each other.
+        var version = GameNetworkManager.Instance.gameVersionNum;
+        report.gameVersion = version > 9950 ? $"v{version - 9950} (modded lobby version {version})" : "v" + version;
+        End(step, true, report.gameVersion + (GameNetworkManager.Instance.disableSteam ? ", LAN" : ", online"));
+    }
+
+    private IEnumerator HostLobby()
+    {
+        var step = Begin("host");
+        var network = GameNetworkManager.Instance;
+        var menu = Object.FindObjectOfType<MenuManager>();
+        var save = cfg.SaveFile.Value.Trim();
+
+        if (SmokeSettings.IsPlayerSave(save))
+        {
+            End(step, false, $"refusing to play on '{save}': that could be one of the player's own save files");
+            Abort(report.failure);
+            yield break;
+        }
+        if (!cfg.Online.Value && !network.disableSteam)
+        {
+            End(step, false, "LAN mode was asked for but the game is in online mode; not creating a Steam lobby");
+            Abort(report.failure);
+            yield break;
+        }
+
+        // Same route as the Host button, minus the text fields (ConfirmHostButton would also write
+        // the lobby name into the player's general save).
+        menu.ClickHostButton();
+        network.currentSaveFileName = save;
+        if (ES3.FileExists(save))
+        {
+            ES3.DeleteFile(save);
+        }
+        network.lobbyHostSettings = new HostSettings("ShackSmoke", false);
+        menu.HostSettingsScreen.SetActive(false);
+        network.StartHost();
+
+        yield return Until(() => StartOfRound.Instance != null
+                                 && network.localPlayerController != null
+                                 && StartOfRound.Instance.localClientHasControl
+                                 && Object.FindObjectOfType<StartMatchLever>() != null
+                                 && Object.FindObjectOfType<Terminal>() != null,
+            cfg.StepTimeout.Value);
+        if (!waitOk)
+        {
+            End(step, false, "the lobby never finished loading (scene: " + SceneManager.GetActiveScene().name + ")");
+            Abort(report.failure);
+            yield break;
+        }
+        yield return Pause(cfg.OrbitSettleSeconds.Value);
+        if (network.currentSaveFileName != save)
+        {
+            End(step, false, $"the save file changed to '{network.currentSaveFileName}' while hosting");
+            Abort(report.failure);
+            yield break;
+        }
+        End(step, true, $"in orbit at {StartOfRound.Instance.currentLevel.PlanetName}, save '{save}'");
+    }
+
+    // ------------------------------------------------------------------ census
+
+    private static CensusRecord TakeCensus()
+    {
+        var round = StartOfRound.Instance;
+        var terminal = Object.FindObjectOfType<Terminal>();
+        var census = new CensusRecord();
+        var enemies = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var level in round.levels)
+        {
+            if (level == null) continue;
+            var record = new LevelRecord
+            {
+                id = level.levelID,
+                name = level.PlanetName,
+                scene = level.sceneName,
+                risk = level.riskLevel,
+                hasInterior = level.spawnEnemiesAndScrap,
+                interiors = level.dungeonFlowTypes?.Length ?? 0,
+                insideEnemies = level.Enemies.Count,
+                outsideEnemies = level.OutsideEnemies.Count,
+                daytimeEnemies = level.DaytimeEnemies.Count,
+                scrapTypes = level.spawnableScrap.Count,
+            };
+            census.levelList.Add(record);
+            foreach (var enemy in level.Enemies.Concat(level.OutsideEnemies).Concat(level.DaytimeEnemies))
+            {
+                if (enemy?.enemyType != null) enemies.Add(enemy.enemyType.enemyName);
+            }
+        }
+        census.levels = census.levelList.Count;
+        census.enemyNames = enemies.ToList();
+        census.enemyTypes = enemies.Count;
+        census.items = round.allItemsList.itemsList.Count;
+        census.scrapItems = round.allItemsList.itemsList.Count(i => i != null && i.isScrap);
+        census.unlockables = round.unlockablesList.unlockables.Count;
+        census.vanillaInteriors = RoundManager.Instance.dungeonFlowTypes?.Length ?? 0;
+        if (terminal != null)
+        {
+            census.moonsInCatalogue = terminal.moonsCatalogueList?.Length ?? 0;
+            census.buyableItems = terminal.buyableItemsList?.Length ?? 0;
+            census.buyableVehicles = terminal.buyableVehicles?.Length ?? 0;
+            census.bestiaryEntries = terminal.enemyFiles?.Count ?? 0;
+        }
+        return census;
+    }
+
+    private List<SelectableLevel> PickLevels()
+    {
+        var wanted = cfg.Moons.Value.Split(',').Select(s => s.Trim()).Where(s => s.Length > 0).ToList();
+        var levels = StartOfRound.Instance.levels.Where(l => l != null).ToList();
+        if (wanted.Count == 0 || wanted.Any(w => w.Equals("none", StringComparison.OrdinalIgnoreCase)))
+        {
+            return new List<SelectableLevel>();
+        }
+        if (wanted.Any(w => w.Equals("all", StringComparison.OrdinalIgnoreCase)))
+        {
+            return levels;
+        }
+        var picked = new List<SelectableLevel>();
+        foreach (var name in wanted)
+        {
+            var match = levels.FirstOrDefault(l => l.PlanetName.IndexOf(name, StringComparison.OrdinalIgnoreCase) >= 0);
+            if (match == null)
+            {
+                End(Begin("find:" + name), false, "no moon with that name is registered");
+            }
+            else if (!picked.Contains(match))
+            {
+                picked.Add(match);
+            }
+        }
+        return picked;
+    }
+
+    // ------------------------------------------------------------------ one moon
+
+    private IEnumerator Visit(SelectableLevel level)
+    {
+        var round = StartOfRound.Instance;
+        var lever = Object.FindObjectOfType<StartMatchLever>();
+        var terminal = Object.FindObjectOfType<Terminal>();
+        var player = GameNetworkManager.Instance.localPlayerController;
+        var landing = new LandingRecord { moon = level.PlanetName, levelId = level.levelID, scene = level.sceneName };
+        report.landings.Add(landing);
+
+        // ---- route
+        var step = Begin("route:" + level.PlanetName);
+        yield return Until(() => round.inShipPhase && !round.travellingToNewLevel && !round.shipIsLeaving
+                                 && !round.firingPlayersCutsceneRunning, cfg.StepTimeout.Value);
+        if (!waitOk)
+        {
+            End(step, false, "the ship was not ready in orbit");
+            Abort(report.failure);
+            yield break;
+        }
+        if (round.currentLevel != level)
+        {
+            // What the terminal's "route" command sends, with the credits left as they are.
+            round.ChangeLevelServerRpc(level.levelID, terminal.groupCredits);
+            yield return Pause(1f);
+            yield return Until(() => round.currentLevel == level && !round.travellingToNewLevel, cfg.StepTimeout.Value);
+            if (!waitOk)
+            {
+                End(step, false, "the ship never arrived (still at " + round.currentLevel.PlanetName + ")");
+                yield break;       // the next moon can still be tried
+            }
+        }
+        // LethalLevelLoader keeps the lever locked until the moon's scene bundle is loaded.
+        yield return Until(() => lever.triggerScript.interactable, cfg.StepTimeout.Value);
+        if (!waitOk)
+        {
+            End(step, false, "the lever stayed locked: " + lever.triggerScript.disabledHoverTip);
+            yield break;
+        }
+        End(step, true);
+
+        // ---- land
+        step = Begin("land:" + level.PlanetName);
+        KeepDeadlineAway();
+        var startedAt = Time.realtimeSinceStartup;
+        lever.leverHasBeenPulled = true;
+        lever.StartGame();
+        yield return Until(() => round.beganLoadingNewLevel || !round.inShipPhase, 20f);
+        if (!waitOk)
+        {
+            log.LogWarning("The lever did not start the landing; asking the server directly.");
+            round.StartGameServerRpc();
+            yield return Until(() => round.beganLoadingNewLevel || !round.inShipPhase, 20f);
+            if (!waitOk)
+            {
+                End(step, false, "the landing never started");
+                Abort(report.failure);
+                yield break;
+            }
+        }
+        yield return Until(() => round.shipHasLanded, cfg.LandTimeout.Value);
+        landing.secondsToLand = Mathf.Round(Time.realtimeSinceStartup - startedAt);
+        if (!waitOk)
+        {
+            End(step, false, $"the ship did not land within {cfg.LandTimeout.Value:0}s (stuck loading?)");
+            Abort(report.failure);
+            yield break;
+        }
+        landing.landed = true;
+        DescribeLanding(landing, level);
+        var broken = level.spawnEnemiesAndScrap && (landing.entrances == 0 || landing.insideAiNodes == 0);
+        End(step, !broken, $"{landing.secondsToLand:0}s, interior '{landing.interior}', {landing.entrances} entrances, " +
+                           $"{landing.insideAiNodes} inside nodes, {landing.scrapOnMap} scrap, weather {landing.weather}" +
+                           (broken ? " - the interior looks missing" : ""));
+
+        // ---- stay a while
+        step = Begin("surface:" + level.PlanetName);
+        yield return Pause(cfg.SurfaceSeconds.Value);
+        landing.enemiesAlive = RoundManager.Instance.SpawnedEnemies.Count(e => e != null);
+        End(step, true, $"{landing.enemiesAlive} enemies alive");
+
+        if (cfg.EnterFacility.Value && level.spawnEnemiesAndScrap && landing.entrances > 0)
+        {
+            yield return EnterFacility(landing);
+        }
+        if (!sweptEnemies && level.spawnEnemiesAndScrap && landing.insideAiNodes > 0
+            && cfg.SpawnEnemies.Value.Trim().Equals("all", StringComparison.OrdinalIgnoreCase))
+        {
+            sweptEnemies = true;
+            yield return SweepEnemies();
+        }
+
+        // ---- leave
+        step = Begin("takeoff:" + level.PlanetName);
+        landing.playerDied = player.isPlayerDead;
+        if (!player.isPlayerDead)
+        {
+            player.isInsideFactory = false;
+            round.ForcePlayerIntoShip();
+        }
+        yield return Pause(1f);
+        if (!round.shipIsLeaving && !round.shipLeftAutomatically)
+        {
+            lever.EndGame();
+        }
+        yield return Until(() => round.inShipPhase && !round.shipIsLeaving && !round.firingPlayersCutsceneRunning
+                                 && SceneManager.sceneCount == 1, cfg.LandTimeout.Value);
+        if (!waitOk)
+        {
+            End(step, false, "the ship never got back to orbit");
+            Abort(report.failure);
+            yield break;
+        }
+        landing.backInOrbit = true;
+        yield return Pause(3f);
+        End(step, true, landing.playerDied ? "the player died down there" : "");
+    }
+
+    /// <summary>
+    /// A long run would otherwise hit the quota deadline and play the "you're fired" sequence,
+    /// which resets the ship. That is not what is being tested, so the clock is wound back.
+    /// </summary>
+    private void KeepDeadlineAway()
+    {
+        var time = TimeOfDay.Instance;
+        if (time == null || StartOfRound.Instance.isChallengeFile || time.timeUntilDeadline > time.totalTime * 1.5f)
+        {
+            return;
+        }
+        time.timeUntilDeadline = time.totalTime * 3f;
+        time.UpdateProfitQuotaCurrentTime();
+        log.LogInfo("Deadline pushed back to three days so the run is not cut short.");
+    }
+
+    private static void DescribeLanding(LandingRecord landing, SelectableLevel level)
+    {
+        var manager = RoundManager.Instance;
+        landing.weather = level.currentWeather.ToString();
+        landing.entrances = Object.FindObjectsOfType<EntranceTeleport>().Length;
+        landing.insideAiNodes = manager.insideAINodes?.Length ?? 0;
+        landing.outsideAiNodes = manager.outsideAINodes?.Length ?? 0;
+        landing.vents = manager.allEnemyVents?.Length ?? 0;
+        landing.scrapOnMap = Object.FindObjectsOfType<GrabbableObject>()
+            .Count(o => o != null && o.itemProperties != null && o.itemProperties.isScrap && !o.isInShipRoom);
+        if (level.spawnEnemiesAndScrap && manager.dungeonGenerator != null && manager.dungeonGenerator.Generator != null
+            && manager.dungeonGenerator.Generator.DungeonFlow != null)
+        {
+            landing.interior = manager.dungeonGenerator.Generator.DungeonFlow.name;
+        }
+    }
+
+    private IEnumerator EnterFacility(LandingRecord landing)
+    {
+        var step = Begin("facility:" + landing.moon);
+        var player = GameNetworkManager.Instance.localPlayerController;
+        var door = Object.FindObjectsOfType<EntranceTeleport>().FirstOrDefault(e => e.isEntranceToBuilding && e.entranceId == 0);
+        if (door == null)
+        {
+            End(step, false, "no main entrance on the surface");
+            yield break;
+        }
+        if (player.isPlayerDead)
+        {
+            End(step, true, "skipped: the player is dead");
+            yield break;
+        }
+        door.TeleportPlayer();            // what pressing E on the main entrance does
+        yield return Pause(2f);
+        landing.enteredFacility = player.isInsideFactory;
+        if (!landing.enteredFacility)
+        {
+            End(step, false, "the main entrance did not let the player in");
+            yield break;
+        }
+        yield return Pause(cfg.FacilitySeconds.Value);
+        var exit = Object.FindObjectsOfType<EntranceTeleport>().FirstOrDefault(e => !e.isEntranceToBuilding && e.entranceId == 0);
+        if (exit != null && !player.isPlayerDead)
+        {
+            exit.TeleportPlayer();
+            yield return Pause(1.5f);
+        }
+        End(step, true, player.isPlayerDead ? "went in; died inside" : "went in and came back out");
+    }
+
+    // ------------------------------------------------------------------ enemies
+
+    private IEnumerator SweepEnemies()
+    {
+        var step = Begin("enemies");
+        var manager = RoundManager.Instance;
+        var types = new Dictionary<string, EnemyType>(StringComparer.OrdinalIgnoreCase);
+        foreach (var level in StartOfRound.Instance.levels.Where(l => l != null))
+        {
+            foreach (var entry in level.Enemies.Concat(level.OutsideEnemies).Concat(level.DaytimeEnemies))
+            {
+                if (entry?.enemyType != null && !types.ContainsKey(entry.enemyType.enemyName))
+                {
+                    types[entry.enemyType.enemyName] = entry.enemyType;
+                }
+            }
+        }
+
+        var shipPosition = StartOfRound.Instance.middleOfShipNode.position;
+        var failures = 0;
+        foreach (var type in types.Values.OrderBy(t => t.enemyName, StringComparer.OrdinalIgnoreCase))
+        {
+            var outside = type.isOutsideEnemy || type.isDaytimeEnemy;
+            var record = new EnemyRecord { name = type.enemyName, outside = outside };
+            report.enemies.Add(record);
+            var nodes = outside ? manager.outsideAINodes : manager.insideAINodes;
+            if (type.enemyPrefab == null || nodes == null || nodes.Length == 0)
+            {
+                record.firstError = type.enemyPrefab == null ? "no prefab" : "nowhere to spawn it";
+                failures++;
+                continue;
+            }
+            // As far from the ship as the map allows, so nothing wanders in and kills the tester.
+            var spot = nodes.Where(n => n != null)
+                .OrderByDescending(n => (n.transform.position - shipPosition).sqrMagnitude).First().transform.position;
+
+            tap.Mark();
+            NetworkObject spawned = null;
+            try
+            {
+                manager.SpawnEnemyGameObject(spot, 0f, -1, type).TryGet(out spawned);
+                record.spawned = spawned != null;
+            }
+            catch (Exception e)
+            {
+                record.firstError = "spawn threw: " + e.Message;
+            }
+            yield return Pause(cfg.EnemySeconds.Value);
+            try
+            {
+                if (spawned != null && spawned.IsSpawned)
+                {
+                    manager.DespawnEnemyOnServer(spawned);
+                }
+            }
+            catch (Exception e)
+            {
+                if (record.firstError.Length == 0) record.firstError = "despawn threw: " + e.Message;
+            }
+            yield return Pause(0.5f);
+
+            record.errors = tap.SinceMark(out var first);
+            if (record.firstError.Length == 0) record.firstError = first;
+            if (!record.spawned || record.errors > 0 || record.firstError.Length > 0)
+            {
+                failures++;
+                log.LogWarning($"ENEMY {record.name}: spawned={record.spawned} errors={record.errors} {record.firstError}");
+            }
+            report.Save();
+        }
+        End(step, failures == 0, $"{types.Count} enemy types tried, {failures} with problems");
+    }
+}

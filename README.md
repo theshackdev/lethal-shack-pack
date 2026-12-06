@@ -38,11 +38,13 @@ same build. A Thunderstore listing will follow at v1.0.
 | `docs/COMPAT.md` | Known conflicts and how each is handled |
 | `docs/TESTING.md` | Boot, solo and multiplayer checklists |
 | `tools/shackpack.py` | The build tool (Python 3.11+, no dependencies) |
+| `src/ShackSmoke/` | Test-only plugin that plays a scripted in-game check; never part of the pack |
 
 ```
 python3 tools/shackpack.py index        # cache the Thunderstore package index
 python3 tools/shackpack.py resolve      # modlist.toml -> lock file + docs/MODLIST.md
 python3 tools/shackpack.py boot-test    # install locally, launch through Steam, close, triage the log
+python3 tools/shackpack.py smoke-test   # the same, then host a lobby, land on moons, go inside, take off
 python3 tools/shackpack.py export       # -> dist/*.r2z for r2modman
 python3 tools/shackpack.py scan-log     # triage a BepInEx/LogOutput.log (yours or a friend's)
 python3 tools/shackpack.py diff         # what changed upstream since the lock

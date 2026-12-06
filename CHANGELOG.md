@@ -7,8 +7,10 @@
   reports, spectating enemies, ghosts for dead players, extra suits.
 - Left out for now: BetterUtilitySlot, which fails next to DawnLib (see `docs/COMPAT.md`).
 
-Tested: automated boot to the main menu on a Steam Deck. All 49 plugins load with no errors.
-Not tested yet: anything inside a lobby, importing the `.r2z` into r2modman, multiplayer.
+Tested on a Steam Deck: automated boot (all 49 plugins load with no errors) and a scripted in-game run that
+hosts a lobby, lands on Experimentation, the Company and Rend, enters the facility, takes off and leaves.
+Not tested yet: the new features themselves by hand (slots, storage chute, terminal on a controller), importing
+the `.r2z` into r2modman, multiplayer.
 
 ## 0.1.0 — 2026-12-05
 

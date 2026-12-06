@@ -65,6 +65,28 @@ Warnings that do not stop the game from loading but say something about how mods
 | casino | `Asset bundle not found at: …\LuckyLotteryTicket\lotteryticket` | Lucky Lottery Ticket 1.1.0 | The package ships no asset bundle; the mod then builds its ticket in code, which is its documented fallback. The install layout matches what r2modman produces | None needed; confirm the ticket spawns and scratches in a game | open |
 | qol | `Attempted to create a new ReservedItemSlotData (lockpicker) with the same priority as: key. Adjusting priority` | ReservedItemSlotCore | ReservedKeySlot registers two slots with the same priority; the core renumbers one | None needed; check slot order in a game | open |
 
+## In-game smoke tests
+
+Scripted runs with `shackpack.py smoke-test` (LAN lobby, one player, Steam Deck). "Passed" means every step
+finished: host, land, 20 seconds on the surface, into the facility and back, take-off, leave the lobby.
+
+| Date | Selection | Moons | Result | Left in the log |
+|---|---|---|---|---|
+| 2026-12-05 | no mods (loader only) | Experimentation, Gordion, Rend | passed | Becomes the baseline of what the game prints by itself |
+| 2026-12-05 | foundation | Experimentation, Rend | passed | Two messages from the foundation libraries, both allowlisted (below) |
+| 2026-12-05 | foundation + qol (pack 0.2.0) | Experimentation, Gordion, Rend | passed | The same two messages, nothing from the qol layer |
+
+Found this way:
+
+| Message | From | Reading | Handling |
+|---|---|---|---|
+| `Parent object is null for object: PlacementCollider` (two per landing on Rend) | DawnLib | Its save bookkeeping skips a ship-furniture placement collider that has no parent. The game's own code has already run | Allowlisted |
+| `Material 'Hidden/UI Default with Premultiplied Alpha (Soft Masked)' … doesn't have a texture property '_SoftMask'` (once, first landing) | Unity, with any foundation mod set | Cosmetic. Not in the unmodded game; the owning mod is not identified | Allowlisted |
+| `Could not access dying player: …` (dozens per landing) | Coroner | Warning only. Coroner logs every damage event that is not a player's | None; revisit if it costs frame time in a full lobby |
+
+Content registered in pack 0.2.0: 13 levels, 29 enemy types, 117 items (88 scrap), 17 store items, 1 vehicle,
+135 ship unlockables. Unmodded: 13 levels, 29 enemy types, 89 items, 34 unlockables.
+
 ## Trial boots of layers that are not enabled yet
 
 Run ahead of time to catch load errors early. "Clean" means no errors up to the main menu; nothing here has been
@@ -88,5 +110,6 @@ checked inside a game, which matters most for the ship.
 |---|---|---|
 | 2026-12-05 | foundation layer (42 packages, 31 MB) | All mods loaded 20–24 s after launch (desktop mode, game on the SD card) |
 | 2026-12-05 | foundation + qol (59 packages, 187 MB) | All mods loaded after 22 s, main menu open after 34 s |
+| 2026-12-05 | foundation + qol, smoke test | Lobby loaded 16 s after pressing Host. Lever to landed: 25 s on Experimentation, 24 s on Rend, 22 s at the Company (unmodded: 26, 25, 22) |
 
 _Still to measure: frame rate on a heavy moon, landing load time, peak RAM, disk used by the asset-bundle cache._

@@ -54,13 +54,46 @@ Before a release, also test the real install path once:
 3. Start modded, wait a few seconds at the menu, quit.
 4. `python3 tools/shackpack.py scan-log` — expect `RESULT: clean boot`.
 
-## 2. Solo checklist
+## 2. In-game smoke test (every layer)
 
-Host a lobby alone and tick off whatever the enabled layers add.
+```
+python3 tools/shackpack.py smoke-test --moons Experimentation Gordion Rend
+```
+
+This plays a scripted run with the test-only plugin in [src/ShackSmoke](../src/ShackSmoke): it hosts a lobby,
+lands on each moon named, stays a while, walks through the main entrance and back, takes off, leaves the lobby
+and closes the game. About two minutes per moon on a Steam Deck. It needs the .NET SDK to build the plugin once
+(`~/.dotnet` is fine).
+
+- **LAN mode, this machine only.** No Steam lobby is created and nobody can join. `--online` hosts a private
+  Steam lobby instead, for the cases where LAN mode behaves differently.
+- **Your saves are not touched.** The run plays on its own save file, and the tool copies the game's whole save
+  folder aside before every launch and puts every file back afterwards (the last ten copies are kept in
+  `~/.cache/shackpack/save-backups`).
+- `--moons all` lands on every registered moon. `--enemies` also spawns every enemy type once, on the first moon
+  with an interior, and lists the ones that throw errors.
+- The report says how far the run got and which step each error happened in. It also counts what the mods
+  registered (moons, enemy types, items, vehicles, ship unlockables), which is a quick way to see that a content
+  layer actually arrived.
+
+`pack/log-baseline.txt` holds the warnings and errors the game prints with no mods at all, so the log triage only
+shows what mods add. Refresh it after a game update:
+
+```
+python3 tools/shackpack.py smoke-test --layers none --add BepInEx-BepInExPack --moons all --save-baseline
+```
+
+**What it does not prove.** It cannot tell that something looks wrong (a floating staircase, a misplaced
+window), that a gamble pays out the right amount, or that two players stay in sync. Those stay on the checklists
+below.
+
+## 3. Solo checklist
+
+Host a lobby alone and tick off whatever the enabled layers add. Items marked ⚙ are covered by the smoke test.
 
 **Foundation**
 - [ ] Lobby can be created with more than 4 slots (MoreCompany).
-- [ ] Land on Experimentation and on Rend; enter and leave the facility; take off.
+- [ ] ⚙ Land on Experimentation and on Rend; enter and leave the facility; take off.
 - [ ] In-game mod settings menu (LethalConfig) opens.
 - [ ] Frame rate and load time feel no worse than vanilla.
 
@@ -73,7 +106,7 @@ Host a lobby alone and tick off whatever the enabled layers add.
 **Ship**
 - [ ] Ship is enlarged; stairs, doors, ladder and windows work; nothing floats or clips.
 - [ ] Furniture, terminal, charging station, storage chute and monitors are reachable.
-- [ ] Take-off and landing on a vanilla and a modded moon; items stay on the ship.
+- [ ] ⚙ Take-off and landing on a vanilla and a modded moon. By hand: items stay on the ship.
 
 **Casino and gambling**
 - [ ] Casino loads at the Company; slots, roulette, blackjack and the wheel can be played and pay out.
@@ -82,11 +115,12 @@ Host a lobby alone and tick off whatever the enabled layers add.
 
 **Enemies**
 - [ ] Hoarding bug says "yippee".
-- [ ] Spawn a handful of new enemies (debug or natural) and confirm they move, attack and die without errors.
+- [ ] ⚙ Every enemy type spawns without errors (`smoke-test --enemies`). By hand: a few of them move and attack.
 
 **Moons, interiors, weather**
-- [ ] Moon catalogue lists the new moons; route to one from each pack and land.
-- [ ] Each interior pack generates at least once without a stuck loading screen.
+- [ ] ⚙ Moon catalogue lists the new moons; land on every one (`smoke-test --moons all`).
+- [ ] Each interior pack generates at least once without a stuck loading screen (the report names the interior
+      each landing got).
 - [ ] A modded weather type appears and ends.
 
 **Vehicles**
@@ -96,14 +130,14 @@ Host a lobby alone and tick off whatever the enabled layers add.
 **Chaos**
 - [ ] A Brutal Company event triggers and is announced.
 
-## 3. Multiplayer
+## 4. Multiplayer
 
 - [ ] Two players: join, land, loot, sell, complete a quota cycle. No desync, no stuck loading.
 - [ ] Full lobby (9+): same run. Late joiners connect; nobody times out on join.
 - [ ] Collect `BepInEx/LogOutput.log` from the host and one client; run
       `python3 tools/shackpack.py scan-log --file <path>` on each.
 
-## 4. Steam Deck as host
+## 5. Steam Deck as host
 
 Record in `docs/COMPAT.md`: frame rate on a heavy moon, landing load time, peak RAM, and the size of the
 asset-bundle cache inside the game folder.
