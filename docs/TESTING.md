@@ -85,10 +85,17 @@ and closes the game. About two minutes per moon on a Steam Deck. It needs the .N
   exits, and doors that mods add.
 - After leaving the lobby the test looks for ship objects that are still alive at the main menu, and fails the
   last step if it finds one. A mod that leaves one behind makes the game throw on every frame there.
+- For every landing the report lists what mods spawned there besides scrap and enemies (the casino and its
+  tables at the Company, for example), names any of it that has a solid part inside the ship's bounds and by how
+  much, and names what is still there once the ship is back in orbit. None of this fails a step: the ship's
+  bounds are a box around hull and catwalk, so a small overlap can be air, and a mod's manager object created on
+  the first landing is meant to stay (those are marked "no shape"). Look at the pictures before deciding.
 - `--photos NAME` saves pictures of the landed ship after every landing, to `dist/photos/NAME`: the hull from four
-  sides and from above, every floor inside from its far corners, and the view around the ship. They are taken
-  with the game's spectator camera, so nothing on screen changes. Use them to look for what a log cannot show:
-  stairs that lead nowhere, furniture in a wall, a building that did not appear. The step also reports the size
+  sides and from above, every floor inside from its far corners, and the view around the ship. A building that a
+  mod spawned for the landing (the casino) is pictured the same way, outside and on each floor inside, and so is
+  any spot where something that arrived reaches into the ship's bounds. They are taken with the game's spectator
+  camera, so nothing on screen changes. Use them to look for what a log cannot show: stairs that lead nowhere,
+  furniture in a wall, a building that did not appear or that stands in the ship. The step also reports the size
   of the ship's bounds and how many floors it found.
 - The report says how far the run got and which step each error happened in. It also counts what the mods
   registered (moons, enemy types, items, vehicles, ship unlockables), which is a quick way to see that a content
@@ -134,7 +141,9 @@ Host a lobby alone and tick off whatever the enabled layers add. Items marked �
 - [ ] ⚙ Take-off and landing on a vanilla and a modded moon. By hand: items stay on the ship.
 
 **Casino and gambling**
-- [ ] Casino loads at the Company; slots, roulette, blackjack and the wheel can be played and pay out.
+- [ ] Casino loads at the Company (⚙ the report lists what was spawned there, and `--photos` pictures the hall); slots,
+      roulette, blackjack and the wheel can be played and pay out.
+- [ ] You can walk from the ship into the casino: its porch stands 1.2 m from the widened ship's catwalk.
 - [ ] ATM deposits and withdrawals change the crew's credits correctly.
 - [ ] Gambling machine at the Company; Emergency Dice roll; lottery ticket; shotgun roulette.
 

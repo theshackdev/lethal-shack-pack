@@ -8,11 +8,12 @@ gets checked inside a real game without anyone holding a controller:
 3. counts what the installed mods registered: moons, enemy types, items, store items, vehicles, ship unlockables;
 4. optionally buys every ship unlockable the way the terminal does, and records errors per item;
 5. for each moon in its plan: routes there, pulls the lever, waits for the landing, stays a while, walks through
-   the main entrance and back, takes off again;
+   the main entrance and back, takes off again; it notes what mods spawned for the landing, whether any of it
+   reaches into the ship's bounds, and what is still there back in orbit;
 6. optionally tries every enemy type once (spawn, a few seconds alive, then killed or removed the way the game
    would do it) and records which enemy each new kind of error started with;
-7. optionally saves pictures of the landed ship (outside, each floor inside, the view around it) with the game's
-   spectator camera, for the things only eyes can judge;
+7. optionally saves pictures of the landed ship (outside, each floor inside, the view around it), and of any
+   building a mod spawned there, with the game's spectator camera, for the things only eyes can judge;
 8. leaves the lobby the way the pause menu does, checks that no ship object outlived it, writes `BepInEx/ShackSmoke.report.json`, and closes the game.
 
 Every stage waits on the game's own state with a timeout, so a stuck loading screen ends as a failed step in the

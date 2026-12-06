@@ -1414,6 +1414,22 @@ def _print_smoke_report(report: dict) -> None:
               f"{census['buyableItems']} store items, {census['buyableVehicles']} vehicles, "
               f"{census['unlockables']} ship unlockables, {census.get('inventorySlots', '?')} inventory slots, "
               f"{census.get('terminalKeywords', '?')} terminal words, {census.get('shipObjects', '?')} placeable ship objects")
+    landings = [l for l in report.get("landings", []) if l.get("landed")]
+    if landings:
+        print("What mods spawned for each landing (besides scrap and enemies), and what was still there after take-off:")
+        for landing in landings:
+            print(f"  {landing['moon']}: {', '.join(landing.get('arrived', [])) or 'nothing'}")
+            if landing.get("objectsBefore") and landing.get("backInOrbit"):
+                print(f"      networked objects in orbit: {landing['objectsBefore']} before, {landing.get('objectsAfter', 0)} after")
+            if landing.get("itemsArrivedInShip"):
+                print(f"    ! items that appeared inside the ship: {', '.join(landing['itemsArrivedInShip'])}")
+            if landing.get("reachIntoShip"):
+                print(f"    ! with a solid part inside the ship's bounds: {', '.join(landing['reachIntoShip'])}")
+            if landing.get("nearestToShip"):
+                print(f"      nearest to the ship: {landing['nearestToShip']}")
+            if landing.get("leftBehind"):
+                solid = any("(no shape)" not in name and "(item, kept in the ship)" not in name for name in landing["leftBehind"])
+                print(f"    {'!' if solid else ' '} still there in orbit: {', '.join(landing['leftBehind'])}")
     allow, baseline = load_allowlist(), load_baseline()
     unlockables = report.get("unlockables", [])
     if unlockables:

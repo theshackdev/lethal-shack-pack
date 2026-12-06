@@ -76,9 +76,18 @@ internal sealed class LandingRecord
     public int vents;
     public int scrapOnMap;
     public int enemiesAlive;
+    public List<string> enemies = new List<string>();            // their names at the end of the stay, as "Name x3"
     public bool enteredFacility;
     public bool playerDied;
     public bool backInOrbit;
+    public int objectsBefore;                                    // networked objects alive in orbit before the lever was pulled
+    public int objectsAfter;                                     // and back in orbit afterwards; a number that keeps growing is a leak
+    public int arrivedObjects;                                   // networked objects the landing added, scrap and enemies included
+    public List<string> arrived = new List<string>();            // those that code spawned and are neither items nor enemies, as "Name x3"
+    public List<string> itemsArrivedInShip = new List<string>(); // items the landing put inside the ship
+    public List<string> reachIntoShip = new List<string>();      // of those, the ones with a solid part inside the ship's bounds
+    public string nearestToShip = "";                            // and the nearest of the rest, with its distance
+    public List<string> leftBehind = new List<string>();         // anything added since the lever was pulled that outlived take-off
 }
 
 [Serializable]

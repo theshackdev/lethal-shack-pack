@@ -461,6 +461,9 @@ internal sealed class SmokeRunner : MonoBehaviour
         // ---- land
         step = Begin("land:" + level.PlanetName);
         KeepDeadlineAway();
+        var inOrbit = SpawnedIds();
+        landing.objectsBefore = inOrbit.Count;
+        arrivals.Clear();
         var startedAt = Time.realtimeSinceStartup;
         lever.leverHasBeenPulled = true;
         lever.StartGame();
@@ -487,16 +490,22 @@ internal sealed class SmokeRunner : MonoBehaviour
         }
         landing.landed = true;
         DescribeLanding(landing, level);
+        DescribeArrivals(landing, inOrbit);
         var broken = level.spawnEnemiesAndScrap && (landing.entrances == 0 || landing.insideAiNodes == 0);
         End(step, !broken, $"{landing.secondsToLand:0}s, interior '{landing.interior}', {landing.entrances} entrances, " +
                            $"{landing.insideAiNodes} inside nodes, {landing.scrapOnMap} scrap, weather {landing.weather}" +
-                           (broken ? " - the interior looks missing" : ""));
+                           (broken ? " - the interior looks missing" : "") +
+                           (landing.itemsArrivedInShip.Count > 0 ? "; items that appeared inside the ship: " + string.Join(", ", landing.itemsArrivedInShip) : "") +
+                           (landing.reachIntoShip.Count > 0 ? "; inside the ship's bounds: " + string.Join(", ", landing.reachIntoShip) : "") +
+                           (landing.nearestToShip.Length > 0 ? "; nearest thing a mod spawned: " + landing.nearestToShip : ""));
 
         // ---- stay a while
         step = Begin("surface:" + level.PlanetName);
         yield return Pause(cfg.SurfaceSeconds.Value);
-        landing.enemiesAlive = RoundManager.Instance.SpawnedEnemies.Count(e => e != null);
-        End(step, true, $"{landing.enemiesAlive} enemies alive");
+        var alive = RoundManager.Instance.SpawnedEnemies.Where(e => e != null).ToList();
+        landing.enemiesAlive = alive.Count;
+        landing.enemies = Tally(alive.Select(e => e.enemyType != null ? e.enemyType.enemyName : Plain(e.name)));
+        End(step, true, $"{landing.enemiesAlive} enemies alive" + (alive.Count > 0 ? ": " + string.Join(", ", landing.enemies) : ""));
 
         if (cfg.Photos.Value)
         {
@@ -535,7 +544,178 @@ internal sealed class SmokeRunner : MonoBehaviour
         }
         landing.backInOrbit = true;
         yield return Pause(3f);
-        End(step, true, landing.playerDied ? "the player died down there" : "");
+        // Whatever the landing brought (a moon's props, a casino, enemies) should be gone again in orbit.
+        // A manager object that a mod creates once, on the first landing, is expected here; it has no shape.
+        var remaining = SpawnedSince(inOrbit);
+        landing.objectsAfter = SpawnedIds().Count;
+        landing.leftBehind = Tally(remaining.Select(o => Plain(o.name) + Whereabouts(o)), 60);
+        arrivals.Clear();
+        closeCalls.Clear();
+        var notes = new List<string>();
+        if (landing.playerDied) notes.Add("the player died down there");
+        if (remaining.Count > 0) notes.Add($"{remaining.Count} object(s) from this landing are still there: " + string.Join(", ", landing.leftBehind));
+        End(step, true, string.Join("; ", notes));
+    }
+
+    // ------------------------------------------------------------------ what a landing adds
+
+    /// <summary>Networked objects that are neither items nor enemies and arrived with the current landing.</summary>
+    private readonly List<NetworkObject> arrivals = new List<NetworkObject>();
+
+    private static HashSet<ulong> SpawnedIds()
+    {
+        var manager = NetworkManager.Singleton;
+        return manager != null && manager.SpawnManager != null
+            ? new HashSet<ulong>(manager.SpawnManager.SpawnedObjects.Keys)
+            : new HashSet<ulong>();
+    }
+
+    private static List<NetworkObject> SpawnedSince(HashSet<ulong> before)
+    {
+        var manager = NetworkManager.Singleton;
+        if (manager == null || manager.SpawnManager == null) return new List<NetworkObject>();
+        return manager.SpawnManager.SpawnedObjects
+            .Where(pair => !before.Contains(pair.Key) && pair.Value != null && pair.Value.IsSpawned)
+            .Select(pair => pair.Value).ToList();
+    }
+
+    private static string Plain(string name) => name.Replace("(Clone)", "").Trim();
+
+    /// <summary>A few words on something that is still there in orbit: an item kept in the ship, a thing with no shape, or neither.</summary>
+    private static string Whereabouts(NetworkObject thing)
+    {
+        if (thing.GetComponent<GrabbableObject>() is GrabbableObject item)
+        {
+            return item.isInShipRoom ? " (item, kept in the ship)" : item.isHeld ? " (item, held)" : " (item, not in the ship)";
+        }
+        return thing.GetComponentInChildren<Renderer>() == null && thing.GetComponentInChildren<Collider>() == null ? " (no shape)" : "";
+    }
+
+    private static List<string> Tally(IEnumerable<string> names, int most = 16)
+    {
+        var groups = names.GroupBy(n => n).OrderByDescending(g => g.Count()).ThenBy(g => g.Key).ToList();
+        var list = groups.Take(most).Select(g => g.Count() > 1 ? $"{g.Key} x{g.Count()}" : g.Key).ToList();
+        if (groups.Count > most) list.Add($"{groups.Count - most} more kinds");
+        return list;
+    }
+
+    /// <summary>The box around everything of an object that is drawn as a mesh, if anything is.</summary>
+    private static bool TryShape(GameObject thing, out Bounds shape)
+    {
+        shape = default;
+        var found = false;
+        foreach (var renderer in thing.GetComponentsInChildren<Renderer>())
+        {
+            if (!renderer.enabled || !(renderer is MeshRenderer || renderer is SkinnedMeshRenderer)) continue;
+            if (found) shape.Encapsulate(renderer.bounds);
+            else shape = renderer.bounds;
+            found = true;
+        }
+        return found;
+    }
+
+    /// <summary>
+    /// What the landing put into the world besides scrap, enemies and the moon's own scene: the
+    /// things code spawned for this place (the casino at the Company). Two mods that each claim
+    /// the same ground (a wider ship, a building beside the landing pad) only show up as one
+    /// standing in the other, so this measures how near the nearest of them comes to the ship's
+    /// bounds and names any with a solid part inside them. The bounds are a box around hull and
+    /// catwalk, so a small overlap can still be air.
+    /// </summary>
+    private void DescribeArrivals(LandingRecord landing, HashSet<ulong> inOrbit)
+    {
+        var added = SpawnedSince(inOrbit);
+        landing.arrivedObjects = added.Count;
+        arrivals.AddRange(added.Where(o => o.IsSceneObject != true
+                                           && o.GetComponent<GrabbableObject>() == null && o.GetComponent<EnemyAI>() == null));
+        landing.arrived = Tally(arrivals.Select(o => Plain(o.name)));
+        closeCalls.Clear();
+        var round = StartOfRound.Instance;
+        // Scrap belongs in the facility or out on the moon. An item the landing put inside the ship
+        // counts as collected and is kept at take-off.
+        if (round.shipInnerRoomBounds != null)
+        {
+            var room = round.shipInnerRoomBounds.bounds;
+            landing.itemsArrivedInShip = Tally(added.Where(o => o.GetComponent<GrabbableObject>() is GrabbableObject item
+                                                               && (item.isInShipRoom || room.Contains(item.transform.position)))
+                .Select(o => Plain(o.name)));
+        }
+        if (round.shipBounds == null || arrivals.Count == 0) return;
+        var hull = round.shipBounds.bounds;
+        var owners = new HashSet<NetworkObject>(arrivals);
+
+        // Solid parts inside the box.
+        var inside = new Dictionary<NetworkObject, Collider>();
+        foreach (var part in Physics.OverlapBox(hull.center, hull.extents, Quaternion.identity, ~0, QueryTriggerInteraction.Ignore))
+        {
+            var owner = part.GetComponentInParent<NetworkObject>();
+            if (owner != null && owners.Contains(owner) && !inside.ContainsKey(owner)) inside[owner] = part;
+        }
+
+        // How near each one comes: rays outwards from a line three metres inside the box, all the
+        // way round at three heights, so the answer is negative for something that reaches in.
+        const float inset = 3f, range = 10f;
+        var floor = round.elevatorTransform != null ? round.elevatorTransform.position.y : hull.min.y;
+        var gaps = new Dictionary<NetworkObject, KeyValuePair<float, Vector3>>();
+        void Probe(Vector3 from, Vector3 outwards)
+        {
+            foreach (var hit in Physics.RaycastAll(from, outwards, inset + range, ~0, QueryTriggerInteraction.Ignore))
+            {
+                var owner = hit.collider.GetComponentInParent<NetworkObject>();
+                if (owner == null || !owners.Contains(owner)) continue;
+                var gap = hit.distance - inset;
+                if (!gaps.TryGetValue(owner, out var best) || gap < best.Key) gaps[owner] = new KeyValuePair<float, Vector3>(gap, hit.point);
+            }
+        }
+        foreach (var height in new[] { 0.5f, 1.5f, 3f })
+        {
+            var y = floor + height;
+            for (var x = hull.min.x + inset; x <= hull.max.x - inset; x += 1f)
+            {
+                Probe(new Vector3(x, y, hull.min.z + inset), Vector3.back);
+                Probe(new Vector3(x, y, hull.max.z - inset), Vector3.forward);
+            }
+            for (var z = hull.min.z + inset; z <= hull.max.z - inset; z += 1f)
+            {
+                Probe(new Vector3(hull.min.x + inset, y, z), Vector3.left);
+                Probe(new Vector3(hull.max.x - inset, y, z), Vector3.right);
+            }
+        }
+
+        foreach (var pair in inside)
+        {
+            var seen = gaps.TryGetValue(pair.Key, out var gap) && gap.Key < 0f;
+            landing.reachIntoShip.Add(Plain(pair.Key.name) + (seen ? $" (by {-gap.Key:0.0} m)" : ""));
+            closeCalls.Add(new KeyValuePair<string, Vector3>(Plain(pair.Key.name), seen ? gap.Value : pair.Value.bounds.ClosestPoint(hull.center)));
+        }
+        var nearest = gaps.Where(g => !inside.ContainsKey(g.Key)).OrderBy(g => g.Value.Key).Take(1).ToList();
+        if (nearest.Count > 0)
+        {
+            var name = Plain(nearest[0].Key.name);
+            var gap = nearest[0].Value.Key;
+            landing.nearestToShip = gap < 0f ? $"{name}, {-gap:0.0} m inside the ship's bounds" : $"{name}, {gap:0.0} m from the ship's bounds";
+            if (gap < 0f) landing.reachIntoShip.Add($"{name} (by {-gap:0.0} m)");
+            if (gap < 3f) closeCalls.Add(new KeyValuePair<string, Vector3>(name, nearest[0].Value.Value));
+        }
+    }
+
+    /// <summary>Where something that arrived with the landing reaches into the ship's bounds or comes within three metres: its name and the spot.</summary>
+    private readonly List<KeyValuePair<string, Vector3>> closeCalls = new List<KeyValuePair<string, Vector3>>();
+
+    /// <summary>
+    /// Arrivals the size of a building that a mod spawned (not part of the moon's own scene, not
+    /// down in the facility), biggest first, two at most.
+    /// </summary>
+    private List<KeyValuePair<string, Bounds>> Landmarks(Bounds hull)
+    {
+        var found = new List<KeyValuePair<string, Bounds>>();
+        foreach (var thing in arrivals)
+        {
+            if (thing == null || thing.IsSceneObject == true || !TryShape(thing.gameObject, out var shape)) continue;
+            if (shape.size.x < 6f || shape.size.z < 6f || shape.size.y < 2.5f || shape.center.y < hull.min.y - 40f) continue;
+            found.Add(new KeyValuePair<string, Bounds>(Plain(thing.name), shape));
+        }
+        return found.OrderByDescending(f => f.Value.size.x * f.Value.size.z).Take(2).ToList();
     }
 
     /// <summary>
@@ -773,6 +953,41 @@ internal sealed class SmokeRunner : MonoBehaviour
             Shot("around-" + (i + 1), outer.center + Vector3.up * (outer.extents.y + 3f), away * 10f + Vector3.down * 2f, Vector3.up);
         }
 
+        // A building some mod put down for this landing gets the same treatment as the ship.
+        var landmarks = Landmarks(outer);
+        foreach (var landmark in landmarks)
+        {
+            var tag = new string(landmark.Key.Where(char.IsLetterOrDigit).ToArray()).ToLowerInvariant();
+            var box = landmark.Value;
+            var far = Mathf.Max(box.extents.x, box.extents.z) + 7f;
+            for (var i = 0; i < 4; i++)
+            {
+                var side = Quaternion.AngleAxis(45f + 90f * i, Vector3.up) * forward;
+                var from = box.center + side * far + Vector3.up * (box.extents.y + 2f);
+                Shot($"{tag}-outside-{i + 1}", from, box.center - from, Vector3.up);
+            }
+            var storeys = FindFloorViews(box, round.collidersAndRoomMaskAndDefault, forward, false);
+            for (var floor = 0; floor < storeys.Count; floor++)
+            {
+                for (var i = 0; i < storeys[floor].Count; i++)
+                {
+                    shots.Add(new KeyValuePair<string, Pose>($"{tag}-inside-floor{floor + 1}-{i + 1}", storeys[floor][i]));
+                }
+            }
+        }
+
+        // Where something that arrived reaches into the ship's bounds or comes close: that spot from above and from the side.
+        foreach (var call in closeCalls.Take(2))
+        {
+            var tag = new string(call.Key.Where(char.IsLetterOrDigit).ToArray()).ToLowerInvariant();
+            var outwards = Vector3.ProjectOnPlane(call.Value - outer.center, Vector3.up);
+            outwards = outwards.sqrMagnitude < 0.01f ? forward : outwards.normalized;
+            var along = Vector3.Cross(Vector3.up, outwards);
+            Shot($"near-{tag}-above", call.Value + Vector3.up * 13f, Vector3.down, outwards);
+            Shot($"near-{tag}-side-1", call.Value + along * 8f + Vector3.up * 3.5f, -along * 8f + Vector3.down * 2.5f, Vector3.up);
+            Shot($"near-{tag}-side-2", call.Value - along * 8f + Vector3.up * 3.5f, along * 8f + Vector3.down * 2.5f, Vector3.up);
+        }
+
         var folder = Path.Combine(BepInEx.Paths.BepInExRootPath, "ShackSmoke.photos");
         var prefix = new string(level.PlanetName.Where(char.IsLetterOrDigit).ToArray());
         var texture = new RenderTexture(PhotoWidth, PhotoHeight, 24, RenderTextureFormat.ARGB32);
@@ -831,7 +1046,9 @@ internal sealed class SmokeRunner : MonoBehaviour
         var sizes = $"ship bounds {outer.size.x:0.0} x {outer.size.z:0.0} m and {outer.size.y:0.0} m tall, " +
                     $"room bounds {room.size.x:0.0} x {room.size.z:0.0} m and {room.size.y:0.0} m tall, " +
                     $"{floors.Count} floor(s) found at " +
-                    string.Join(", ", floors.Select(f => $"{f[0].position.y - EyeHeight - room.min.y:+0.0;-0.0} m"));
+                    string.Join(", ", floors.Select(f => $"{f[0].position.y - EyeHeight - room.min.y:+0.0;-0.0} m")) +
+                    (landmarks.Count == 0 ? "" : "; also pictured: " + string.Join(", ",
+                        landmarks.Select(l => $"{l.Key} ({l.Value.size.x:0.0} x {l.Value.size.z:0.0} m)")));
         End(step, problem.Length == 0 && saved == shots.Count,
             problem.Length == 0 ? $"{saved} pictures; {sizes}" : $"{saved} of {shots.Count} pictures, then: {problem}; {sizes}");
     }
@@ -845,8 +1062,10 @@ internal sealed class SmokeRunner : MonoBehaviour
     /// surfaces at about the same height make a floor if there are enough of them (a cupboard top
     /// is not a floor). On each floor the room is cut into four quarters around its middle, and
     /// the farthest standing place in each quarter with a clear look inwards gets a picture.
+    /// If no floor is found, the answer is four looks outwards from the middle of the room, or
+    /// nothing when orMiddle is off (a building with no room inside it needs no inside pictures).
     /// </summary>
-    private static List<List<Pose>> FindFloorViews(Bounds room, int mask, Vector3 forward)
+    private static List<List<Pose>> FindFloorViews(Bounds room, int mask, Vector3 forward, bool orMiddle = true)
     {
         const int grid = 10;
         var spots = new List<Vector3>();
@@ -883,7 +1102,7 @@ internal sealed class SmokeRunner : MonoBehaviour
             }
             level.Add(spot);
         }
-        if (floors.Count == 0)
+        if (floors.Count == 0 && orMiddle)
         {
             var middle = new Vector3(room.center.x, room.min.y + EyeHeight, room.center.z);
             floors.Add(Enumerable.Range(0, 4)
