@@ -70,7 +70,10 @@ and closes the game. About two minutes per moon on a Steam Deck. It needs the .N
   Steam lobby instead, for the cases where LAN mode behaves differently.
 - **Your saves are not touched.** The run plays on its own save file, and the tool copies the game's whole save
   folder aside before every launch and puts every file back afterwards (the last ten copies are kept in
-  `~/.cache/shackpack/save-backups`).
+  `~/.cache/shackpack/save-backups`). Mods keep files of their own in that folder too. Any of them named after
+  the test save is removed with it, before and after a run: DawnLib's `DawnLib/ContractShackSmokeSave` holds the
+  ship unlockables of that save, and left in place it made the next run start with all the furniture already
+  owned. Settings files that mods create there (InputUtils, Emergency Dice and others) stay.
 - `--moons all` lands on every registered moon.
 - `--enemies` also tries every enemy type, one at a time, on the first moon with an interior: spawn it far from
   the ship, let it live four seconds, then end it the way the game would (kill it if it can die and leave the
@@ -136,7 +139,7 @@ Host a lobby alone and tick off whatever the enabled layers add. Items marked âš
 - [ ] Flashlight, walkie, weapon, spray paint and key go to their reserved slots.
 - [ ] Ship storage chute accepts and returns items.
 - [ ] Terminal is fully usable with the gamepad only (buy an item, route to a moon).
-- [ ] Emote wheel, suit rack paging, spectating enemies after death.
+- [ ] Emote wheel, suit rack paging. (Spectating enemies after death is out since 0.5.0: SpectateEnemies is on trial.)
 
 **Ship**
 - [ ] Ship is enlarged; stairs, doors, ladder and windows work; nothing floats or clips

@@ -1153,6 +1153,16 @@ SAVE_SUBDIR = Path("pfx/drive_c/users/steamuser/AppData/LocalLow/ZeekerssRBLX/Le
 SAVE_BACKUPS = TEST_ROOT / "save-backups"
 
 
+def _test_save_files(compat: Path, test_save: str) -> list[Path]:
+    """The test's own save file and whatever mods keep under its name anywhere in the save folder.
+
+    DawnLib writes DawnLib/Contract<save name> with the ship unlockables of that save. Left behind, it made the
+    next run start with every unlockable already owned, so --furnish had nothing to buy.
+    """
+    base = compat / SAVE_SUBDIR
+    return sorted(p for p in base.rglob(f"*{test_save}*") if p.is_file()) if base.is_dir() else []
+
+
 def _snapshot_saves(compat: Path) -> Path | None:
     """Copy the game's save folder aside. Mods in the test profile write there too."""
     source = compat / SAVE_SUBDIR
@@ -1182,10 +1192,11 @@ def _restore_saves(compat: Path, snapshot: Path | None, test_save: str | None = 
                 restored.append(rel.as_posix())
     removed = []
     if test_save:
-        for path in target_dir.glob(test_save + "*"):
-            if path.is_file() and not (snapshot / path.name).exists():
+        for path in _test_save_files(compat, test_save):
+            rel = path.relative_to(target_dir)
+            if not (snapshot / rel).exists():
                 path.unlink()
-                removed.append(path.name)
+                removed.append(rel.as_posix())
     notes = []
     if restored:
         notes.append(f"{len(restored)} file(s) put back as they were ({', '.join(restored[:4])}{', ...' if len(restored) > 4 else ''})")
@@ -1216,7 +1227,7 @@ def _tidy_after_interrupted_run(restore_saves: bool = False, quiet: bool = False
         if (item.is_file() and item.name != "shackpack-profile.json" and target.is_file()
                 and target not in leftovers and target.read_bytes() == item.read_bytes()):
             leftovers.append(target)
-    interrupted = bool(leftovers) or (compat / SAVE_SUBDIR / SMOKE_SAVE).exists()
+    interrupted = bool(leftovers) or bool(_test_save_files(compat, SMOKE_SAVE))
     if not interrupted and not restore_saves:
         RUN_STATE.unlink(missing_ok=True)
         if not quiet:
@@ -1234,12 +1245,12 @@ def _tidy_after_interrupted_run(restore_saves: bool = False, quiet: bool = False
     if restore_saves:
         _restore_saves(compat, snapshot, SMOKE_SAVE)
     else:
-        for path in (compat / SAVE_SUBDIR).glob(SMOKE_SAVE + "*"):
-            if path.is_file():
-                path.unlink()
-                print(f"Removed the test save {path.name}")
+        for path in _test_save_files(compat, SMOKE_SAVE):
+            path.unlink()
+            print(f"Removed the test save {path.relative_to(compat / SAVE_SUBDIR).as_posix()}")
         if snapshot is not None:
             differ = [f.relative_to(snapshot).as_posix() for f in sorted(snapshot.rglob("*")) if f.is_file()
+                      and SMOKE_SAVE not in f.name     # the test's own files are meant to be gone
                       and (not (compat / SAVE_SUBDIR / f.relative_to(snapshot)).is_file()
                            or (compat / SAVE_SUBDIR / f.relative_to(snapshot)).read_bytes() != f.read_bytes())]
             if differ:
@@ -1278,6 +1289,13 @@ class GameRun:
         if _ensure_dll_override(self.compat):
             print("Added the winhttp override to the Proton prefix "
                   f"(backup: {self.compat / 'pfx' / 'user.reg.shackpack.bak'})")
+        if self.test_save:
+            stale = _test_save_files(self.compat, self.test_save)
+            for path in stale:
+                path.unlink()
+            if stale:
+                print("Removed what an earlier run left under the test save's name: "
+                      + ", ".join(p.relative_to(self.compat / SAVE_SUBDIR).as_posix() for p in stale))
         self.snapshot = _snapshot_saves(self.compat)
         self.added = _link_loader_files(BOOT_PROFILE, self.game)
         print(f"Loader files placed in the game folder: {', '.join(p.name for p in self.added) or 'already present'}")
