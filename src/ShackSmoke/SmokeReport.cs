@@ -58,6 +58,7 @@ internal sealed class CensusRecord
     public int networkPrefabs;
     public List<string> pluginsWithoutInstance = new List<string>();   // listed by BepInEx, but nothing was started for them
     public List<string> prefabsWithoutNetworkId = new List<string>();  // network prefabs whose id is 0: they all share one slot
+    public List<string> prefabsWithNestedNetworkObjects = new List<string>();  // a networked object inside another: only the outer one reaches the other players
     public List<string> enemyNames = new List<string>();
     public List<LevelRecord> levelList = new List<LevelRecord>();
 }
@@ -93,6 +94,13 @@ internal sealed class LandingRecord
     // Unity's own counters, in MB, read in orbit before the lever was pulled and again after take-off. "Used" is what
     // its objects occupy; "reserved" is what it has taken from the system for them, of which it hands little back.
     // Seen from outside the game the two cannot be told apart, and only "used" that keeps growing is a leak.
+    // The facility's powered lights, five seconds or so after landing: how many the game listed, how many of
+    // those no longer exist, and how many exist but were never switched on although the power is on. The game
+    // switches them on by walking its list, and stops for good at an entry that has been destroyed.
+    public int poweredLights;
+    public int poweredLightsGone;
+    public int poweredLightsOff;
+    public bool powerOn = true;
     public float usedBeforeMb;
     public float usedAfterMb;
     public float reservedAfterMb;
@@ -152,6 +160,7 @@ internal sealed class SmokeReport
     public CensusRecord census;
     public List<LandingRecord> landings = new List<LandingRecord>();
     public List<EnemyRecord> enemies = new List<EnemyRecord>();
+    public List<string> enemiesLeftOut = new List<string>();    // types the sweep was told not to spawn (SkipEnemies)
     public List<UnlockableRecord> unlockables = new List<UnlockableRecord>();
 
     [NonSerialized] public string path = Path.Combine(Paths.BepInExRootPath, "ShackSmoke.report.json");

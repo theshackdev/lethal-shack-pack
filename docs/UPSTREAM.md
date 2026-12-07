@@ -684,3 +684,38 @@ met two fire exits only this once.
 
 Suggested fix: make the second fire-exit doorway something the generator must place, or keep the flow off
 moons with more fire exits than it can always place.
+
+---
+
+## Generic Interiors and Wesley's Interiors: prefabs with a networked object nested inside
+
+- **Status:** not filed
+- **Where:** https://github.com/GenericGMD/Generic-Moons/issues for the first nine; for the tentacle the place
+  named in the Wesley's Interiors reports above
+- **Versions:** Generic Interiors 5.2.1, Wesley's Interiors 5.0.19, Lethal Company v81
+
+**Title:** Spawned prefabs contain a nested `NetworkObject`, which Netcode does not spawn for clients
+
+**Text:**
+
+When one of these prefabs is spawned, Unity's Netcode logs
+
+```
+Spawning NetworkObjects with nested NetworkObjects is only supported for scene objects. Child NetworkObjects will not be spawned over the network!
+```
+
+and the inner `NetworkObject` is not spawned on the other players' side. Found by walking the registered network
+prefabs and listing every one with a second `NetworkObject` below its root:
+
+- Generic Interiors, bunker: `Checkpoint 1 Arrangement A`, `B`, `C`, `D` and `Checkpoint Diagonal Arrangement A`,
+  `B`, `C`, each with `Blast Small Door Parent` inside
+- Generic Interiors, storehouse: `SHGaragedoorLever`, with `garagedoormap` inside
+- Generic Interiors: `beeping smoke detector`, with `beeperizer` and `shovel` inside
+- Wesley's Interiors, lab: `WallTentacle`, with `KillTrigger (1)` inside
+
+Seen as host with one player only, so what a client loses was not observed; the blast doors and the tentacle's
+kill trigger look like the ones that matter.
+
+Suggested fix: spawn the inner object as a prefab of its own and parent it after spawning, or take the inner
+`NetworkObject` off and drive that part from the outer object's behaviours.
+

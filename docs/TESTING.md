@@ -150,6 +150,20 @@ and closes the game. About two minutes per moon. It needs the .NET SDK to build 
   and the scripts' heap. The readings from outside cannot tell memory that is still in use from memory Unity
   has freed and kept for later; these can. "Used" that is higher after every take-off is a leak; "reserved"
   that only ever rises is how Unity behaves.
+- `pack/sweep-skip.txt` names enemy types that the sweep of every type leaves out, as `Name :: why`: for an
+  enemy that is known to be broken and that nothing in the pack as shipped can spawn (the Lurker of Welcome To
+  Ooblterra, which is unfinished and throws on every frame). The report lists what was left out and why, and
+  `--enemies Name` still tries it, which is how to see whether the reason still holds.
+- Five seconds after every landing the test counts the facility's powered lights: how many the game listed,
+  how many of those no longer exist, and how many exist but were never switched on although the power is
+  on. The game switches them on by walking its list and stops for good at an entry that has been destroyed,
+  which logs one exception and may leave rooms dark. The report names every landing where a light was gone
+  or left off.
+- When an entrance does not let the player in, the step's failure names the interior, because a door without
+  another side is the interior's doing; an accepted fault can then be tied to the interior. A player who is
+  killed at a door is not counted against that door.
+- The count names every network prefab that has another networked object inside it. Unity sends only the
+  outer one to the other players when such a prefab is spawned.
 - Two enemies are despawned instead of killed in the sweep, and the report says so: the game's Cadaver Bloom and
   the Assimilated Employee of Wesley's moons come out of a player and hand the body back when they die, and one
   that the sweep spawned has no such player. For any other enemy whose removal throws, the report names the

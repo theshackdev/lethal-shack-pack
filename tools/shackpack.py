@@ -42,6 +42,7 @@ LOCK = PACK / "modlist.lock.json"
 CONFIG_DIR = PACK / "config"
 ALLOWLIST = PACK / "log-allowlist.txt"
 ACCEPTED_FAULTS = PACK / "accepted-faults.txt"
+SWEEP_SKIP = PACK / "sweep-skip.txt"
 BASELINE = PACK / "log-baseline.txt"
 TS_README = PACK / "thunderstore" / "README.md"
 MODLIST_MD = ROOT / "docs" / "MODLIST.md"
@@ -770,6 +771,20 @@ def load_accepted_faults() -> list[tuple[re.Pattern, re.Pattern]]:
                 raise Fail(f"{ACCEPTED_FAULTS.name}: '{raw.strip()}' is not 'step :: pattern'")
             faults.append((re.compile(step.strip()), re.compile(detail.strip())))
     return faults
+
+
+def load_sweep_skip() -> dict[str, str]:
+    """Enemy types the sweep leaves out, with the reason: 'Name :: why' lines of pack/sweep-skip.txt."""
+    skipped = {}
+    if SWEEP_SKIP.exists():
+        for raw in SWEEP_SKIP.read_text(encoding="utf-8").splitlines():
+            if not raw.strip() or raw.lstrip().startswith("#"):
+                continue
+            name, sep, why = raw.partition("::")
+            if not sep or not name.strip() or not why.strip():
+                raise Fail(f"{SWEEP_SKIP.name}: '{raw.strip()}' is not 'Name :: why'")
+            skipped[name.strip()] = why.strip()
+    return skipped
 
 
 def judge_smoke(report: dict) -> tuple[bool, list[str]]:
@@ -1563,6 +1578,7 @@ def _arm_smoke(args) -> None:
                 "SaveFile": SMOKE_SAVE, "EnterFacility": "false" if args.no_facility else "true",
                 "SpawnEnemies": "none" if args.enemies is None else ", ".join(args.enemies) or "all",
                 "EnemiesTogether": "true" if args.together else "false",
+                "SkipEnemies": ", ".join(load_sweep_skip()),
                 "Photos": "true" if args.photos else "false",
                 "Furnish": "true" if args.furnish else "false",
                 "AllEntrances": "true" if args.all_entrances else "false",
@@ -1623,6 +1639,9 @@ def _print_smoke_report(report: dict) -> None:
         if census.get("prefabsWithoutNetworkId"):
             print("  ! Network prefabs without an id. They share one slot, so other players are shown the one that "
                   "holds it whenever the host spawns one of the rest: " + "; ".join(census["prefabsWithoutNetworkId"]))
+        if census.get("prefabsWithNestedNetworkObjects"):
+            print("  ! Network prefabs with another networked object inside. Only the outer one is sent to the other "
+                  "players when it is spawned: " + "; ".join(census["prefabsWithNestedNetworkObjects"]))
     landings = [l for l in report.get("landings", []) if l.get("landed")]
     if landings:
         print("What mods spawned for each landing (besides scrap and enemies), and what was still there after take-off:")
@@ -1639,6 +1658,18 @@ def _print_smoke_report(report: dict) -> None:
             if landing.get("leftBehind"):
                 solid = any("(no shape)" not in name and "(item, kept in the ship)" not in name for name in landing["leftBehind"])
                 print(f"    {'!' if solid else ' '} still there in orbit: {', '.join(landing['leftBehind'])}")
+        dark = [l for l in landings if l.get("poweredLightsGone") or (l.get("poweredLightsOff") and l.get("powerOn", True))]
+        if dark:
+            print("Facility lights, five seconds after landing (the game switches them on by walking its list and stops "
+                  "at an entry that no longer exists):")
+            for l in dark:
+                print(f"  ! {l['moon']} ({l.get('interior', '?')}): {l.get('poweredLights', 0)} on the game's list, "
+                      f"{l.get('poweredLightsGone', 0)} of them gone, {l.get('poweredLightsOff', 0)} never switched on"
+                      + ("" if l.get("powerOn", True) else " (the power was off)"))
+        lit = [l for l in landings if l.get("poweredLights")]
+        if lit and not dark:
+            print(f"Facility lights: on all {len(lit)} landing(s) with powered lights every one on the game's list was "
+                  "there and switched on.")
         counted = [l for l in landings if l.get("usedAfterMb")]
         if counted:
             print("Unity's own count of its memory, in orbit (GB): what its objects use before the lever is pulled and after "
@@ -1675,6 +1706,11 @@ def _print_smoke_report(report: dict) -> None:
             print(f"  ! {enemy['name']} ({enemy.get('removal') or 'not removed'}), {enemy['errors']} error line(s):")
             for text in kept[:3]:
                 print(f"      {text[:300]}")
+        left_out = report.get("enemiesLeftOut", [])
+        if left_out:
+            why = load_sweep_skip()
+            print("  Left out of the sweep on purpose (pack/sweep-skip.txt): "
+                  + "; ".join(f"{name} - {why.get(name, 'no reason on file')}" for name in left_out))
         extras = sorted({name for e in enemies for name in e.get("alsoAppeared", [])})
         if extras:
             print(f"  Also turned up during the sweep: {', '.join(extras)}")

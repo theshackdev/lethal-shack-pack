@@ -47,6 +47,7 @@ internal sealed class SmokeSettings
     public readonly ConfigEntry<bool> AllEntrances;
     public readonly ConfigEntry<string> SpawnEnemies;
     public readonly ConfigEntry<bool> EnemiesTogether;
+    public readonly ConfigEntry<string> SkipEnemies;
     public readonly ConfigEntry<bool> Photos;
     public readonly ConfigEntry<bool> Furnish;
     public readonly ConfigEntry<float> MenuSettleSeconds;
@@ -78,6 +79,8 @@ internal sealed class SmokeSettings
             "'all' spawns every registered enemy type once, on the first moon with an interior, then kills or removes it, and records errors per enemy. 'none' skips this. Enemy names, comma-separated, try only those, in that order.");
         EnemiesTogether = config.Bind("Run", "EnemiesTogether", false,
             "Keep every spawned enemy alive until the last one has had its turn, so the ones named in SpawnEnemies meet. For a question about two or three enemies, not for 'all'.");
+        SkipEnemies = config.Bind("Run", "SkipEnemies", "",
+            "Enemy names, comma-separated, that the sweep of 'all' leaves out. For an enemy that is known to be broken and that nothing in the pack spawns. Names given in SpawnEnemies are tried all the same.");
         Photos = config.Bind("Run", "Photos", false,
             "After every landing, save pictures of the ship (outside, inside, and the view around it) to BepInEx/ShackSmoke.photos.");
         Furnish = config.Bind("Run", "Furnish", false,

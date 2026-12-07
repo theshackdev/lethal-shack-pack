@@ -1,0 +1,10 @@
+# Enemy types that the smoke test's sweep (--enemies with no names) does not spawn: 'Name :: why'.
+# The name is the one the report prints. Only for an enemy that is known to be broken AND that nothing in the
+# pack as shipped can spawn, so that leaving it out hides nothing a player could meet. `--enemies Name` still
+# tries it, which is how to check whether the reason still holds. The report lists what was left out.
+
+# Welcome To Ooblterra 2.2.2: the Lurker's class is empty. It sets no first state, so it throws when it starts and
+# on every frame after that, on Ooblterra as much as anywhere (about 500 error lines in the four seconds a sweep
+# lets it live). Every moon's list gives it the chance 0, and Brutal Company's all-enemies feature, which could
+# spawn it, is off by default. Checked 2026-12-07.
+Lurker :: unfinished in Welcome To Ooblterra 2.2.2 (empty class, throws every frame); no moon spawns it

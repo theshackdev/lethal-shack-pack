@@ -284,3 +284,80 @@ SoundChannel\.cpp\(\d+\) : Error executing result \(An invalid seek position was
 # ship's monitor shows no preview for that moon. Matched with the track type, so another clip that fails to
 # play for another reason is still seen.
 ^WindowsVideoMedia error 0x80004005 while reading archive:/[\s\S]*Video Track \[\d+ x \d+\], type: AV01
+
+# StarlancerEnemyEscape, about the fault the owner accepted on 2026-12-07 (pack/accepted-faults.txt): a moon
+# with two fire exits where Generic Interiors' Tower or Wesley's Grand Armory placed only one inside. It looks
+# for the inside half of every entrance so that enemies can use it, and says so when one is missing. Named for
+# that entrance and those two interiors only.
+^EntranceTeleport 2 does not have a matching interior EntranceTeleport\. Interior is (?:TowerFlow|GrandArmoryFlowBackup)\. Please report this error to the author of this interior\.$
+
+# ---- Placed on 2026-12-07 from the mods' and the game's code, before the qualifying runs of 0.5.0 ----
+
+# Brutal Company Minus Extra Reborn, when a level starts: it hands a terminal code to every object that carries
+# the game's Landmine or Turret script, and says this for each one that has no terminal entry of its own.
+# Modded hazards built on those scripts have none (57 at once in Wesley's art museum: its paintings and traps).
+# They never had a code to lose.
+^Terminal Accessible Object is null in GenerateAndSyncTerminalCodeClientRpc\(\)$
+
+# The game's own spike trap, when one starts within 7 m of a door on the inside of a facility. It measures to
+# that door and then reads the door's other side, which a door only looks up once somebody has used it; at the
+# start of a level nobody has. The trap's start-up stops there, before it has chosen between slamming on a
+# timer and waiting for a player, so that one trap waits for a player. Seen with modded interiors (3 of 104
+# landings); the code is the game's.
+^NullReferenceException: Object reference not set to an instance of an object\s+Stack trace:\s+SpikeRoofTrap\.GetNearEntrance \(\)
+
+# Moai Enemy 2.8.2, on the same landing as the two entries for it above (Faith, 17 Moai, the only player just
+# dead): four more exceptions from its Purple and Green variants' think step and from the Purple one's grab of
+# another enemy, which uses that enemy's walking agent and animator without checking that it has them. Not
+# read line by line beyond the grab. One Moai's turn is cut short each time.
+^NullReferenceException: Object reference not set to an instance of an object\s+Stack trace:\s+MoaiEnemy\.src\.MoaiNormal\.(?:PurpleEnemyAI\.(?:DoAIInterval \(\)|grabEnemy \(EnemyAI ai\))|GreenEnemyAI\.DoAIInterval \(\))
+
+# The game's own message when an enemy asks for a path while it stands off the walkable area, and Unity's line
+# that goes with it. Nemo on CaltPrime, six pairs in 1.2 seconds, then it stopped by itself. Named for Nemo:
+# another enemy that does this is still seen once.
+^Agent 'Nemo' #\d+: Agent not on nav mesh when trying to set destination$
+^"CalculatePolygonPath" can only be called on an active agent that has been placed on a NavMesh\.$
+
+# LethalElements, under a Solar Flare on a moon with a sky of its own (Nyx): after colouring its aurora it
+# looks at the moon's "SunTexture" object to put its flare on the sun, and that object there has no picture to
+# read. The flare on the sun is left out; the weather and the aurora are set. The same kind of moon as the
+# LegendWeathers entry above.
+^NullReferenceException: Object reference not set to an instance of an object\s+Stack trace:\s+VoxxWeatherPlugin\.Weathers\.SolarFlareVFXManager\.PopulateLevelWithVFX \(\)
+
+# Unity, once each while a moon's own scene loads: a crushed fence piece in the Budapest scene has a physics
+# body that Unity no longer supports for its shape and gets none, and a lava material on Crystallum is asked
+# for a glow texture it has no slot for. Scenery; named for those objects.
+^Non-convex MeshCollider with non-kinematic Rigidbody is no longer supported since Unity 5\.[\s\S]*Environment/Budapest/
+^Material 'Lava A \(Instance\)(?: \(Instance\))?' with Shader 'HDRP/Lit' doesn't have a texture property '_EmissionMap'$
+
+# The Black Mesa interior, once while it is built: one of its light controllers is not inside a dungeon tile,
+# looks for the tile it belongs to to find the dungeon, and finds none. That one controller does not sort its
+# lights into the groups it would switch; the others in the same landing set up normally.
+^NullReferenceException: Object reference not set to an instance of an object\s+Stack trace:\s+BlackMesa\.Components\.LightController\.FindDungeonGenerator \(UnityEngine\.GameObject& root\)
+
+# Unity's networking, once or twice per landing in an interior that spawns a prefab with another networked
+# object inside it. The smoke test's count names them: Generic Interiors' seven bunker checkpoints (a blast
+# door inside each), its storehouse garage-door lever (the door's map marker inside) and its beeping smoke
+# detector, and the wall tentacle of Wesley's lab (its kill trigger inside). The inner object is not sent to
+# the other players. For the host nothing changes. WHAT THE OTHER PLAYERS MISS IS NOT KNOWN: it needs a
+# second player in the bunker, the storehouse or the lab, and the release notes say so. The message names no
+# prefab, so this entry covers any; a prefab that is new to the count's list is the thing to look at.
+^Spawning NetworkObjects with nested NetworkObjects is only supported for scene objects\. Child NetworkObjects will not be spawned over the network!$
+
+# The game's own light switch, about one landing in ten with the moons layer (Wesley's Expanded Mineshaft and
+# Grand Armory, the carnival, the deep sewers, the Rubber Rooms). The game lists the facility's powered lights
+# when the interior is built and switches them on a moment later by walking the list; a light that has been
+# destroyed in between makes the routine throw and stop, so the lights after it on the list are not switched
+# on by it. The same list is walked when the lights flicker. What removes the light is not known. THE LOG LINE
+# IS ALLOWLISTED, THE EFFECT IS NOT HIDDEN: the smoke test counts, on every landing, the lights that are gone
+# and the lights that were left off, and its report names each landing where either number is not zero.
+^NullReferenceException\s+Stack trace:[\s\S]*UnityEngine\.Animator\.SetBool \(System\.String name, System\.Boolean value\)[^\n]*\s+RoundManager\+<turnOnLights>d__\d+\.MoveNext
+^NullReferenceException: Object reference not set to an instance of an object\s+Stack trace:\s+RoundManager\+<FlickerPoweredLights>d__\d+\.MoveNext
+
+# The game's enemy search routine (ScandalsTweaks and PathfindingLib rewrite it), one or two lines a few seconds
+# before the lights are switched on, on Wesley's own moons with his Expanded Mineshaft interior: five landings
+# of five there, none on the game's moons with the same interior, none anywhere else in 104 landings. An
+# exception without text is what a destroyed object gives, so the likely story is a search that still held a
+# place to go to which was removed just after the interior was built. That one enemy's search stops. Seen and
+# placed by where it happens, NOT explained: which enemy, and what removes the place, are not known.
+^NullReferenceException\s+Stack trace:\s+\(wrapper dynamic-method\) EnemyAI\+<CurrentSearchCoroutine>d__\d+\.DMD<EnemyAI\+<CurrentSearchCoroutine>d__\d+::MoveNext>

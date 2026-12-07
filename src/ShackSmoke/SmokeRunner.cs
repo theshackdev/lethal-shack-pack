@@ -378,6 +378,12 @@ internal sealed class SmokeRunner : MonoBehaviour
             .Where(p => p.Value == null || (object)p.Value.Instance == null)
             .Select(p => p.Value?.Metadata != null ? $"{p.Value.Metadata.Name} ({p.Key})" : p.Key).ToList();
         census.prefabsWithoutNetworkId = PrefabsWithoutNetworkId();
+        census.prefabsWithNestedNetworkObjects = NetworkManager.Singleton.NetworkConfig.Prefabs.Prefabs
+            .Where(p => p != null && p.Prefab != null)
+            .Select(p => new { p.Prefab, inner = p.Prefab.GetComponentsInChildren<NetworkObject>(true).Where(n => n.gameObject != p.Prefab).ToList() })
+            .Where(x => x.inner.Count > 0)
+            .Select(x => x.Prefab.name + " (inside it: " + string.Join(", ", Tally(x.inner.Select(n => n.gameObject.name))) + ")")
+            .Distinct().OrderBy(s => s, StringComparer.Ordinal).ToList();
         if (terminal != null)
         {
             census.terminalKeywords = terminal.terminalNodes?.allKeywords?.Length ?? 0;
@@ -679,6 +685,15 @@ internal sealed class SmokeRunner : MonoBehaviour
         var alive = RoundManager.Instance.SpawnedEnemies.Where(e => e != null).ToList();
         landing.enemiesAlive = alive.Count;
         landing.enemies = Tally(alive.Select(e => e.enemyType != null ? e.enemyType.enemyName : Plain(e.name)));
+        var lights = RoundManager.Instance.allPoweredLightsAnimators;
+        if (lights != null)
+        {
+            var breaker = Object.FindObjectOfType<BreakerBox>();
+            landing.powerOn = !RoundManager.Instance.powerOffPermanently && (breaker == null || breaker.isPowerOn);
+            landing.poweredLights = lights.Count;
+            landing.poweredLightsGone = lights.Count(a => a == null);
+            landing.poweredLightsOff = lights.Count(a => a != null && a.isActiveAndEnabled && a.parameters.Any(p => p.name == "on") && !a.GetBool("on"));
+        }
         End(step, true, $"{landing.enemiesAlive} enemies alive" + (alive.Count > 0 ? ": " + string.Join(", ", landing.enemies) : ""));
 
         if (cfg.Photos.Value)
@@ -963,6 +978,7 @@ internal sealed class SmokeRunner : MonoBehaviour
             var label = door == main ? "the main entrance" : $"'{door.name}' (entrance {door.entranceId})";
             door.TeleportPlayer();
             yield return Pause(2f);
+            if (player.isPlayerDead) break;        // killed at the door: that says nothing about the door
             if (!player.isInsideFactory)
             {
                 problems.Add(label + " did not let the player in");
@@ -996,6 +1012,10 @@ internal sealed class SmokeRunner : MonoBehaviour
         var summary = doors.Count == 1
             ? (problems.Count == 0 ? "went in and came back out" : problems[0])
             : $"{worked} of {doors.Count} entrances lead in and back out" + (problems.Count > 0 ? ": " + string.Join("; ", problems) : "");
+        if (problems.Count > 0)
+        {
+            summary += $" (interior '{landing.interior}')";     // a dead door is the interior's doing: an accepted fault names it
+        }
         End(step, problems.Count == 0, player.isPlayerDead ? summary + "; the player died inside" : summary);
     }
 
@@ -1357,7 +1377,11 @@ internal sealed class SmokeRunner : MonoBehaviour
             }
             if (cfg.SpawnEnemies.Value.Trim().Equals("all", StringComparison.OrdinalIgnoreCase))
             {
-                enemyQueue = new Queue<EnemyType>(types.Values.OrderBy(t => t.enemyName, StringComparer.OrdinalIgnoreCase));
+                var leftOut = new HashSet<string>(cfg.SkipEnemies.Value.Split(',').Select(n => n.Trim()).Where(n => n.Length > 0),
+                                                  StringComparer.OrdinalIgnoreCase);
+                report.enemiesLeftOut = types.Keys.Where(leftOut.Contains).OrderBy(n => n, StringComparer.OrdinalIgnoreCase).ToList();
+                enemyQueue = new Queue<EnemyType>(types.Values.Where(t => !leftOut.Contains(t.enemyName))
+                                                      .OrderBy(t => t.enemyName, StringComparer.OrdinalIgnoreCase));
             }
             else
             {

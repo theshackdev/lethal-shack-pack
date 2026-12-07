@@ -14,3 +14,10 @@
 # 2026-12-06 so that the moons layer can go on; the changelog has to say it. Take this entry out when a fixed
 # DawnLib is in the lock, or when a bridge of ours cures it.
 pocket-item :: ^with empty hands the routine threw NullReferenceException \(at \(wrapper dynamic-method\) GameNetcodeStuff\.PlayerControllerB\.DMD<GameNetcodeStuff\.PlayerControllerB::DestroyItemInSlot>[^;]*; with empty hands the item was not destroyed; while holding [^;]* the carried weight ended at [^;]*: the wrong item's weight was taken off$
+
+# Accepted by the owner on 2026-12-07 ("accept both"). On a moon with two fire exits, Generic Interiors' Tower
+# and Wesley's Grand Armory sometimes come up with one fire exit inside, and the outside door with entrance id 2
+# then has no other side: a player who walks up to it cannot go in. Seen on Divide and Demetrica, 2 of 104
+# landings. Tied to that door and to those two interiors: any other entrance that fails, and the same failure
+# in any other interior, still fails the run. Report drafted in docs/UPSTREAM.md.
+facility:.* :: ^\d+ of \d+ entrances lead in and back out: 'EntranceTeleportB' \(entrance 2\) did not let the player in \(interior '(?:TowerFlow|GrandArmoryFlowBackup)'\)$
