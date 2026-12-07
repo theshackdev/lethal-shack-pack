@@ -332,3 +332,51 @@ I have not found which other groups do it, which wall types, or what the engine 
 pack's own code has nothing that runs at shutdown. Two runs on a Steam Deck that bought the same furniture ended
 normally, so it may depend on the Proton build or the graphics driver. If it helps I can try single groups or
 send the logs.
+
+## Biodiversity: the Coil Crab gives the Giant Sapsucker no look transform, and its shell floods the log in a storm
+
+- **Status:** not filed
+- **Where:** https://github.com/BiodiversityLC/Biodiversity/issues (no existing issue mentions the Coil Crab, the
+  sapsucker or `IVisibleThreat`; checked 2026-12-06)
+- **Versions:** Biodiversity 0.2.95 from Thunderstore (the plugin logs itself as 0.3.0), BepInExPack 5.4.2305,
+  Lethal Company v81. Seen as host, in a pack of 124 plugins; the first part follows from the Coil Crab's own code
+  and the game's, with no other mod involved.
+
+**Title:** Coil Crab returns no look transform as a visible threat, so a Giant Sapsucker near one throws every frame
+
+**Text:**
+
+The Coil Crab implements the game's `IVisibleThreat`, and its `GetThreatLookTransform` returns nothing. The Mic
+Bird in the same mod returns its eye there.
+
+The game's Giant Sapsucker (`GiantKiwiAI.CheckLOSForCreatures`) collects every visible threat within about 40 m
+and draws a line to each one's look transform. It does not check that there is one, and it does this before it
+asks whether the threat is dead. With a Coil Crab in reach, alive or as a body, the sapsucker throws a
+`NullReferenceException` on every frame it looks and does nothing else for as long as that lasts:
+
+```
+NullReferenceException: Object reference not set to an instance of an object
+(wrapper dynamic-method) GiantKiwiAI.DMD<GiantKiwiAI::CheckLOSForCreatures>(GiantKiwiAI,UnityEngine.Vector3,bool,bool)
+(wrapper dynamic-method) GiantKiwiAI.DMD<GiantKiwiAI::AttackIfThreatened>(GiantKiwiAI,bool,UnityEngine.Vector3,single,bool)
+GiantKiwiAI.DoAIInterval ()
+EnemyAI.Update ()
+```
+
+(The two top frames are dynamic methods because other mods in the pack patch them; Buttery Fixes is one.)
+
+How I saw it: on Rend, a Coil Crab was killed and a Giant Sapsucker spawned near the body about a minute later.
+The body was 16 m from the sapsucker, and the log had 198 of these exceptions in the four seconds the sapsucker
+lived. It does not happen every time; the sapsucker skips this check in some of its idle states. Returning the
+crab's eye, or its own transform, from `GetThreatLookTransform` should be enough.
+
+A second thing from the same run, which I understand less well. Rend was stormy. About a second after the crab
+died, Matty's Fixes logged once
+
+```
+LethalLib/com.github.biodiversitylc.Biodiversity/Coil-shell Failed to make prefab Mesh Readable!
+```
+
+and from then until take-off, six minutes later, Unity logged `Particle System is trying to spawn on a mesh with
+zero surface area` 16,472 times. The crab adds its shell to the storm's list of metal objects, so my reading is
+that lightning picked the shell and the game shaped its warning sparks on a mesh it cannot use for that. I have
+not tried it without Matty's Fixes.

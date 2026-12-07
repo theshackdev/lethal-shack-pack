@@ -6,13 +6,15 @@ the tests yet starts with [SETUP.md](SETUP.md).
 
 ## Where things stand
 
-`main` is the released 0.4.0 plus milestone 0.5.0 in progress: the enemies, vehicles and chaos layers are
-enabled, and two full trial runs on the PC passed every step. **0.5.0 is not released and not ready.** Open, in
-this order: the scan has not yet come out clean on a fresh full run; the Giant Sapsucker threw on every think step
-in one sweep of four, and what set it off is not found (it is not StarlancerAIFix; the sweep now names the cause
-if it happens again); one message in a log has not been placed; and the qualifying run on the Deck has not been
-made. Separate from 0.5.0, and older than it: on the PC the game does not close after furniture from the
-Utility Furniture Pack has been bought. Nothing is left running and the game folder is clean.
+`main` is the released 0.4.0 plus milestone 0.5.0: the enemies, vehicles and chaos layers are enabled, and the
+full trial run on the PC has passed every step with a clean log scan. **0.5.0 is not released yet: the
+qualifying run on the Deck has not been made.** Nothing else blocks it. The Giant Sapsucker errors are settled:
+Biodiversity's Coil Crab set them off, and the Coil Crab is switched off in the pack's config until that is
+fixed upstream. Separate from 0.5.0, and older than it: on the PC the game does not close after furniture from
+the Utility Furniture Pack has been bought. Nothing is left running and the game folder is clean.
+
+**Decided by the owner on 2026-12-06 (afternoon):** balancing and the multiplayer shakedown are the owner's own
+and are not steps of this plan any more; the pack is to be finished without waiting for them.
 
 Released, all as GitHub pre-releases, nothing on Thunderstore:
 
@@ -31,9 +33,9 @@ Layers in `pack/modlist.toml` (version `0.5.0`; the lock holds 131 packages, 124
 | qol | 15 / 4 | Released in v0.2.0. BetterUtilitySlot stays on trial (fails next to DawnLib). SpectateEnemies went on trial for 0.5.0: it cannot register enemies next to Brutal Company |
 | ship | 6 / 2 | Released in v0.3.0. ShipHatch stays on trial (leaves its hatch behind at the main menu) |
 | casino | 10 / 4 | Released in v0.4.0. Nobody has played a table |
-| enemies | 26 / 4 | Enabled, trial runs done on the PC. 72 enemy types register and all of them spawn. SolidLib, which Surfaced needs, stops the game's outside music; accepted so that Surfaced can stay |
+| enemies | 26 / 4 | Enabled, trial runs done on the PC. 71 enemy types register and all of them spawn (Biodiversity's Coil Crab is switched off: it breaks the game's Giant Sapsucker). SolidLib, which Surfaced needs, stops the game's outside music; accepted so that Surfaced can stay |
 | vehicles | 6 / 2 | Enabled, trial runs done on the PC. The Company Hauler is in the store; nothing has bought or driven one |
-| chaos | 9 / 0 | Enabled, trial runs done on the PC. Nobody has seen a Brutal Company event |
+| chaos | 9 / 0 | Enabled, trial runs done on the PC. Brutal Company events have run in the tests (DoorFailure, Hell, NeedyCats); nobody has played through one |
 | moons | 19 / 12 | Not started |
 
 **Decided by the owner on 2026-12-06.** SpectateEnemies goes to the test tier, because Brutal Company is the
@@ -44,35 +46,41 @@ on the allowlist: the pack has no daytime or evening outside music until SolidLi
 
 - Boot tests of 0.5.0: clean from a fresh config. One fix on the way: RollingGiant does not start on a new
   install next to LethalPerformance, so `pack/config/nomnomab.rollinggiant.cfg` ships its config.
-- `smoke-test --moons Experimentation Rend Gordion --enemies --furnish --all-entrances`, twice. Both times
-  every step passed, all 72 enemy types spawned and all three ways into the facility worked on both moons.
-  - First run: 31 errors of 7 kinds. Five kinds harmless and allowlisted, two real conflicts, since decided.
-  - Second run, after the decisions: 3 errors of 3 kinds, all new one-off messages from Unity itself. Two are
-    placed and allowlisted. **One is not**: `Failed to call AnimationEvent Invoke of class EnemyAnimationEvent`,
-    once, enemy unknown. It is not on the allowlist, so a run fails on it if it comes back.
-  - The second run's furniture step bought 1 unlockable instead of 96: DawnLib had kept the first run's
-    purchases under the test save's name. The tool now removes such files before and after a run, so the next
-    run is a real furniture test again.
-- **After both full runs the game did not close by itself**, and 25 short runs on 2026-12-06 found why. It is
+- `smoke-test --moons Experimentation Rend Gordion --enemies --furnish --all-entrances`, five times. Every step
+  passed every time; what changed was the log.
+  - First run: 31 errors of 7 kinds. Five kinds harmless and allowlisted, two real conflicts, since decided
+    (SpectateEnemies on trial, SolidLib's error accepted).
+  - Second run: 3 one-off messages from Unity itself. Two are placed and allowlisted. **One is not**: `Failed
+    to call AnimationEvent Invoke of class EnemyAnimationEvent`, once, enemy unknown. It has not come back in
+    the three runs since. It is not on the allowlist, so a run fails on it if it does.
+  - Third run: the Giant Sapsucker errors came back, 198 of them, and the sweep's new check named the cause: a
+    dead Coil Crab 16 m from the sapsucker. Two more new kinds, both placed: the Coil Crab's shell made Unity
+    warn 16,472 times in a storm, and the game's entrance check threw twice on the second landing because of
+    the furniture pack's ship fire exit (harmless, allowlisted). First run with Brutal Company events:
+    DoorFailure, Hell and NeedyCats on Experimentation, 21 enemies alive at landing and the day already late.
+  - Fourth run, with the crab's own `EnableCoilCrab = false`: not enough. That setting leaves the crab
+    registered, the sweep spawned it, and the sapsucker threw 185 times with the body 7 m away.
+  - **Fifth run, with `CoilCrabHandler = false` in `pack/config/com.github.biodiversitylc.Biodiversity.cfg`:
+    clean.** 71 enemy types (the crab and its shell are gone), all of them spawned, 96 unlockables bought, three
+    of three ways into the facility on both moons, a stormy Rend, and no error in the scan that is not on the
+    allowlist. 15 minutes.
+- **The Giant Sapsucker and the Coil Crab.** The sapsucker draws a line to the "eye" of every threat within
+  about 40 m, dead ones included, and throws on every frame when one has none. Biodiversity's Coil Crab is the
+  only enemy in the pack that hands over none. StarlancerAIFix, suspected at first, has nothing to do with it.
+  Two short runs on Experimentation did not show the fault (the crab was not in the sapsucker's search when the
+  report looked); both full runs on Rend did. A report for Biodiversity is drafted.
+- **The sweep got three things on the way**: it names every enemy without a look transform, alive or as a
+  body, and what is in the sapsucker's reach; `--enemies NAME NAME` tries only the named types; `--together`
+  keeps them alive side by side, three minutes a run ([TESTING.md](TESTING.md)).
+- **After every full run the game did not close by itself**, and 25 short runs on 2026-12-06 found why. It is
   not 0.5.0: it is the **Utility Furniture Pack**, in the pack since 0.3.0. Once its furniture has been bought,
   Unity logs its normal shutdown and the game's main thread keeps running. Landings, the enemy sweep and the
   Company all close normally; `--moons none --furnish` hangs, with the 0.4.0 mods too, and with nothing but
   foundation and that one mod. Its walls alone are enough, and with the walls switched off it still hangs, so no
-  single setting cures it. The Deck's earlier runs with `--furnish` ended in the normal time. The tool now waits
-  60 seconds and closes the game itself (`--quit-wait`); the first time it waited 36 minutes.
-- One of those short runs, a sweep of all 72 enemy types on one moon, logged **297 errors from the game's own
-  Giant Sapsucker**, one per think step for the five seconds it lived. The two full runs did not have them.
-  Not allowlisted.
-- **Follow-up on the sapsucker, later on 2026-12-06: not seen again, cause not found.** The sapsucker draws a
-  line to the "eye" of every threat within about 40 m and throws when one has none. Two runs with a new check in
-  the sweep: 69 enemy types on Experimentation (clean scan, no sapsucker errors; the day ended before Tulip
-  Snake, Urchin and Vermin), and a Coil Crab kept alive with a sapsucker spawned on the same spot (clean). StarlancerAIFix's nine
-  enemies all have an eye, so it is no longer the suspect. Biodiversity's Coil Crab has none, by its own code,
-  but the sapsucker's search does not find the crab, so that does no harm as things are. The sweep now names
-  every enemy without an eye and what was in the sapsucker's reach, and `--enemies NAME NAME --together` puts
-  named enemies side by side in three minutes ([TESTING.md](TESTING.md)).
+  single setting cures it. The Deck's earlier runs with `--furnish` ended in the normal time. The tool waits
+  60 seconds and closes the game itself (`--quit-wait`).
 
-Everything is in [COMPAT.md](COMPAT.md), with five new report drafts in [UPSTREAM.md](UPSTREAM.md).
+Everything is in [COMPAT.md](COMPAT.md), with six new report drafts in [UPSTREAM.md](UPSTREAM.md).
 
 **Machines.** The Deck made every run up to 0.4.0. The Linux PC was set up on 2026-12-05 (ordinary Steam
 install, Proton GE 11-7, .NET SDK 10 from the distribution) and made every run for 0.5.0 so far. Timings from
@@ -85,23 +93,26 @@ on the PC and the qualifying run on the Deck.
 
 ### Milestone 0.5.0: enemies, vehicles and chaos together
 
-1. Trial run again on the PC, about 15 minutes:
-   `smoke-test --moons Experimentation Rend Gordion --enemies --furnish --all-entrances`. The log scan has to
-   come out clean. Things to read in the report:
-   - **The Giant Sapsucker.** If `NullReferenceException` in `GiantKiwiAI.CheckLOSForCreatures` comes back, the
-     report has a line "In reach of the GiantKiwi while it was tried" that names the threat without an eye, and
-     a list of every enemy without one (so far only the Coil Crab, which the sapsucker does not see). That names
-     the mod; then a setting, a report, or the test tier. If the errors are there and that line is not, the
-     cause is not a threat's eye: look at the sapsucker's own eggs next, which the same routine reads. If the
-     run is clean, it stays as seen once and not explained, and off the allowlist.
-   - "The game did not close by itself" will be there on the PC as long as the furniture pack is in. It costs
-     a minute and does not fail the run.
-   - New one-off messages. With 72 enemy types every run meets different ones; place each before it goes on
-     the allowlist. One is waiting from the second full run: `Failed to call AnimationEvent Invoke of class
+1. **Qualifying run on the Deck**, the one thing left before the tag:
+   `smoke-test --moons Experimentation Rend Gordion --enemies --furnish --all-entrances --photos NAME`. The
+   Deck has not started this pack yet: its first start downloads 350 MB of new packages. Things to read in the
+   report:
+   - "Enemies that give a Giant Sapsucker nothing to look at" should be empty. A name there is another enemy
+     with the Coil Crab's fault: the same handling (a setting, a report).
+   - Whether the game closes by itself. On the PC it does not once furniture is bought (step 2); on the Deck it
+     did up to 0.4.0.
+   - New one-off messages. With 71 enemy types every run meets different ones; place each before it goes on
+     the allowlist. One is waiting since the second PC run: `Failed to call AnimationEvent Invoke of class
      EnemyAnimationEvent`, enemy unknown, not allowlisted.
-   - "networked objects in orbit": 407 before the first landing, 507 after the sweep, 544 after the next. That
-     is Poltergeist's leftover helper per enemy, as measured before; decide whether Poltergeist stays.
-   - Three bee hives were kept as scrap after the sweep landing of the first run, unexplained.
+   - "networked objects in orbit": on the PC 404 before the first landing, 510 after the sweep, 526 after the
+     next. That is Poltergeist's leftover helper per enemy, as measured before; decide whether Poltergeist
+     stays.
+
+   Then: findings into `COMPAT.md`, a changelog entry with "Tested" and "Not tested yet", commit, push, CI
+   green, `git tag -a v0.5.0`, push the tag, check the release. The changelog entry has to say four things
+   players will notice: no outside music (SolidLib), spectating enemies is gone for now (SpectateEnemies on
+   trial), the Cruiser's radio mod plays only songs they add themselves, and Biodiversity's Coil Crab is
+   switched off until its mod is fixed.
 2. **The furniture pack and the game that does not close.** Not a 0.5.0 matter, but it should be known before
    the next release. Two checks say whether it is this PC's Proton:
    - on the Deck, `smoke-test --moons none --furnish` (two minutes; the report says so if the game hangs);
@@ -113,13 +124,8 @@ on the PC and the qualifying run on the Deck.
    about two minutes a run, with the pack's `[Store Toggle]` settings.
 3. Still open from this milestone, none of it blocking: CruiserTunes has no songs unless players add their own
    (keep it for its radio settings, or drop it); which enemies StarlancerEnemyEscape lets outside (by default
-   few); the Buttery Fixes radar error did not appear, but nothing destroyed a live Butler either.
-4. Qualifying run on the Deck with the same options as step 1 plus `--photos`, then: findings into `COMPAT.md`,
-   a changelog entry with "Tested" and "Not tested yet", commit, push, CI green, `git tag -a v0.5.0`, push the
-   tag, check the release. The Deck has not started this pack yet: its first start downloads 350 MB of new
-   packages. The changelog entry has to say three things players will notice: no outside music (SolidLib),
-   spectating enemies is gone for now (SpectateEnemies on trial), and the Cruiser's radio mod plays only songs
-   they add themselves.
+   few); the Buttery Fixes radar error did not appear, but nothing destroyed a live Butler either; three bee
+   hives were kept as scrap after the sweep landing of the first run, unexplained.
 
 ### Milestone 0.6.0: moons, interiors and weather
 
@@ -141,18 +147,25 @@ on the PC and the qualifying run on the Deck.
 
 ### After that
 
-1. **Balance for 9+ players.** Spawn weights and scrap per moon (LunarConfig), event weights (Brutal Company),
-   casino payouts (CasinoBalanceTweaks), lobby size (MoreCompany), join timeout (LobbyControl), render scale and
-   culling for the Deck as host. Aim: a competent crew makes quota most runs.
-2. **Multiplayer shakedown.** Two players, then a full lobby. Collect the host's log and one client's log and
-   run `scan-log --file` on both.
-3. **Bridges, only for conflicts that testing reproduced.** One plugin, `src/ShackBridges`, one module per
-   conflict, each loaded only when both mods are present and switchable in config. Released on GitHub only. A
-   mod that needs a bridge to work at all stays out of the Thunderstore pack.
-4. **v1.0.0 on Thunderstore.** The owner creates the account and the `TheShackDev` team and uploads the zip
+**Decided by the owner on 2026-12-06:** balancing and the multiplayer shakedown are the owner's own, done by
+playing, and are no longer steps of this plan. The pack gets finished without waiting for them; what the owner
+reports from play is fixed here when it comes in. For reference, what they cover:
+
+- Balance for 9+ players: spawn weights and scrap per moon (LunarConfig), event weights (Brutal Company), casino
+  payouts (CasinoBalanceTweaks), lobby size (MoreCompany), join timeout (LobbyControl), render scale and culling
+  for the Deck as host. Aim: a competent crew makes quota most runs.
+- Multiplayer: two players, then a full lobby. A host's log and a client's log can be checked with
+  `scan-log --file`.
+
+What is left after the moons milestone:
+
+1. **Bridges, only for conflicts that testing or play reproduced.** One plugin, `src/ShackBridges`, one module
+   per conflict, each loaded only when both mods are present and switchable in config. Released on GitHub only.
+   A mod that needs a bridge to work at all stays out of the Thunderstore pack.
+2. **v1.0.0 on Thunderstore.** The owner creates the account and the `TheShackDev` team and uploads the zip
    from `shackpack.py build` through the web form, with the categories `Modpacks` and `AI Generated`. One real
    import of the `.r2z` into r2modman has to work before that.
-5. **Later:** the controller mod, and original mods for gaps nobody fills (a slot machine in the terminal,
+3. **Later:** the controller mod, and original mods for gaps nobody fills (a slot machine in the terminal,
    playing as an enemy after death, new vehicles).
 
 ## What the owner can do now
@@ -188,11 +201,13 @@ All of them, with dates and details, are in [COMPAT.md](COMPAT.md).
 - RollingGiant does not start on a new install next to LethalPerformance. Fixed by shipping its config.
 - On the PC the game does not close once furniture from the Utility Furniture Pack has been bought. In the pack
   since 0.3.0; not seen on the Deck. Open.
-- The Giant Sapsucker threw on every think step in one sweep of four. Not seen again and not explained;
-  StarlancerAIFix is cleared. Open.
+- Biodiversity's Coil Crab hands the game's Giant Sapsucker no look transform, and a sapsucker near one, alive
+  or dead, throws on every frame. Its shell also floods the log in a storm. The Coil Crab is switched off in the
+  pack's config; report drafted.
 
 Report drafts for other people's mods are in [UPSTREAM.md](UPSTREAM.md): Buttery Fixes, ShipHatch, Emergency
-Dice (two), Poltergeist, RollingGiant, SolidLib, SpectateEnemies, Brutal Company and the Utility Furniture Pack.
+Dice (two), Poltergeist, RollingGiant, SolidLib, SpectateEnemies, Brutal Company, the Utility Furniture Pack and
+Biodiversity.
 None has been filed.
 
 ## Not verified yet

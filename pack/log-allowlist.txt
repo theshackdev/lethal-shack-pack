@@ -35,6 +35,15 @@ No sound-packs were found to load|^The game will freeze for a moment
 # fails the scan.
 ^NullReferenceException: Object reference not set to an instance of an object[\s\S]*\nMysteryDice\.Patches\.StartOfRoundPatch\.ResetSettingsShared \(\)[^\n]*\nMysteryDice\.Networker\.OnNetworkDespawn \(\)
 
+# The game's own entrance check, set off by the Utility Furniture Pack's ship fire exit. That door stays on the ship
+# from moon to moon and still points at the other side it found on the last moon, which is gone with that moon. The
+# pack switches the door back on as the next moon starts to load, and the game's check for enemies near the other
+# side then reads the dead reference: twice, about a second apart, on a landing after the first, and only if an
+# enemy already exists by then. A NullReferenceException with no text is Unity's for a destroyed object. The door
+# worked on that landing (--furnish --all-entrances, 2026-12-06). The same lines from a moon's own entrance would
+# mean a door whose other side was removed; --all-entrances tests every door directly.
+^NullReferenceException\s*\n(?:Stack trace:\s*\n)?\s*EntranceTeleport\.Update \(\)
+
 # Emergency Dice Updated, at the Company while the crew owns the furniture pack's ship fire exit: at every round
 # start it asks each entrance for its other side and logs this for any that has none. The ship's fire exit has no
 # other side at the Company, where there is no facility. The same run without that door logged nothing
