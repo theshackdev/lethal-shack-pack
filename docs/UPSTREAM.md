@@ -560,3 +560,127 @@ player's pockets run into the first case, and the shotgun loading a shell runs i
 
 Two ways out that I can see: treat a failed fourth match as "someone else has fixed the icon" and carry on to
 the fifth, or make the fifth step before the fourth.
+
+---
+
+## Moai Enemy: nine log errors per Moai per ground check once another mod adds footstep surfaces
+
+- **Status:** not filed
+- **Where:** the Thunderstore page of `bcs4313-Moai_Enemy` gives no source or issue link; ask in its thread on the
+  Lethal Company Modding Discord
+- **Versions:** Moai Enemy 2.8.2, DawnLib 0.9.27, Wesley's Moons and Generic Moons (which register the surfaces),
+  Lethal Company v81
+
+**Title:** `getCurrentMaterialSittingOn` logs `Tag: … is not defined` for every footstep surface that is not a Unity tag
+
+**Text:**
+
+To pick a sliding sound, `getCurrentMaterialSittingOn` loops over `StartOfRound.Instance.footstepSurfaces` and calls
+`collider.CompareTag(surfaceTag)` for each. Moons that register footstep surfaces of their own through DawnLib add
+entries whose `surfaceTag` is not a tag in Unity's tag list (`GenericFootsteps/Ash`, `MagicWesley/Crystal`, and
+seven more with the packs named above). Unity answers `false` and logs an error for each:
+
+```
+Tag: GenericFootsteps/Ash is not defined.
+Tag: MagicWesley/Crystal is not defined.
+```
+
+That is nine error lines per Moai per check, on every moon, vanilla ones included, for as long as a Moai is alive.
+On one landing with 17 Moai the log took 19,755 of these lines in 76 seconds. Nothing breaks; it is the volume.
+
+Suggested fix: compare `collider.tag` with the surface's tag as strings (no error for an unknown tag), or skip
+surfaces whose tag is not defined, or catch the vanilla tags only.
+
+Two smaller things from the same landing, after the only player had died: `GreenEnemyAI.generateFleeingPosition`
+reads `targetPlayer.transform` without checking that there is a target (152 exceptions in eleven seconds), and
+`MOAIAICORE.baseHeadingToEntrance` reads `nearestEntrance` before one has been found (4 exceptions).
+
+---
+
+## Brutal Company Minus Extra Reborn: vents keep an index into the enemy list it restores at take-off
+
+- **Status:** not filed
+- **Where:** the same place as the report above about a trailing space in an enemy name
+- **Versions:** BrutalCompanyMinusExtraReborn 2.2.2, Lethal Company v81
+
+**Title:** `ArgumentOutOfRangeException` in `RoundManager.SpawnEnemyGameObject` on every frame while the ship leaves
+
+**Text:**
+
+On ship leave the mod logs `Restoring un-modified level enemy spawns on current level.` and puts the level's
+original `Enemies` list back. A vent that is already counting down still holds `enemyTypeIndex` for the longer
+list. When its time comes, `SpawnEnemyFromVent` → `SpawnEnemyOnServer` → `SpawnEnemyGameObject` reads
+`currentLevel.Enemies[enemyNumber]` past the end, throws, and the vent stays "ready", so the same exception comes
+on every frame until the level unloads:
+
+```
+Found enemy vent which has its time up: VentEntrance(Clone). Spawning BellCrab from vent.
+ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+(wrapper dynamic-method) RoundManager.DMD<RoundManager::SpawnEnemyGameObject>(RoundManager,UnityEngine.Vector3,single,int,EnemyType)
+RoundManager.SpawnEnemyOnServer (UnityEngine.Vector3 spawnPosition, System.Single yRot, System.Int32 enemyNumber)
+(wrapper dynamic-method) RoundManager.DMD<RoundManager::SpawnEnemyFromVent>(RoundManager,EnemyVent)
+```
+
+Seen on 2 of 71 landings: 19 lines leaving one moon, 620 leaving another. Harmless for play (the ship is going),
+noisy in the log.
+
+Suggested fix: restore the list after the level has unloaded, or clear the vents' pending spawns
+(`vent.occupied = false`) when restoring.
+
+---
+
+## Brutal Company Minus Extra Reborn: the Facility Ghost's Toil-Head step cannot load
+
+- **Status:** not filed
+- **Where:** as above
+- **Versions:** BrutalCompanyMinusExtraReborn 2.2.2, Toil-Head 1.9.1, Lethal Company v81
+
+**Title:** `TypeLoadException` in `FacilityGhost.OnUpdate` when the ghost rages turrets and Toil-Head is installed
+
+**Text:**
+
+`ToilHeadHandler.AttemptToRageToilHeadTurrets` is written with C# `dynamic` (`dynamic val2 = val;
+val2.turretMode == …`). That needs `Microsoft.CSharp.dll`, which Lethal Company does not ship, so the method
+cannot be compiled at run time:
+
+```
+Facility ghost attempts to rage turrets
+TypeLoadException: Failure has occurred while loading a type.
+BrutalCompanyMinus.Minus.Handlers.FacilityGhost.OnUpdate () (at …/Minus/Handlers/FacilityGhost.cs:146)
+```
+
+The ordinary turrets have been handled by then; the Toil-Head ones never are. Eleven times in two hours.
+
+Suggested fix: use the reflection the neighbouring `DisableToilHeadTurret` already uses (`GetField` /
+`GetMethod` on the type found by name) instead of `dynamic`.
+
+---
+
+## Generic Interiors and Wesley's Interiors: a moon's second fire exit has no door inside
+
+- **Status:** not filed
+- **Where:** https://github.com/GenericGMD/Generic-Moons/issues for the Tower; for Wesley's Interiors the place
+  named in the reports above
+- **Versions:** Generic Interiors 5.2.1 (Tower, `TowerFlow`), Wesley's Interiors 5.0.19 (Grand Armory,
+  `GrandArmoryFlowBackup`), LethalLevelLoader as installed with them, Lethal Company v81
+
+**Title:** With two fire exits on the moon, the interior places only one: the second door outside does nothing
+
+**Text:**
+
+On a moon with two fire exits (Generic Moons' Divide, Wesley's Demetrica) these two interiors came up with one
+fire exit inside. The outside door with entrance id 2 has no counterpart, the player cannot go in through it,
+and StarlancerEnemyEscape reports the same thing from its side:
+
+```
+EntranceTeleport 2 does not have a matching interior EntranceTeleport. Interior is TowerFlow. Please report this error to the author of this interior.
+EntranceTeleport 2 does not have a matching interior EntranceTeleport. Interior is GrandArmoryFlowBackup. Please report this error to the author of this interior.
+```
+
+Found by a scripted run that walks through every entrance of every moon: 2 of 71 landings. Both interiors were
+fine on a moon with one fire exit. The Grand Armory also placed two on another moon with two (Corrosion) in the
+same run, so for that one it is a layout that sometimes comes out one doorway short, not a fixed limit; the Tower
+met two fire exits only this once.
+
+Suggested fix: make the second fire-exit doorway something the generator must place, or keep the flow off
+moons with more fire exits than it can always place.

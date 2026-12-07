@@ -542,8 +542,7 @@ internal sealed class SmokeRunner : MonoBehaviour
         }
         catch (Exception e)
         {
-            var where = (e.StackTrace ?? "").Split('\n').Select(l => l.Trim()).FirstOrDefault(l => l.Length > 0) ?? "";
-            return e.GetType().Name + (where.Length > 0 ? " (" + where + ")" : "");
+            return Describe(e);
         }
     }
 
@@ -1477,7 +1476,7 @@ internal sealed class SmokeRunner : MonoBehaviour
             }
             catch (Exception e)
             {
-                if (record.failure.Length == 0) record.failure = "removal threw: " + e.Message;
+                if (record.failure.Length == 0) record.failure = "removal threw " + Describe(e);
             }
             yield return Pause(1.5f);        // death code, drops and whatever a dying enemy spawns
 
@@ -1638,15 +1637,21 @@ internal sealed class SmokeRunner : MonoBehaviour
     /// never removes mid-round is plainly despawned, which is a test-only act: mods that keep
     /// track of such an enemy need not expect it.
     /// </summary>
+    // Enemies that come out of a player and hand the body back when they die: the game's Cadaver Bloom and the copy
+    // of it in Wesley's moons. One that the sweep spawned has no such player and its kill routine throws on the
+    // first line that uses it, so the sweep despawns these instead. Named by class: the second is not ours to reference.
+    private static readonly HashSet<string> BornFromAPlayer = new HashSet<string> { "CadaverBloomAI", "AssimilatedEmployee" };
+
     private static string Remove(EnemyAI enemy, NetworkObject networkObject)
     {
         var type = enemy.enemyType;
-        if (type != null && type.canDie)
+        var killable = !BornFromAPlayer.Contains(enemy.GetType().Name);
+        if (killable && type != null && type.canDie)
         {
             enemy.KillEnemyOnOwnerClient();
             return "killed";
         }
-        if (type != null && type.canBeDestroyed)
+        if (killable && type != null && type.canBeDestroyed)
         {
             enemy.KillEnemyOnOwnerClient(overrideDestroy: true);
             return "destroyed";
@@ -1655,6 +1660,13 @@ internal sealed class SmokeRunner : MonoBehaviour
         {
             RoundManager.Instance.DespawnEnemyOnServer(networkObject);
         }
-        return "despawned";
+        return killable ? "despawned" : "despawned (its kill needs the player it came out of)";
+    }
+
+    /// <summary>The kind of exception and the first line of its stack: enough to see whose code threw.</summary>
+    private static string Describe(Exception e)
+    {
+        var where = (e.StackTrace ?? "").Split('\n').Select(l => l.Trim()).FirstOrDefault(l => l.Length > 0) ?? "";
+        return e.GetType().Name + (where.Length > 0 ? " (" + where + ")" : "");
     }
 }

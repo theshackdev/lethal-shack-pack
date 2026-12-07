@@ -156,10 +156,11 @@ SoundChannel\.cpp\(\d+\) : Error executing result \(An invalid seek position was
 # picture. Expect it on any moon with a sky of its own.
 ^Failed to find SunTexture transform in the actual moon scene\.$
 
-# Moons layer: the game's own message when it sets a scrap value on an item that has no scan node. Three items of
-# Wesley's art museum interior have none: they get their value and can be sold, they just cannot be scanned.
+# Moons layer: the game's own message when it sets a scrap value on an item that has no scan node. Five items of
+# Wesley's art museum and its shop moon Galetry have none, and neither has a shovel that a moon lays out as scrap
+# (Glimmer, Lecaro): they get their value and can be sold, they just cannot be scanned.
 # Named one by one, so that another item without a scan node is still seen once.
-^Scan node is missing for item!: (?:GlassOfBloodPrefab|GlassOfGlassPrefab|DeWeedBottle)\(Clone\)$
+^Scan node is missing for item!: (?:GlassOfBloodPrefab|GlassOfGlassPrefab|GlassOfClownPrefab|GlassOfMilkPrefab|DeWeedBottle|ShovelItem)\(Clone\)$
 
 # Moons layer: the game's own message, eleven seconds into a landing, when it tells everyone the scrap values and
 # one of the scrap items it spawned for the level is already gone. That item is left out of the day's total and
@@ -177,8 +178,9 @@ SoundChannel\.cpp\(\d+\) : Error executing result \(An invalid seek position was
 # Generic's, Tolian's; not the game's own moons, which have none). The terrain's far-distance material is asked
 # for a texture slot that the copy of the shader shipped in the moon's bundle does not have, so that slot stays
 # empty. In the test's pictures of Auralis and Etern the ground is drawn and textured (dist/photos); how the far
-# hills look next to the near ones is for the owner's eye.
-^Material 'Hidden/HDRP/TerrainLit_Basemap' with Shader 'Hidden/HDRP/TerrainLit_Basemap' doesn't have a texture property '_MetallicTex'$
+# hills look next to the near ones is for the owner's eye. A terrain with holes cut into it uses a variant of the
+# material, named with "(Holes)".
+^Material 'Hidden/HDRP/TerrainLit_Basemap(?: \(Holes\))?' with Shader 'Hidden/HDRP/TerrainLit_Basemap' doesn't have a texture property '_MetallicTex'$
 
 # Moons layer: SmartEnemyPathfinding 0.0.4 (pulled in as a dependency; it lets the masked enemy roam with
 # PathfindingLib's routine). Every time a masked enemy walks through an entrance this way, the routine teleports
@@ -194,3 +196,84 @@ SoundChannel\.cpp\(\d+\) : Error executing result \(An invalid seek position was
 # the collider while DawnLib's marker, copied along, still needs it. The copy keeps a collider, 5 cm up, on the
 # radar layer. Nothing was seen of it: the landing, both entrances and the take-off passed.
 ^Can't remove MeshCollider because DawnSurface \(Script\) depends on it$
+
+# ---- From the run over every moon (2026-12-06, 71 landings and the enemy sweep, whole pack with the moons layer) ----
+
+# Moai Enemy 2.8.2 next to the moons layer. To pick a sliding sound a Moai asks the ground under it whether it
+# carries each footstep surface the game knows, by Unity tag. Wesley's moons and Generic Moons register nine
+# surfaces of their own whose names are not Unity tags (DawnLib marks that ground with a component instead), and
+# Unity logs an error for each one asked: nine lines per Moai per check, on every moon, for as long as a Moai is
+# alive. The check answers "no", which is right, and nothing else happens. The cost is the log itself: 20,043
+# lines in the 76 seconds on Faith with 17 Moai. Whether that costs frame time on the Deck is not measured.
+^Tag: (?:GenericFootsteps|MagicWesley)/\w+ is not defined\.$
+
+# BrutalCompanyMinusExtraReborn at take-off. When the ship leaves it puts the moon's own list of enemies back.
+# A vent that was already counting down holds a position in the longer list its events had made, and when its
+# time comes the game reads past the end of the list: this error on every frame until the level is gone (19 lines
+# leaving Collateral, 620 leaving Calist). The enemy that was due does not come out, and the ship is leaving.
+# Matched with both frames. The same error in the middle of a day would be matched too; none has been seen.
+^ArgumentOutOfRangeException: Index was out of range\.[\s\S]*RoundManager::SpawnEnemyGameObject>[\s\S]*RoundManager::SpawnEnemyFromVent>
+
+# BrutalCompanyMinusExtraReborn with Toil-Head installed, in its Facility Ghost event. When the ghost picks
+# "rage the turrets" it first sets off the ordinary turrets and then calls its Toil-Head helper, which is written
+# with C#'s "dynamic" and needs Microsoft.CSharp.dll; the game does not ship that file, so the helper cannot be
+# loaded. The ghost's turn ends there (Toil-Head turrets are left alone) and its next turn comes as usual.
+# Eleven lines in two hours.
+^TypeLoadException: Failure has occurred while loading a type\.\s+Stack trace:\s+BrutalCompanyMinus\.Minus\.Handlers\.FacilityGhost\.OnUpdate \(\)
+
+# BrutalCompanyMinusExtraReborn's own notices, logged as errors: an event wanted to place a scrap item and the
+# interior had no spot left for it, an event had nothing to turn scrap into, and an event's object was already
+# gone when the event cleaned up. The mod says so and carries on.
+^No positions to spawn scrap: .+$
+^ScrapToTransmuteTo Count is 0, returning\.$
+^Unexpected exception while despawning/destroying '[^']+': Object is not spawned$
+
+# Moai Enemy 2.8.2, on a moon full of them after the only player had died (Faith). The Green Moai works out
+# where to flee from the player it targets without checking that it still has one (152 lines in eleven seconds),
+# and the Gold Moai walks to "the nearest entrance" before it has looked one up (4 lines). Each throws on its
+# think step until it picks a new target. With players alive the Moai behaved; matched with their stack frames.
+^NullReferenceException: Object reference not set to an instance of an object\s+Stack trace:\s+MoaiEnemy\.src\.MoaiNormal\.(?:GreenEnemyAI\.generateFleeingPosition|MOAIAICORE\.baseHeadingToEntrance) \(\)
+
+# Wesley's moons (WesleysInteriorTools), when a Contaminated Centipede dies anywhere but on the moon whose side
+# objective it is: its death reports to that moon's objective keeper, and elsewhere there is none. One line per
+# death; the centipede dies as it should. Seen in the enemy sweep.
+^NullReferenceException: Object reference not set to an instance of an object\s+Stack trace:\s+WesleysInteriorTools\.Features\.CreatureDeathObjective\.CreatureDeath \(\)
+
+# Toil-Head, when a masked enemy from another mod spawns (the three kinds of disturbed masked, the Ghost
+# Player): it tries to give every masked enemy a turret head, has no head data for these, says so twice and
+# leaves them as they are.
+^Error: Failed to try set "[^"]+" Turret-Head on server\. TurretHeadData is null\.$
+
+# Unity, most likely about the game's Giant Sapsucker (twice in this sweep, both while the sapsucker was the
+# enemy being tried; once in an earlier sweep during another enemy's turn, with naturally spawned enemies alive).
+# An animation carries an event named "Invoke" aimed at the game's EnemyAnimationEvent; the only function of
+# that name there is Unity's own Invoke(name, delay), which an animation cannot call, and the event is skipped. Whether the unmodded game prints it too has not
+# been checked: the baseline run had no sapsucker.
+^Failed to call AnimationEvent Invoke of class EnemyAnimationEvent\.
+
+# Scarlet Mansion, when its Ghost Knight is spawned where there is no mansion. Only the enemy sweep does that:
+# the knight belongs to the mansion's own event. It reports the failed spawn and the exception behind it.
+^Tried to ghost knight spawn at \([^)]*\), but completely failed$
+^System\.NullReferenceException: Object reference not set to an instance of an object\s+at ScarletMansion\.KnightGhostVariant\.SyncKnightAtPositionClientRpc
+
+# Tartarus: a taunt its Normal Shadow logs, at error level, when it is killed. Not an error.
+^HAAH FUCK YOU!!$
+
+# The game's own meteor shower, twice while taking off from Corrosion: the shower was still running when the
+# level's objects were cleared, and its next step reached for a meteor that had gone with them.
+^NullReferenceException\s+Stack trace:\s+MeteorShowers\.MeteorUpdate \(Meteor meteor\)
+
+# The game's own message when an enemy's search has no place left to go to within its range: it does not search
+# that round. Baboon hawks on March, 17 lines, most of them while the ship was leaving.
+^Error! 'Baboon hawk' #\d+ eliminated all possible nodes, so it cannot search\.$
+
+# DawnLib, once in 71 landings (taking off from Descent): it was writing its own save data while something
+# added to it, gave that write up and said so. It writes again at the next save.
+^Error happened while trying to save PersistentDataContainer \([^)]*\):\s+System\.InvalidOperationException: Collection was modified
+
+# Unity's video player under Proton, when a moon's preview on the ship's monitor is cut off: the lever is pulled
+# or the ship routes elsewhere while the next picture is being read, and Proton's media layer reports the
+# abandoned read as an error (code 0x80004004, "operation aborted"). Two to four lines per landing on modded
+# moons that ship a preview. The other code seen from the same place, 0x8007000e "out of memory", is NOT covered:
+# it started 65 minutes into the long run and meant the game could no longer open any preview at all.
+^WindowsVideoMedia error 0x80004004 while reading archive:/[\s\S]*IMFSourceReader::WaitForSample

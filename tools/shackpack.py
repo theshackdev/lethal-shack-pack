@@ -1124,6 +1124,93 @@ def _game_pids() -> list[int]:
     return pids
 
 
+def _video_memory(pids: set[int]) -> tuple[float | None, float | None]:
+    """Video memory in GB: (held by the game, in use on the whole card). An NVIDIA card gives both through nvidia-smi.
+    An AMD one, the Steam Deck's included, only gives the card's total, and on a Deck that comes out of the same
+    16 GB as everything else."""
+    smi = shutil.which("nvidia-smi")
+    if smi:
+        try:
+            def ask(what: str) -> str:
+                return subprocess.run([smi, f"--query-{what}", "--format=csv,noheader,nounits"],
+                                      capture_output=True, text=True, timeout=5).stdout
+            rows = [line.split(",") for line in ask("compute-apps=pid,used_memory").splitlines() if line.count(",") == 1]
+            mine = [int(mib) for pid, mib in rows if int(pid) in pids]
+            return (max(mine) / 1024 if mine else None), int(ask("gpu=memory.used").split()[0]) / 1024
+        except (OSError, ValueError, IndexError, subprocess.SubprocessError):
+            return None, None
+    used = 0
+    for name in ("mem_info_vram_used", "mem_info_gtt_used"):
+        for path in Path("/sys/class/drm").glob(f"card*/device/{name}"):
+            try:
+                used += int(path.read_text())
+            except (OSError, ValueError):
+                pass
+    return None, (used / 2**30 if used else None)
+
+
+def _game_memory() -> dict | None:
+    """What the running game holds, read from outside it, in GB: the memory of its process ("ram", and "swap" for
+    what was pushed out), its video memory ("video", and "card" for the whole card), and what the machine still has
+    to give ("free"). None when no game is running."""
+    pids, best = _game_pids(), None
+    for pid in pids:
+        try:
+            status = dict(line.split(":", 1) for line in Path(f"/proc/{pid}/status").read_text().splitlines() if ":" in line)
+            ram, swap = (int(status.get(key, "0 kB").split()[0]) for key in ("VmRSS", "VmSwap"))
+        except (OSError, ValueError, IndexError):
+            continue
+        if best is None or ram > best[0]:
+            best = (ram, swap)      # the wrappers Steam starts carry the game's name too; the game is the big one
+    if best is None:
+        return None
+    try:
+        meminfo = dict(line.split(":", 1) for line in Path("/proc/meminfo").read_text().splitlines())
+        free = int(meminfo["MemAvailable"].split()[0]) / 2**20
+    except (OSError, KeyError, ValueError, IndexError):
+        free = None
+    video, card = _video_memory(set(pids))
+    return {"ram": best[0] / 2**20, "swap": best[1] / 2**20, "free": free, "video": video, "card": card}
+
+
+def _print_memory(samples: list[tuple[str, dict]], last: dict | None, stopped_midway: bool) -> None:
+    """The memory readings taken as each step ended. A game that needs more than the machine has does not log an
+    error first: it stops, or the whole machine does."""
+    if not samples:
+        return
+
+    def gb(value) -> str:
+        return f"{value:6.1f}" if value is not None else "     -"
+
+    def row(label: str, sample: dict, where: str = "") -> None:
+        print(f"  {label:<24}{gb(sample['ram'])}{gb(sample['video'])}{gb(sample['card'])}{gb(sample['free'])}"
+              + (f"{gb(sample['swap'])} pushed out to swap" if sample["swap"] >= 0.05 else "") + where)
+
+    by_step = dict(samples)
+    print("Memory in GB, read from outside the game as each step ended:")
+    print(f"  {'':<24}{'game':>6}{'video':>6}{'card':>6}{'left':>6}   (the game's own memory, its video memory, "
+          "all video memory in use, memory the machine has left)")
+    for label, step in (("at the main menu", "main-menu"), ("in orbit", "host")):
+        if step in by_step:
+            row(label, by_step[step])
+    back = [(step, sample) for step, sample in samples if step.startswith("takeoff:")]
+    if back:
+        row("after the first landing", back[0][1])
+    if len(back) > 1:
+        row(f"after landing {len(back)}", back[-1][1])
+        first, final, n = back[0][1], back[-1][1], len(back) - 1
+        grown = [f"{(final[key] - first[key]) / n * 1024:+.0f} MB of {name}" for key, name in
+                 (("ram", "memory"), ("video", "video memory")) if first[key] is not None and final[key] is not None]
+        print(f"  each landing after the first added, on average: {', '.join(grown)}")
+    for key, name in (("ram", "memory"), ("card", "video memory in use")):
+        known = [(sample[key], step) for step, sample in samples if sample[key] is not None]
+        if known:
+            value, step = max(known)
+            print(f"  most {name}: {value:.1f} GB, at the end of '{step}'")
+    if stopped_midway and last:
+        row("when the game stopped", last, "   (the last reading before it went)")
+
+
 def _ensure_dll_override(compat: Path, dll: str = "winhttp") -> bool:
     """Make Wine load the game folder's winhttp.dll (BepInEx's entry point). Same edit r2modman makes."""
     reg = compat / "pfx" / "user.reg"
@@ -1602,8 +1689,11 @@ def _enemy_error_is_known(text: str, allow: list[re.Pattern], baseline: set[str]
     m = re.match(r"\[(.*?)\] (.*)$", text, re.S)
     source, rest = (m[1], m[2]) if m else ("", text)
     message, _, frames = rest.partition(" | ")
-    as_logged = message + "\n" + frames.replace(" < ", "\n")
-    return any(rx.search(as_logged) for rx in allow) or _log_key("Error", source.strip(), message) in baseline
+    stack = frames.replace(" < ", "\n")
+    # Unity puts a "Stack trace:" line between the two and BepInEx's own log lines do not; entries are written for either.
+    as_logged = (message + "\n" + stack, message + "\nStack trace:\n" + stack)
+    return (any(rx.search(text) for rx in allow for text in as_logged)
+            or _log_key("Error", source.strip(), message) in baseline)
 
 
 def cmd_smoke_test(args) -> int:
@@ -1620,6 +1710,8 @@ def cmd_smoke_test(args) -> int:
 
     outcome = "timed out"
     seen = 0
+    memory: list[tuple[str, dict]] = []     # (step, reading) as each step ended
+    last_memory, memory_at = None, 0.0
     finished_at = None        # when the plugin logged its RESULT line; it tells the game to quit right after
     hung_on_quit = False
     with GameRun(test_save=SMOKE_SAVE) as run:
@@ -1632,12 +1724,19 @@ def cmd_smoke_test(args) -> int:
                     text = line.decode("utf-8", "replace").strip()
                     if not text.endswith(" BEGIN"):
                         print(f"  {run.elapsed():>5.0f}s  {text[:200]}")
+                        ended = re.match(r"STEP (.+?) (?:OK|FAILED)\b", text)
+                        reading = _game_memory() if ended else None
+                        if reading:
+                            memory.append((ended[1], reading))
+                            last_memory, memory_at = reading, run.elapsed()
                     if text.startswith("RESULT ") and finished_at is None:
                         finished_at = run.elapsed()
                 seen = len(steps)
             elif run.elapsed() > args.start_timeout:
                 outcome = "BepInEx never started"
                 break
+            if run.elapsed() - memory_at >= 10:     # between steps too: the last reading before a crash is the one that counts
+                last_memory, memory_at = _game_memory() or last_memory, run.elapsed()
             if run.elapsed() > 30 and not _game_pids():
                 outcome = "game closed"
                 break
@@ -1654,6 +1753,7 @@ def cmd_smoke_test(args) -> int:
         print("No smoke report was written: the test plugin never started.")
         report = {"status": "failed"}
     _print_smoke_report(report)
+    _print_memory(memory, last_memory, report.get("status") == "running")
     if args.photos:
         _collect_photos(args.photos)
     if report.get("status") == "running":

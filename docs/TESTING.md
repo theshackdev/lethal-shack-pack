@@ -137,6 +137,25 @@ and closes the game. About two minutes per moon on a Steam Deck. It needs the .N
 - The report says how far the run got and which step each error happened in. It also counts what the mods
   registered (moons, enemy types, items, vehicles, ship unlockables), which is a quick way to see that a content
   layer actually arrived.
+- The report ends with the game's memory, read from outside the game as each step ended: the memory of its
+  process, its video memory, all video memory in use on the card, and what the machine has left, at the main
+  menu, in orbit, after the first and the last landing, with the average each further landing added and the
+  highest of each. An NVIDIA card gives the game's own video memory; an AMD one (the Steam Deck) gives only the
+  card's total, and on a Deck that comes out of the same 16 GB as everything else. A game that needs more than
+  the machine has does not log an error first, so when a run stops in the middle of a step the last reading
+  before it went is printed too. Nothing here fails a run; the numbers are for comparing selections and
+  machines. Linux only.
+- Two enemies are despawned instead of killed in the sweep, and the report says so: the game's Cadaver Bloom and
+  the Assimilated Employee of Wesley's moons come out of a player and hand the body back when they die, and one
+  that the sweep spawned has no such player. For any other enemy whose removal throws, the report names the
+  kind of exception and the code it came from.
+- **A long run is also a long session.** `--moons all` with the whole pack is about a hundred landings in one
+  sitting of the game, far more than a crew plays, and the game's memory grows with every landing. The first
+  such run stopped at landing 72 with a crash inside the game (see [COMPAT.md](COMPAT.md)). To cover every moon,
+  split the list over runs of 30 to 40 moons: `--moons NAME NAME ...` takes parts of names.
+- The tool looks for a running game by the game's file name in every command line on the machine. A shell
+  command that starts a run and also mentions that file name (in a `pgrep`, say) counts as a running game and
+  the run refuses to start.
 
 `pack/accepted-faults.txt` is the allowlist's counterpart for steps: a step that fails for a reason the pack
 owner has accepted, written as `step :: what its detail has to say`. Such a step is marked `acc.` in the report
