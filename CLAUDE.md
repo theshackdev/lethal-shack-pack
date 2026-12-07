@@ -3,8 +3,7 @@
 Read this at the start of every session, then [docs/STATUS.md](docs/STATUS.md) for where the work stands and what
 comes next. On a machine that has not run the tests yet, go through [docs/SETUP.md](docs/SETUP.md) first.
 
-These three files are the handoff between sessions and between the owner's machines (a Steam Deck and a Linux
-PC). Nothing else travels with the repository: not Claude's memory, not the test profile, not the pictures in
+These three files are the handoff between sessions and between the owner's machines. Nothing else travels with the repository: not Claude's memory, not the test profile, not the pictures in
 `dist/`. Keep them current (see "Ending a session").
 
 ## What this is
@@ -19,7 +18,11 @@ moons, vehicles, expanded inventory and the Yippee bug.
 
 ## Decided already (do not ask again)
 
-- Lobbies of 9+ players. Anyone may host, so the **Steam Deck is the worst-case host** the pack is tuned for.
+- Lobbies of 9+ players. Anyone may host.
+- **No Steam Deck target** (the owner, 2026-12-07: "remove anything you have for steam deck compatibility").
+  The pack is for PCs. Nothing waits for a run on a Deck, nothing is tuned for one, and no mod is in the pack
+  for its sake. Do not bring the Deck back as a requirement, a measurement to make or a reason for a choice.
+  What was tested on one up to 0.4.0 stays in the record as it happened.
 - "Everything" size: 7 GB+, including the full Wesley's Moons collection.
 - Chaotic but winnable. One config set, no presets.
 - Distribution: GitHub pre-releases now, Thunderstore at v1.0.
@@ -71,8 +74,8 @@ Agreed with the owner on 2026-12-05, after the first four layers each took a ful
 6. **Run only what the question needs.** `--no-install` reuses the installed profile when the selection has not
    changed. A shorter `--surface` when the wait on the ground is not what is being tested. Two or three moons
    instead of all. Save the full set of options for the run that qualifies a milestone.
-7. **Trial runs on the faster PC, the qualifying run on the Deck.** Load times, frame rate and memory only mean
-   something on the Deck, and it is the machine that has to cope. Before a tag, the full run passes there.
+7. **The qualifying run is made on the PC**, like the trial runs. Before a tag, the full run passes there with
+   the selection that is locked, from a fresh config.
 
 What does not get faster: an error in the log scan still fails the run, findings are still written down, and a
 release still says what was tested and what was not.

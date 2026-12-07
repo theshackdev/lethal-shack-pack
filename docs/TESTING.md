@@ -74,7 +74,7 @@ python3 tools/shackpack.py smoke-test --moons Experimentation Gordion Rend
 
 This plays a scripted run with the test-only plugin in [src/ShackSmoke](../src/ShackSmoke): it hosts a lobby,
 lands on each moon named, stays a while, walks through the main entrance and back, takes off, leaves the lobby
-and closes the game. About two minutes per moon on a Steam Deck. It needs the .NET SDK to build the plugin once
+and closes the game. About two minutes per moon. It needs the .NET SDK to build the plugin once
 (`~/.dotnet` is fine).
 
 - **LAN mode, this machine only.** No Steam lobby is created and nobody can join. `--online` hosts a private
@@ -140,8 +140,8 @@ and closes the game. About two minutes per moon on a Steam Deck. It needs the .N
 - The report ends with the game's memory, read from outside the game as each step ended: the memory of its
   process, its video memory, all video memory in use on the card, and what the machine has left, at the main
   menu, in orbit, after the first and the last landing, with the average each further landing added and the
-  highest of each. An NVIDIA card gives the game's own video memory; an AMD one (the Steam Deck) gives only the
-  card's total, and on a Deck that comes out of the same 16 GB as everything else. A game that needs more than
+  highest of each. An NVIDIA card gives the game's own video memory; an AMD or Intel one gives only the
+  card's total. A game that needs more than
   the machine has does not log an error first, so when a run stops in the middle of a step the last reading
   before it went is printed too. Nothing here fails a run; the numbers are for comparing selections and
   machines. Linux only.
@@ -240,11 +240,6 @@ Host a lobby alone and tick off whatever the enabled layers add. Items marked âš
 - [ ] Full lobby (9+): same run. Late joiners connect; nobody times out on join.
 - [ ] Collect `BepInEx/LogOutput.log` from the host and one client; run
       `python3 tools/shackpack.py scan-log --file <path>` on each.
-
-## 5. Steam Deck as host
-
-Record in `docs/COMPAT.md`: frame rate on a heavy moon, landing load time, peak RAM, and the size of the
-asset-bundle cache inside the game folder.
 
 ## Trying a test-tier mod
 

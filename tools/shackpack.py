@@ -1103,8 +1103,7 @@ def _game_dirs() -> tuple[Path, Path]:
         raise Fail("Lethal Company is not installed in any Steam library")
     if not prefixes:
         raise Fail("no Proton prefix for Lethal Company yet; start the game once from Steam first")
-    # A stale prefix can be left behind in another library (seen on the Deck: one on the SD card, one in
-    # /home). Wine rewrites user.reg on every run, so the newest one is the prefix Steam really uses.
+    # A stale prefix can be left behind in another library (seen once: one on an SD card, one in /home). Wine rewrites user.reg on every run, so the newest one is the prefix Steam really uses.
     prefixes.sort(key=lambda c: (c / "pfx" / "user.reg").stat().st_mtime, reverse=True)
     if len(prefixes) > 1:
         print(f"Proton prefix: {prefixes[0]} (most recently used of {len(prefixes)})")
@@ -1126,8 +1125,7 @@ def _game_pids() -> list[int]:
 
 def _video_memory(pids: set[int]) -> tuple[float | None, float | None]:
     """Video memory in GB: (held by the game, in use on the whole card). An NVIDIA card gives both through nvidia-smi.
-    An AMD one, the Steam Deck's included, only gives the card's total, and on a Deck that comes out of the same
-    16 GB as everything else."""
+    An AMD or Intel one only gives the card's total, through sysfs."""
     smi = shutil.which("nvidia-smi")
     if smi:
         try:

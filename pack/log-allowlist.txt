@@ -205,7 +205,7 @@ SoundChannel\.cpp\(\d+\) : Error executing result \(An invalid seek position was
 # surfaces of their own whose names are not Unity tags (DawnLib marks that ground with a component instead), and
 # Unity logs an error for each one asked: nine lines per Moai per check, on every moon, for as long as a Moai is
 # alive. The check answers "no", which is right, and nothing else happens. The cost is the log itself: 20,043
-# lines in the 76 seconds on Faith with 17 Moai. Whether that costs frame time on the Deck is not measured.
+# lines in the 76 seconds on Faith with 17 Moai. Whether that costs frame time is not measured.
 ^Tag: (?:GenericFootsteps|MagicWesley)/\w+ is not defined\.$
 
 # BrutalCompanyMinusExtraReborn at take-off. When the ship leaves it puts the moon's own list of enemies back.

@@ -317,7 +317,6 @@
     "Kittenji-Football",
     "Kittenji-Herobrine",
     "Kittenji-NavMeshInCompany",
-    "LethalCompanyModding-LCUltrawide_Community",
     "LethalCompanyModding-ShipInventoryUpdated",
     "LethalCompanyModding-VertexLibrary",
     "LethalMatt-Bozoros",
@@ -1259,15 +1258,6 @@
    "layer": "casino",
    "tier": "use",
    "size": 149729,
-   "required_by": []
-  },
-  {
-   "id": "LethalCompanyModding-LCUltrawide_Community",
-   "version": "1.4.0",
-   "direct": true,
-   "layer": "foundation",
-   "tier": "use",
-   "size": 84862,
    "required_by": []
   },
   {

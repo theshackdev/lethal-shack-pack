@@ -59,7 +59,6 @@ mods = [
   "ButteryStancakes-JetpackFixes",
   "ButteryStancakes-SpawnCycleFixes",
   "ButteryStancakes-Chameleon",
-  { id = "LethalCompanyModding-LCUltrawide_Community", note = "Render-scale control for the Steam Deck." },
   # Big lobbies
   { id = "notnotnotswipez-MoreCompany", note = "Raises the lobby size past 4." },
   "mattymatty-LobbyControl",
@@ -175,7 +174,7 @@ mods = [
 id = "moons"
 title = "Moons, interiors and weather"
 enabled = true
-about = "The bulk of the download. Optional moon sets stay in the test tier until Steam Deck load times and RAM are measured."
+about = "The bulk of the download. Optional moon sets stay in the test tier until they have been tried."
 mods = [
   # Wesley's Moons, as its separate packages. The author's bundle (Magic_Wesley-Wesleys_Moons, 2.4 GB in one
   # file) cannot be installed by r2modman, and the pack has to install from Thunderstore and r2modman. These 50
@@ -247,7 +246,7 @@ mods = [
   { id = "Crafty-LunarConfig", note = "Spawn weights and scrap per moon; the DawnLib-aware replacement for CentralConfig / LethalQuantities." },
   "Generic_GMD-Generic_Interiors",
   "Alice-ScarletDevilMansion",
-  { id = "Plastered_Crab-Black_Mesa_Half_Life_Moon_Interior", note = "Heavy; watch Steam Deck performance." },
+  { id = "Plastered_Crab-Black_Mesa_Half_Life_Moon_Interior", note = "Heavy." },
   "Teaisnt-Tartarus",
   "MelanieMelicious-Melanie_Interiors_MelanieMelicious",
   "theMenagerie-LiminalPools",

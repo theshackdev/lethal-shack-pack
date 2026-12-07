@@ -1,7 +1,7 @@
 # Setting up another machine
 
-What a Linux PC with Steam needs before it can carry on the work in this repository. Everything so far was done
-on a Steam Deck; this page is what the Deck had that a fresh clone does not.
+What a Linux PC with Steam needs before it can carry on the work in this repository: what a fresh clone does
+not bring with it.
 
 ## What runs where
 
@@ -78,15 +78,15 @@ python3 tools/shackpack.py boot-test
 ```
 
 The first time, this downloads every locked package. Then it starts the game through Steam, waits for the main
-menu, closes the game and triages the log. Expect `RESULT: clean boot`. On the Deck that takes about 70 seconds
-once the packages are there.
+menu, closes the game and triages the log. Expect `RESULT: clean boot`. With the whole pack that takes a few minutes once
+the packages are there, and longer the first time, while the bundles are unpacked.
 
 ```bash
 python3 -u tools/shackpack.py smoke-test --moons Experimentation
 ```
 
-Builds the test plugin, hosts a LAN lobby, lands, goes inside, takes off, leaves. About three minutes on the
-Deck. If all four pass, the machine is ready; carry on from [STATUS.md](STATUS.md).
+Builds the test plugin, hosts a LAN lobby, lands, goes inside, takes off, leaves. About five minutes with the whole
+pack. If all four pass, the machine is ready; carry on from [STATUS.md](STATUS.md).
 
 ## Where Steam is
 
@@ -115,12 +115,10 @@ is the first thing to suspect.
 
 Game libraries on other drives are found through Steam's own library list.
 
-## What may differ from the Deck
+## What may differ from one machine to the next
 
-- **Timings.** Start-up, landing times and frame rate on a faster PC say nothing about the Deck, which is the
-  machine the pack is tuned for. Trial runs go here; the run that qualifies a release goes on the Deck.
-- **What the bare game logs.** `pack/log-baseline.txt` was recorded on the Deck. If the log scan shows errors
-  here that it never showed there, first find out whether the unmodded game prints them on this machine too.
+- **What the bare game logs.** `pack/log-baseline.txt` was recorded on another machine. If the log scan shows
+  errors here that it never showed there, first find out whether the unmodded game prints them on this machine too.
   This adds them to the baseline (it never removes lines); commit the result:
 
   ```bash
@@ -130,7 +128,7 @@ Game libraries on other drives are found through Steam's own library list.
 - **A mod loader already in the game folder.** The tests copy `winhttp.dll`, `doorstop_config.ini` and
   `.doorstop_version` next to the game for the length of a run. If a different `winhttp.dll` is already there
   (from a manual BepInEx install), the tool stops instead of overwriting it.
-- **Steam launch options.** On the Deck the tests run without any mod manager's wrapper script in the game's
+- **Steam launch options.** The tests have only run without any mod manager's wrapper script in the game's
   launch options. With one set there, the tests have not been tried.
 
 ## What the tests do to the machine

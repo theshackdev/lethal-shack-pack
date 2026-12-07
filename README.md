@@ -18,7 +18,7 @@ Yippee bug. Chaotic, but tuned so a decent crew can still make quota.
 3. In r2modman: **Profiles → Import / Update → From file**, pick the `.r2z`.
 4. Press **Start modded**.
 
-Linux and Steam Deck: r2modman normally sets up Proton for you. If the game starts without mods, set the game's
+Linux: r2modman normally sets up Proton for you. If the game starts without mods, set the game's
 Steam launch options to
 
 ```
