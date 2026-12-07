@@ -424,11 +424,77 @@ Error while running static void LethalModDataLib.Patches.InitializeGamePatches::
 Skipping plugins whose instance is missing would keep one broken plugin from stopping the registration for all
 the others.
 
+## Wesley's Interiors: `KeySpawner` and `NutcrackerSpawnerPrefab` have no network id
+
+- **Status:** not filed
+- **Where:** as above: no issue link on the Thunderstore page of `Magic_Wesley-WesleysInteriors`; the author is
+  reached through the Lethal Company Modding Discord.
+- **Versions:** WesleysInteriors 5.0.19, LethalLevelLoader as its dependencies pull it in, Lethal Company v81.
+  The two start-up lines appear with only this mod and its dependencies installed.
+
+**Title:** `KeySpawner` and `NutcrackerSpawnerPrefab` have `GlobalObjectIdHash` 0, so only one of them can be registered
+
+**Text:**
+
+At start-up Unity logs, while LethalLevelLoader registers the bundles' content:
+
+```
+NetworkPrefab (NutcrackerSpawnerPrefab) has a duplicate GlobalObjectIdHash source entry value of: 0!
+```
+
+and, when another mod has already registered a prefab with the id 0, the same line for `KeySpawner`. Both
+prefabs (in `atlanticdungeoninterior` and `toystoreinterior`) carry a `NetworkObject` whose `GlobalObjectIdHash`
+is 0. Netcode identifies a prefab to the clients by that number alone, so all prefabs with 0 share one slot:
+the first one registered holds it and the rest are refused.
+
+Both are the `spawnPrefab` of `SpawnSyncedObject` components in dungeon tiles, so the host spawns them for
+every player. A client is then told to create prefab 0 and creates whichever prefab holds the slot. With only
+this mod that is the key spawner standing in for the nutcracker spawner. In a pack that also has
+GamblingMachineAtTheCompanyForkV2, whose machine prefab has the id 0 as well and is registered first, it would
+be a gambling machine in the dungeon. I have not watched this with a second player; it follows from the
+registration and from how Netcode looks prefabs up.
+
+Giving the two prefabs ids of their own (re-saving them in the editor so `OnValidate` fills the field in) would
+fix it. Two more start-up lines are harmless and come from the same prefab being in several bundles: `Gastank`
+and `SteelDoorMapModel2`.
+
+## GamblingMachineAtTheCompanyForkV2: the `GamblingMachine` prefab has no network id
+
+- **Status:** not filed
+- **Where:** https://github.com/Hamm3rhart/GamblingModLethalCompany/issues (not searched for an existing report
+  yet; do that before filing)
+- **Versions:** GamblingMachineAtTheCompanyForkV2 1.4.6, Lethal Company v81.
+
+**Title:** The `GamblingMachine` network prefab has `GlobalObjectIdHash` 0 and collides with other mods' prefabs that have none
+
+**Text:**
+
+The `GamblingMachine` prefab in the mod's asset bundle carries a `NetworkObject` whose `GlobalObjectIdHash` is
+0. The mod registers it early (`Registering gambling machine network prefab early`), so it takes the slot 0 in
+Netcode's prefab list. On its own that works: host and clients agree that prefab 0 is the machine.
+
+Netcode identifies a prefab to the clients by that number alone, though, and other mods ship prefabs with the
+same empty id. Wesley's Interiors has two (`KeySpawner`, `NutcrackerSpawnerPrefab`), both spawned for every
+player by dungeon tiles. With both mods installed Unity logs at start-up
+
+```
+NetworkPrefab (KeySpawner) has a duplicate GlobalObjectIdHash source entry value of: 0!
+NetworkPrefab (NutcrackerSpawnerPrefab) has a duplicate GlobalObjectIdHash source entry value of: 0!
+```
+
+and when the host spawns one of those two, a client is told to create prefab 0, which is the gambling machine.
+I have not watched this with a second player; it follows from the registration order and from how Netcode looks
+prefabs up.
+
+The other mod should set its ids too, and I am reporting that there. On this side, giving the machine prefab an
+id of its own would take it out of the shared slot: re-saving the prefab in the editor fills the field in, or
+the plugin can set a fixed number on the prefab before it calls `AddNetworkPrefab`.
+
 ## DawnLib: the `DestroyItemInSlot` hook stops half-way next to JacobG5's DestroyItemInSlotFix
 
 - **Status:** not filed
-- **Where:** https://github.com/TeamXiaolan/DawnLib/issues (not searched for an existing report yet; do that
-  before filing)
+- **Where:** https://github.com/TeamXiaolan/DawnLib/issues (searched on 2026-12-06 for `DestroyItemInSlot` and
+  for `Couldn't match`: no issue, open or closed; pull requests were not searched)
 - **Versions:** DawnLib 0.9.27, DestroyItemInSlotFix 1.0.0 (required by JLL 1.10.1, which Wesley's Moons
   requires), BepInExPack 5.4.2305, Lethal Company v81.
 
@@ -448,12 +514,22 @@ Both mods repair the same thing at that spot: the hotbar icon when the item is i
 DestroyItemInSlotFix's transpiler has already replaced the instructions DawnLib's fourth match looks for, so
 DawnLib's hook returns there.
 
-What worries me is the part after it. This is from reading the hook, I have not seen it happen in a game: by
-then the hook has already moved the `carryWeight` line to the top of the routine (steps 2 and 3), and it is the
-fifth step that changes that line to use the item being destroyed. With the return at step 4 the moved line
-still reads `currentlyHeldObjectServer`. If that is right, destroying an item in a slot that is not in the
-player's hands takes off the wrong weight, and with empty hands it throws before the slot is cleared and the
-item despawned.
+The trouble is the part after it. By then the hook has already moved the `carryWeight` line to the top of the
+routine (steps 2 and 3), and it is the fifth step that changes that line to use the item being destroyed. With
+the return at step 4 the moved line still reads `currentlyHeldObjectServer`, for every call.
+
+I tested it as host, in orbit, by putting items into the first two slots and calling
+`DestroyItemInSlotAndSync(1)`:
+
+- Hands empty, a Red soda in slot 1: `NullReferenceException` in the patched `DestroyItemInSlot`
+  (`DMD<GameNetcodeStuff.PlayerControllerB::DestroyItemInSlot>`). The slot is not cleared and the item is not
+  despawned.
+- A Yield sign (weight 1.40) in the hand, the soda (1.07) in slot 1: the soda is destroyed, but the sign's
+  weight is taken off. `carryWeight` ends at 1.07 where 1.40 is right.
+
+With DawnLib and without DestroyItemInSlotFix both cases come out right, so the rewrite itself is fine; it is
+only the early return. JLL's item remover calls the routine for pocket slots, so moons that take an item from a
+player's pockets run into the first case, and the shotgun loading a shell runs into the second.
 
 Two ways out that I can see: treat a failed fourth match as "someone else has fixed the icon" and carry on to
 the fifth, or make the fifth step before the fourth.

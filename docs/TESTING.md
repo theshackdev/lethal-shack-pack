@@ -103,6 +103,14 @@ and closes the game. About two minutes per moon on a Steam Deck. It needs the .N
   `"Coil Crab" GiantKiwi`), and `--together` keeps each one alive until the last has had its turn. That is the
   quick way to ask what one enemy does to another: about three minutes with `--no-facility --surface 5`, where
   the whole roster takes ten. A name that is on no moon's list fails the step.
+- Every run destroys an item that sits in a pocket, once with empty hands and once while a heavier item is in
+  the hand, and checks that the item is gone and that the right weight came off the player (step
+  `pocket-item`, in orbit, under a second). The game does this when a shell is loaded and mods do it when they
+  take an item from a player; several mods rewrite the routine, and a rewrite left half applied throws here.
+  The items are put into the slots directly, without the grab animation.
+- The count names every network prefab that has no id, which of them holds the one slot they all share, and
+  which of them dungeon tiles spawn for every player. More than one registered prefab there is a fault that
+  only other players see: they are shown the prefab that holds the slot in place of the others.
 - `--furnish` buys every ship unlockable before the first landing (furniture, upgrades, suits), one at a time, by
   sending what the terminal sends, without spending credits. Each one then appears where its mod puts it. The
   report lists any that could not be bought or that brought a new kind of error.

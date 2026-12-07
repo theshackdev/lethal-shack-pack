@@ -41,7 +41,7 @@ Layers in `pack/modlist.toml` (version `0.5.0`; the lock holds 131 packages, 124
 | enemies | 26 / 4 | Enabled, trial runs done on the PC. 71 enemy types register and all of them spawn (Biodiversity's Coil Crab is switched off: it breaks the game's Giant Sapsucker). SolidLib, which Surfaced needs, stops the game's outside music; accepted so that Surfaced can stay |
 | vehicles | 6 / 2 | Enabled, trial runs done on the PC. The Company Hauler is in the store; nothing has bought or driven one |
 | chaos | 9 / 0 | Enabled, trial runs done on the PC. Brutal Company events have run in the tests (DoorFailure, Hell, NeedyCats); nobody has played through one |
-| moons | 71 / 11 | Not enabled. Trial runs on the PC: it loads (162 plugins, 105 moons, 95 enemy types, 953 items), hosts, and ten modded moons passed every step (six from six authors, four of Wesley's). r2modman installs the whole pack. Two kinds of error from the boot and six from the landings are still to be placed |
+| moons | 71 / 11 | Not enabled. Trial runs on the PC: it loads (162 plugins, 105 moons, 95 enemy types, 953 items), hosts, and ten modded moons passed every step (six from six authors, four of Wesley's). r2modman installs the whole pack. The two kinds of error from the boot are placed: both are real conflicts and wait for the owner's call. Six kinds of message from the landings are still to be placed |
 
 **Decided by the owner on 2026-12-06.** SpectateEnemies goes to the test tier, because Brutal Company is the
 centre of the chaos layer and the two do not work together. Surfaced stays, and with it SolidLib, whose error is
@@ -85,7 +85,15 @@ on the allowlist: the pack has no daytime or evening outside music until SolidLi
   single setting cures it. The Deck's earlier runs with `--furnish` ended in the normal time. The tool waits
   60 seconds and closes the game itself (`--quit-wait`).
 
-Everything is in [COMPAT.md](COMPAT.md), with six new report drafts in [UPSTREAM.md](UPSTREAM.md).
+- **Evening of 2026-12-06: the r2modman import, then the two open boot errors of the moons layer.** r2modman
+  imported and started the whole pack (Milestone 0.6.0 below). Four short runs after that, three minutes each:
+  the whole pack fails the new `pocket-item` step; the released 0.5.0 selection passes it and scans clean; the
+  whole pack without DestroyItemInSlotFix passes it; Generic Interiors alone logs its six duplicate-prefab
+  lines. Every run closed by itself, and the test profile is back on the 0.5.0 selection.
+- **The smoke test got two things on the way**: the `pocket-item` step, in every run, and a line in the count
+  that names network prefabs without an id ([TESTING.md](TESTING.md)).
+
+Everything is in [COMPAT.md](COMPAT.md), with eight new report drafts in [UPSTREAM.md](UPSTREAM.md).
 
 **Machines.** The Deck made every run up to 0.4.0. The Linux PC was set up on 2026-12-05 (ordinary Steam
 install, Proton GE 11-7, .NET SDK 10 from the distribution) and made every run for 0.5.0 so far. Timings from
@@ -161,14 +169,25 @@ Done so far:
 
 Next, in this order:
 
-1. **Two kinds of error left in the boot log**, neither allowlisted:
-   - `DawnLib: Couldn't match ... DestroyItemInSlot (4) IL`: DawnLib and JacobG5's DestroyItemInSlotFix (which
-     JLL requires) rewrite the same routine, and DawnLib's rewrite is left half-made. From the code, an item
-     destroyed in a pocket slot with empty hands would throw. It needs a test that does exactly that (a key
-     used from the reserved key slot is the likely case), then: accept, report, or a bridge.
-   - Ten `duplicate GlobalObjectIdHash` lines for seven prefab names. Three come from Wesley's Interiors alone;
-     find which interior mods bring the other four (one mod at a time on foundation, a minute a boot), then
-     decide whether they are copies of the same prefab (harmless) or different prefabs sharing an id.
+1. **The owner's call on two conflicts.** Both kinds of error in the boot log are placed (2026-12-06), both are
+   real, neither is allowlisted, and no setting cures either. Until they are accepted or cured, a boot of the
+   moons layer does not scan clean.
+   - **DawnLib next to DestroyItemInSlotFix** (which JLL pulls in): DawnLib's rewrite of the routine that
+     destroys an item in a player's slot is left half-made. Shown by the new `pocket-item` step: with empty
+     hands the routine throws and the item stays; with another item in the hand, that item's weight comes off.
+     Moons that take an item out of a player's pockets (JLL's item remover) and the shotgun loading a shell go
+     through it. Without DestroyItemInSlotFix everything is right, and JLL loads without it.
+   - **Three prefabs without a network id**: GamblersMod's gambling machine, and a key spawner and a nutcracker
+     spawner of Wesley's Interiors. They share the id 0, the machine holds it, and dungeon tiles spawn the other
+     two for every player. So other players would be shown a gambling machine in two of Wesley's interiors where
+     the host has those spawners. Not seen: it needs a second player, in the interiors of the bundles
+     `atlanticdungeoninterior` and `toystoreinterior`.
+
+   The choices, for each: accept it for now and say so in the changelog (then it goes on the allowlist); wait
+   for the authors (three reports are drafted); or a bridge of ours on GitHub, which the Thunderstore pack must
+   not need. For the first one there is also an `.r2z` with DestroyItemInSlotFix switched off; a Thunderstore
+   package cannot switch off another mod's dependency. The other eight duplicate-prefab lines were the same
+   prefab shipped twice by one mod (Generic Interiors, Wesley's Interiors) and are allowlisted.
 2. **Place what the first landings logged.** Six modded moons from six authors all passed every step on
    2026-12-06 (Infernis, Auralis, Vaporization, PsychSanctum, Bozoros, Ooblterra): the lever check and the day
    length, the two things that had never met a modded moon, both held, and Wesley's story locks did not stop the
@@ -254,11 +273,16 @@ All of them, with dates and details, are in [COMPAT.md](COMPAT.md).
 - Moons layer: Wesley's Interiors' plugin cannot start on v81 without DunGenReferenceFixer, and LethalModDataLib
   fails with it. Fixed by adding that mod.
 - Moons layer: DawnLib's rewrite of `DestroyItemInSlot` is left half-made next to JacobG5's DestroyItemInSlotFix
-  (a JLL dependency). Open.
+  (a JLL dependency). Proven in a game: destroying a pocketed item throws with empty hands, and takes the wrong
+  weight off with another item in the hand. Open, the owner's call.
+- Moons layer with the casino layer: GamblersMod's gambling machine and two of Wesley's interior props have no
+  network id and share one slot; other players would see a gambling machine in place of those props. Not seen
+  (needs a second player). Open, the owner's call.
 
 Report drafts for other people's mods are in [UPSTREAM.md](UPSTREAM.md): Buttery Fixes, ShipHatch, Emergency
 Dice (two), Poltergeist, RollingGiant, SolidLib, SpectateEnemies, Brutal Company, the Utility Furniture Pack,
-Biodiversity, Wesley's Interiors (with LethalModDataLib) and DawnLib.
+Biodiversity, Wesley's Interiors (two: with LethalModDataLib, and its prefabs without a network id), GamblersMod
+and DawnLib.
 None has been filed.
 
 ## Not verified yet

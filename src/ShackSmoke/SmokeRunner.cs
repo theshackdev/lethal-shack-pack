@@ -176,6 +176,7 @@ internal sealed class SmokeRunner : MonoBehaviour
                         $"{report.census.unlockables} unlockables, {report.census.buyableVehicles} vehicles, " +
                         $"{report.census.inventorySlots} inventory slots");
 
+        yield return DestroyPocketedItems();
         if (cfg.Furnish.Value)
         {
             yield return Furnish();
@@ -375,6 +376,7 @@ internal sealed class SmokeRunner : MonoBehaviour
         census.pluginsWithoutInstance = BepInEx.Bootstrap.Chainloader.PluginInfos
             .Where(p => p.Value == null || (object)p.Value.Instance == null)
             .Select(p => p.Value?.Metadata != null ? $"{p.Value.Metadata.Name} ({p.Key})" : p.Key).ToList();
+        census.prefabsWithoutNetworkId = PrefabsWithoutNetworkId();
         if (terminal != null)
         {
             census.terminalKeywords = terminal.terminalNodes?.allKeywords?.Length ?? 0;
@@ -384,6 +386,172 @@ internal sealed class SmokeRunner : MonoBehaviour
             census.bestiaryEntries = terminal.enemyFiles?.Count ?? 0;
         }
         return census;
+    }
+
+    /// <summary>
+    /// Network prefabs whose id was never set. Unity's networking knows a prefab by that number alone, so all of
+    /// them share the one slot "0": the first to be registered holds it and the others are refused, with an error
+    /// in the log. When the host spawns one of the others, the other players are shown the one that holds the slot.
+    /// </summary>
+    private static List<string> PrefabsWithoutNetworkId()
+    {
+        var registered = new HashSet<GameObject>(NetworkManager.Singleton.NetworkConfig.Prefabs.Prefabs
+            .Where(p => p != null && p.Prefab != null).Select(p => p.Prefab));
+        var spawnedByTiles = new HashSet<GameObject>(Resources.FindObjectsOfTypeAll<SpawnSyncedObject>()
+            .Where(s => s != null && s.spawnPrefab != null).Select(s => s.spawnPrefab));
+        return Resources.FindObjectsOfTypeAll<NetworkObject>()
+            .Where(n => n != null && n.GlobalObjectIdHash == 0 && !n.gameObject.scene.IsValid() && n.transform.parent == null)
+            .Select(n => n.gameObject.name
+                         + (registered.Contains(n.gameObject) ? " (holds the slot)" : "")
+                         + (spawnedByTiles.Contains(n.gameObject) ? " (a dungeon tile spawns it for every player)" : "")
+                         + " [" + string.Join(", ", n.GetComponents<Component>()
+                             .Where(c => c != null && !(c is Transform) && !(c is NetworkObject))
+                             .Select(c => c.GetType().Name).Distinct().Take(4)) + "]")
+            .OrderBy(s => s, StringComparer.Ordinal).ToList();
+    }
+
+    // ------------------------------------------------------------------ items in the pockets
+
+    /// <summary>
+    /// Has the game destroy an item that sits in a pocket: once with empty hands, once while another item is
+    /// held. The game does this when a shell is loaded into the shotgun, and mods do it when they take an item
+    /// from a player. Several mods rewrite the routine (DawnLib, DestroyItemInSlotFix); a rewrite that is left
+    /// half applied throws here, or takes the wrong item's weight off the player.
+    /// </summary>
+    private IEnumerator DestroyPocketedItems()
+    {
+        var step = Begin("pocket-item");
+        var player = GameNetworkManager.Instance.localPlayerController;
+        var kinds = StartOfRound.Instance.allItemsList.itemsList
+            .Where(i => i != null && i.isScrap && !i.twoHanded && i.weight > 1.03f && i.spawnPrefab != null
+                        && i.spawnPrefab.GetComponent<NetworkObject>() != null
+                        && i.spawnPrefab.GetComponent<GrabbableObject>() != null)
+            .ToList();
+        var light = kinds.FirstOrDefault(i => i.itemName == "Red soda") ?? kinds.OrderBy(i => i.weight).FirstOrDefault();
+        var heavy = kinds.FirstOrDefault(i => i.itemName == "Yield sign") ?? kinds.OrderByDescending(i => i.weight).FirstOrDefault();
+        if (player == null || light == null || heavy == null || light == heavy || player.ItemSlots == null || player.ItemSlots.Length < 2)
+        {
+            End(step, false, "no player or no two one-handed scrap items to try it with");
+            yield break;
+        }
+        if (player.ItemSlots[0] != null || player.ItemSlots[1] != null || player.currentlyHeldObjectServer != null)
+        {
+            End(step, false, "the player already carries something in the first two slots");
+            yield break;
+        }
+        var weightAtStart = player.carryWeight;
+        var slotAtStart = player.currentItemSlot;
+        var problems = new List<string>();
+
+        // 1. Empty hands, the item in the second slot.
+        player.currentItemSlot = 0;
+        var pocketed = SpawnItem(light, player.transform.position);
+        yield return null;
+        GiveItem(player, pocketed, 1, inHand: false);
+        yield return null;
+        var thrown = DestroySlot(player, 1);
+        yield return Pause(0.3f);
+        if (thrown != null) problems.Add($"with empty hands the routine threw {thrown}");
+        if (player.ItemSlots[1] != null || pocketed != null) problems.Add("with empty hands the item was not destroyed");
+        else if (Mathf.Abs(player.carryWeight - weightAtStart) > 0.001f)
+        {
+            problems.Add($"with empty hands the carried weight ended at {player.carryWeight:0.00}, not {weightAtStart:0.00}");
+        }
+        player.ItemSlots[1] = null;
+        HUDManager.Instance.itemSlotIcons[1].enabled = false;
+        Discard(pocketed);
+        player.carryWeight = weightAtStart;
+        yield return null;
+
+        // 2. A heavier item in the hand, the lighter one in the second slot again.
+        var held = SpawnItem(heavy, player.transform.position);
+        pocketed = SpawnItem(light, player.transform.position);
+        yield return null;
+        GiveItem(player, held, 0, inHand: true);
+        GiveItem(player, pocketed, 1, inHand: false);
+        var expected = Mathf.Clamp(weightAtStart + Mathf.Clamp(heavy.weight - 1f, 0f, 10f), 1f, 10f);
+        yield return null;
+        thrown = DestroySlot(player, 1);
+        yield return Pause(0.3f);
+        if (thrown != null) problems.Add($"while holding {heavy.itemName} the routine threw {thrown}");
+        if (player.ItemSlots[1] != null || pocketed != null) problems.Add($"while holding {heavy.itemName} the item was not destroyed");
+        else if (Mathf.Abs(player.carryWeight - expected) > 0.001f)
+        {
+            problems.Add($"while holding {heavy.itemName} ({heavy.weight:0.00}) the carried weight ended at " +
+                         $"{player.carryWeight:0.00}, not {expected:0.00}: the wrong item's weight was taken off");
+        }
+
+        // Put the player back as found; the held item is taken away without going through the routine under test.
+        player.ItemSlots[0] = null;
+        player.ItemSlots[1] = null;
+        player.currentlyHeldObjectServer = null;
+        player.isHoldingObject = false;
+        player.twoHanded = false;
+        player.currentItemSlot = slotAtStart;
+        player.carryWeight = weightAtStart;
+        HUDManager.Instance.itemSlotIcons[0].enabled = false;
+        HUDManager.Instance.itemSlotIcons[1].enabled = false;
+        Discard(held);
+        Discard(pocketed);
+        yield return null;
+        End(step, problems.Count == 0, problems.Count == 0
+            ? $"a pocketed {light.itemName} was destroyed with empty hands and while holding {heavy.itemName}; the weight came out right"
+            : string.Join("; ", problems));
+    }
+
+    private static GrabbableObject SpawnItem(Item kind, Vector3 at)
+    {
+        var made = Object.Instantiate(kind.spawnPrefab, at, Quaternion.identity, StartOfRound.Instance.propsContainer);
+        made.GetComponent<NetworkObject>().Spawn();
+        return made.GetComponent<GrabbableObject>();
+    }
+
+    /// <summary>The state a grab leaves behind, without the animation and the wait that a real grab needs.</summary>
+    private static void GiveItem(PlayerControllerB player, GrabbableObject item, int slot, bool inHand)
+    {
+        item.playerHeldBy = player;
+        item.isHeld = true;
+        item.heldByPlayerOnServer = true;
+        item.isPocketed = !inHand;
+        item.hasHitGround = false;
+        item.parentObject = player.localItemHolder;
+        item.EnablePhysics(false);
+        item.EnableItemMeshes(inHand);
+        player.ItemSlots[slot] = item;
+        player.carryWeight = Mathf.Clamp(player.carryWeight + Mathf.Clamp(item.itemProperties.weight - 1f, 0f, 10f), 1f, 10f);
+        var icon = HUDManager.Instance.itemSlotIcons[slot];
+        icon.sprite = item.itemProperties.itemIcon;
+        icon.enabled = true;
+        if (inHand)
+        {
+            player.currentItemSlot = slot;
+            player.currentlyHeldObjectServer = item;
+            player.isHoldingObject = true;
+            player.twoHanded = false;
+        }
+    }
+
+    /// <summary>Null when the game's routine ran through; otherwise what it threw and where.</summary>
+    private static string DestroySlot(PlayerControllerB player, int slot)
+    {
+        try
+        {
+            player.DestroyItemInSlotAndSync(slot);
+            return null;
+        }
+        catch (Exception e)
+        {
+            var where = (e.StackTrace ?? "").Split('\n').Select(l => l.Trim()).FirstOrDefault(l => l.Length > 0) ?? "";
+            return e.GetType().Name + (where.Length > 0 ? " (" + where + ")" : "");
+        }
+    }
+
+    private static void Discard(GrabbableObject item)
+    {
+        if (item != null && item.NetworkObject != null && item.NetworkObject.IsSpawned)
+        {
+            item.NetworkObject.Despawn();
+        }
     }
 
     private List<SelectableLevel> PickLevels()

@@ -114,3 +114,11 @@ SoundChannel\.cpp\(\d+\) : Error executing result \(An invalid seek position was
 # "The man in the rubber rooms"). Seeing them means the plugin started, which on v81 it only does with
 # DunGenReferenceFixer installed (docs/COMPAT.md).
 ^You made a mistake\.\. but it's fine\.\. the world will survive\.\. I think\.\.$|^Maybe not\.$
+
+# Moons layer. Generic Interiors ships three of its prefabs in several of its own bundles, and Wesley's Interiors
+# two of its own. LethalLevelLoader registers every bundle's prefabs, and Unity refuses the second copy of an id
+# it already has. Same name, same id, same package: the copy that is kept is the same prefab. Shown by booting
+# each mod alone on foundation (Generic Interiors logs exactly its six lines). Every name is tied to its id, so
+# another prefab on one of these ids still fails the scan. The two prefabs with the id 0 (KeySpawner,
+# NutcrackerSpawnerPrefab) are not covered on purpose: those are a real fault for other players (docs/COMPAT.md).
+^NetworkPrefab \((?:1MainEntranceStuff\) has a duplicate GlobalObjectIdHash source entry value of: 2810456385|BunkerHeavyDoorMapModel\) has a duplicate GlobalObjectIdHash source entry value of: 2141666470|Loungedoor\) has a duplicate GlobalObjectIdHash source entry value of: 188745222|Gastank\) has a duplicate GlobalObjectIdHash source entry value of: 298664861|SteelDoorMapModel2\) has a duplicate GlobalObjectIdHash source entry value of: 3155849242)!$

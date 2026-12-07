@@ -57,6 +57,7 @@ internal sealed class CensusRecord
     public int shipObjects;            // furniture and fixtures that can be placed in the ship
     public int networkPrefabs;
     public List<string> pluginsWithoutInstance = new List<string>();   // listed by BepInEx, but nothing was started for them
+    public List<string> prefabsWithoutNetworkId = new List<string>();  // network prefabs whose id is 0: they all share one slot
     public List<string> enemyNames = new List<string>();
     public List<LevelRecord> levelList = new List<LevelRecord>();
 }
