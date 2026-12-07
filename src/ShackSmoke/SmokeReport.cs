@@ -56,6 +56,7 @@ internal sealed class CensusRecord
     public int terminalKeywords;       // words the terminal understands; mods that add commands raise this
     public int shipObjects;            // furniture and fixtures that can be placed in the ship
     public int networkPrefabs;
+    public List<string> pluginsWithoutInstance = new List<string>();   // listed by BepInEx, but nothing was started for them
     public List<string> enemyNames = new List<string>();
     public List<LevelRecord> levelList = new List<LevelRecord>();
 }

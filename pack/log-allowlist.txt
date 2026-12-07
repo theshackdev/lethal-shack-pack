@@ -109,3 +109,8 @@ SoundChannel\.cpp\(\d+\) : Error executing result \(An invalid seek position was
 # covers any enemy doing the same. One line is noise; if a run counts many of them, an enemy is stuck: look at
 # the "+N allowlisted" figure when it jumps.
 ^"SetDestination" can only be called on an active agent that has been placed on a NavMesh\.
+
+# Wesley's Interiors: its plugin writes these two lines itself when it starts, at error level, as a joke (log name
+# "The man in the rubber rooms"). Seeing them means the plugin started, which on v81 it only does with
+# DunGenReferenceFixer installed (docs/COMPAT.md).
+^You made a mistake\.\. but it's fine\.\. the world will survive\.\. I think\.\.$|^Maybe not\.$

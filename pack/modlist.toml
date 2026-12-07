@@ -196,8 +196,8 @@ mods = [
   "mrov-WeatherTweaks",
   "seechela-LethalElementsForky",
   "Zigzag-LegendWeathers",
+  { id = "Zaggy1024-DunGenReferenceFixer", note = "Forwards the dungeon types that v80 moved out of the game's main assembly. Wesley's Interiors needs it: its plugin was built before the move and cannot start without it, which also stops LethalModDataLib (docs/COMPAT.md)." },
   # Interiors that were not rebuilt for v80: only usable if DunGenReferenceFixer rescues them.
-  { id = "Zaggy1024-DunGenReferenceFixer", tier = "test", note = "Repairs dungeon references in interiors not rebuilt for v80." },
   # LC_Office (Piggy) is deprecated and its unofficial v81 fix is no longer listed on Thunderstore: left out.
   { id = "SanctuaryOfKixz-Dantors_Mental_Hospital_Unofficial_V81", tier = "test", note = "Low adoption." },
   { id = "scoopy-Scoopys_Variety_Mod", tier = "test", note = "Deprecated, pre-v80; try with DunGenReferenceFixer." },

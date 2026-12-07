@@ -36,7 +36,7 @@ Layers in `pack/modlist.toml` (version `0.5.0`; the lock holds 131 packages, 124
 | enemies | 26 / 4 | Enabled, trial runs done on the PC. 71 enemy types register and all of them spawn (Biodiversity's Coil Crab is switched off: it breaks the game's Giant Sapsucker). SolidLib, which Surfaced needs, stops the game's outside music; accepted so that Surfaced can stay |
 | vehicles | 6 / 2 | Enabled, trial runs done on the PC. The Company Hauler is in the store; nothing has bought or driven one |
 | chaos | 9 / 0 | Enabled, trial runs done on the PC. Brutal Company events have run in the tests (DoorFailure, Hell, NeedyCats); nobody has played through one |
-| moons | 19 / 12 | Not started |
+| moons | 20 / 11 | Not enabled. First trial boots done on the PC: it loads (163 plugins, 108 moons, 97 enemy types, 954 items) and hosts. Two kinds of error are still open; nothing has landed on a modded moon yet |
 
 **Decided by the owner on 2026-12-06.** SpectateEnemies goes to the test tier, because Brutal Company is the
 centre of the chaos layer and the two do not work together. Surfaced stays, and with it SolidLib, whose error is
@@ -129,21 +129,52 @@ on the PC and the qualifying run on the Deck.
 
 ### Milestone 0.6.0: moons, interiors and weather
 
-1. A decision comes first. r2modman 3.2.21 failed three times to download Wesleys_Moons (2.4 GB). Either list
-   Wesley's moons as their standalone packages (each under 350 MB) or tell players to use the Gale mod manager.
-2. Enable `moons`, set the version, `resolve`, `boot-test`.
-3. A short trial first: a handful of modded moons from different authors. Two things have never met a modded
-   moon and may be wrong for them:
+Started on the PC on 2026-12-06 with trial selections (`--all-layers`); the layer is not enabled in
+`modlist.toml` and the lock is untouched. The packages are in the PC's cache (6.4 GB).
+
+Done so far:
+
+- **It boots and hosts.** 173 packages (6.0 GB), 163 plugins. The main menu is ready after 135 s on this PC
+  (314 s on the very first start, while the bundles are unpacked). Hosted once without landing: 108 levels, 97
+  enemy types, 954 items, 213 unlockables.
+- **Wesley's Interiors needs DunGenReferenceFixer.** Its plugin was built before v80 moved the dungeon library
+  into its own file and cannot start on v81, with nothing else installed either; LethalModDataLib, which
+  Wesley's Moons uses for saved progress, then throws at start-up. DunGenReferenceFixer cures both and has moved
+  from the test tier into the layer.
+- **Wesley's bundle against his separate packages**: the 50 separate moon packages hold 102 of the bundle's 108
+  files; the story's ending, a "researcher" scene and two extras bundles are only in the bundle. The author says
+  r2modman cannot install the bundle and recommends Gale.
+
+Next, in this order:
+
+1. **The owner's decision on Wesley's Moons** (asked 2026-12-06, not answered yet): keep the bundle and tell
+   players to use Gale (recommended), or list the 50 separate packages and lose the ending. Tests use the bundle
+   until then.
+2. **Two kinds of error left in the boot log**, neither allowlisted:
+   - `DawnLib: Couldn't match ... DestroyItemInSlot (4) IL`: DawnLib and JacobG5's DestroyItemInSlotFix (which
+     JLL requires) rewrite the same routine, and DawnLib's rewrite is left half-made. From the code, an item
+     destroyed in a pocket slot with empty hands would throw. It needs a test that does exactly that (a key
+     used from the reserved key slot is the likely case), then: accept, report, or a bridge.
+   - Ten `duplicate GlobalObjectIdHash` lines for seven prefab names. Three come from Wesley's Interiors alone;
+     find which interior mods bring the other four (one mod at a time on foundation, a minute a boot), then
+     decide whether they are copies of the same prefab (harmless) or different prefabs sharing an id.
+3. A short trial: a handful of modded moons from different authors
+   (`smoke-test --all-layers --moons NAME NAME ...`). Two things have never met a modded moon and may be wrong
+   for them:
    - the check before the lever is pulled (`Application.CanStreamedLevelBeLoaded`). If every modded moon reports
      "its scene is not available", the check needs changing for LethalLevelLoader moons;
    - day length. DawnLib and LethalLevelLoader both patch day speed and DawnLib's patch loses.
-4. Then `--moons all`. With about 100 moons that is over three hours with the game on the screen, so it runs
-   when the owner is away. Liquidation is skipped by the tool: it is an unfinished moon of the base game and
-   landing there never ends.
-5. The twelve mods on trial in this layer (interiors from before v80, extra moon sets) are tried after the
+
+   Wesley's story progression locks most of his moons at the start; see whether the test can route to them.
+4. Enable `moons` in `modlist.toml`, set the version, `resolve`, `boot-test`.
+5. Then `--moons all`. With 107 moons that is over three hours with the game on the screen, so it runs when the
+   owner is away. Liquidation is skipped by the tool: it is an unfinished moon of the base game and landing
+   there never ends.
+6. The eleven mods on trial in this layer (interiors from before v80, extra moon sets) are tried after the
    layer itself is clean, a few at a time with `--with-test`.
-6. Qualify on the Deck and release as above. This is the layer where the Deck's limits show: record frame rate
-   on a heavy moon, landing time, peak memory and the size of the asset-bundle cache in `COMPAT.md`.
+7. Qualify on the Deck and release as above. This is the layer where the Deck's limits show: record frame rate
+   on a heavy moon, landing time, peak memory and the size of the asset-bundle cache in `COMPAT.md`. Its first
+   start will take several minutes at the main menu while the bundles are unpacked.
 
 ### After that
 
@@ -205,9 +236,14 @@ All of them, with dates and details, are in [COMPAT.md](COMPAT.md).
   or dead, throws on every frame. Its shell also floods the log in a storm. The Coil Crab is switched off in the
   pack's config; report drafted.
 
+- Moons layer: Wesley's Interiors' plugin cannot start on v81 without DunGenReferenceFixer, and LethalModDataLib
+  fails with it. Fixed by adding that mod.
+- Moons layer: DawnLib's rewrite of `DestroyItemInSlot` is left half-made next to JacobG5's DestroyItemInSlotFix
+  (a JLL dependency). Open.
+
 Report drafts for other people's mods are in [UPSTREAM.md](UPSTREAM.md): Buttery Fixes, ShipHatch, Emergency
-Dice (two), Poltergeist, RollingGiant, SolidLib, SpectateEnemies, Brutal Company, the Utility Furniture Pack and
-Biodiversity.
+Dice (two), Poltergeist, RollingGiant, SolidLib, SpectateEnemies, Brutal Company, the Utility Furniture Pack,
+Biodiversity, Wesley's Interiors (with LethalModDataLib) and DawnLib.
 None has been filed.
 
 ## Not verified yet

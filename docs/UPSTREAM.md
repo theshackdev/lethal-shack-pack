@@ -380,3 +380,80 @@ and from then until take-off, six minutes later, Unity logged `Particle System i
 zero surface area` 16,472 times. The crab adds its shell to the storm's list of metal objects, so my reading is
 that lightning picked the shell and the game shaped its warning sparks on a mesh it cannot use for that. I have
 not tried it without Matty's Fixes.
+
+## Wesley's Interiors: the plugin cannot start on v81, and LethalModDataLib fails because of it
+
+- **Status:** not filed
+- **Where:** the Thunderstore page of `Magic_Wesley-WesleysInteriors` gives no issue link; the author is reached
+  through the Lethal Company Modding Discord. For the second half, LethalModDataLib's tracker:
+  https://github.com/MaxWasUnavailable/LethalModDataLib/issues (no existing issue mentions it, checked 2026-12-06;
+  the repository's last commit is from April 2024).
+- **Versions:** WesleysInteriors 5.0.19, LethalModDataLib 1.2.2, BepInExPack 5.4.2305, Lethal Company v81. Seen
+  with only these and their dependencies installed (10 plugins), so no other mod is involved.
+
+**Title:** `WesleysInteriorShenanigans.InteriorModifier` could not be instantiated on v81 (built against the old DunGen location)
+
+**Text:**
+
+On v81 the plugin in `WesleysInteriorShenanigans.dll` never starts. Right after BepInEx's `Loading [Wesley's
+interior shenanigans 1.0.0]` Unity logs
+
+```
+The script 'WesleysInteriorShenanigans.InteriorModifier' could not be instantiated!
+```
+
+and the two lines the plugin writes in `Awake` never appear. The DLL still refers to `DunGen.Tags.Tag` and the
+other DunGen types as part of `Assembly-CSharp`. Since v80 they are in `DunGen.dll`, so the class's field set-up
+fails before `Awake` runs. Its patches and the connection rules for the Atlantean Citadel and the Grand Armory are
+therefore not applied.
+
+With Zaggy1024's DunGenReferenceFixer installed ("Forwarded 136 DunGen types from Assembly-CSharp to the separate
+DunGen assembly") the plugin starts normally. Rebuilding the DLL against the v81 assemblies, or adding
+DunGenReferenceFixer as a dependency, would fix it for everyone.
+
+A side effect, for LethalModDataLib's author: BepInEx keeps the plugin in `Chainloader.PluginInfos` with no
+instance behind it, and LethalModDataLib then throws once at start-up while it collects `ModData` attributes,
+because it calls `GetType()` on every plugin's instance:
+
+```
+Error while running static void LethalModDataLib.Patches.InitializeGamePatches::StartPostfix(). Error: System.NullReferenceException: Object reference not set to an instance of an object
+  at LethalModDataLib.Features.ModDataAttributeCollector.RegisterModDataAttributes ()
+  at LethalModDataLib.Features.ModDataHandler.Initialise ()
+```
+
+Skipping plugins whose instance is missing would keep one broken plugin from stopping the registration for all
+the others.
+
+## DawnLib: the `DestroyItemInSlot` hook stops half-way next to JacobG5's DestroyItemInSlotFix
+
+- **Status:** not filed
+- **Where:** https://github.com/TeamXiaolan/DawnLib/issues (not searched for an existing report yet; do that
+  before filing)
+- **Versions:** DawnLib 0.9.27, DestroyItemInSlotFix 1.0.0 (required by JLL 1.10.1, which Wesley's Moons
+  requires), BepInExPack 5.4.2305, Lethal Company v81.
+
+**Title:** `Couldn't match GameNetcodeStuff.PlayerControllerB.DestroyItemInSlot (4) IL.` with DestroyItemInSlotFix installed; step 5 is then skipped
+
+**Text:**
+
+With JacobG5's DestroyItemInSlotFix installed (JLL depends on it, so every pack with Wesley's Moons has it),
+DawnLib logs at start-up, right after that mod loads:
+
+```
+[Info   :JacobG5.DestroyItemInSlotFix] found 1 in GameNetcodeStuff.PlayerControllerB | 6
+[Error  :   DawnLib] Couldn't match GameNetcodeStuff.PlayerControllerB.DestroyItemInSlot (4) IL.
+```
+
+Both mods repair the same thing at that spot: the hotbar icon when the item is in the utility slot (slot 50).
+DestroyItemInSlotFix's transpiler has already replaced the instructions DawnLib's fourth match looks for, so
+DawnLib's hook returns there.
+
+What worries me is the part after it. This is from reading the hook, I have not seen it happen in a game: by
+then the hook has already moved the `carryWeight` line to the top of the routine (steps 2 and 3), and it is the
+fifth step that changes that line to use the item being destroyed. With the return at step 4 the moved line
+still reads `currentlyHeldObjectServer`. If that is right, destroying an item in a slot that is not in the
+player's hands takes off the wrong weight, and with empty hands it throws before the slot is cleared and the
+item despawned.
+
+Two ways out that I can see: treat a failed fourth match as "someone else has fixed the icon" and carry on to
+the fifth, or make the fifth step before the fourth.

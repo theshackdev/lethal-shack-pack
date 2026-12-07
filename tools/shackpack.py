@@ -1481,6 +1481,9 @@ def _print_smoke_report(report: dict) -> None:
               f"{census['buyableItems']} store items, {census['buyableVehicles']} vehicles, "
               f"{census['unlockables']} ship unlockables, {census.get('inventorySlots', '?')} inventory slots, "
               f"{census.get('terminalKeywords', '?')} terminal words, {census.get('shipObjects', '?')} placeable ship objects")
+        if census.get("pluginsWithoutInstance"):
+            print("  ! Plugins that BepInEx lists but that were never started (a mod that walks the plugin list may stop "
+                  "at one): " + ", ".join(census["pluginsWithoutInstance"]))
     landings = [l for l in report.get("landings", []) if l.get("landed")]
     if landings:
         print("What mods spawned for each landing (besides scrap and enemies), and what was still there after take-off:")

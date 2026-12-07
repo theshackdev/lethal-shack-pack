@@ -140,6 +140,9 @@ checklists below.
 Host a lobby alone and tick off whatever the enabled layers add. Items marked ⚙ are covered by the smoke test.
 
 **Foundation**
+- The count also names every plugin that BepInEx lists but that was never started (Unity could not create it).
+  Such a plugin does nothing, and a mod that walks the list of plugins can fail at it: that is how Wesley's
+  Interiors on v81 and LethalModDataLib's start-up error were tied together.
 - [ ] Lobby can be created with more than 4 slots (MoreCompany).
 - [ ] ⚙ Land on Experimentation and on Rend; enter and leave the facility; take off.
 - [ ] In-game mod settings menu (LethalConfig) opens.

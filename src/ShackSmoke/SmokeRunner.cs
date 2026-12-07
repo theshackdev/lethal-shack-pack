@@ -370,6 +370,11 @@ internal sealed class SmokeRunner : MonoBehaviour
             ? HUDManager.Instance.itemSlotIconFrames.Length : 0;
         census.shipObjects = Object.FindObjectsOfType<PlaceableShipObject>().Length;
         census.networkPrefabs = NetworkManager.Singleton.NetworkConfig.Prefabs.Prefabs.Count;
+        // A plugin that BepInEx lists but never started. Mods that walk the list of plugins and expect each to
+        // be running (LethalModDataLib does, for its saved values) stop at the first such entry.
+        census.pluginsWithoutInstance = BepInEx.Bootstrap.Chainloader.PluginInfos
+            .Where(p => p.Value == null || (object)p.Value.Instance == null)
+            .Select(p => p.Value?.Metadata != null ? $"{p.Value.Metadata.Name} ({p.Key})" : p.Key).ToList();
         if (terminal != null)
         {
             census.terminalKeywords = terminal.terminalNodes?.allKeywords?.Length ?? 0;
