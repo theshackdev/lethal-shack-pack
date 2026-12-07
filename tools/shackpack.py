@@ -1641,6 +1641,13 @@ def _print_smoke_report(report: dict) -> None:
             if landing.get("leftBehind"):
                 solid = any("(no shape)" not in name and "(item, kept in the ship)" not in name for name in landing["leftBehind"])
                 print(f"    {'!' if solid else ' '} still there in orbit: {', '.join(landing['leftBehind'])}")
+        counted = [l for l in landings if l.get("usedAfterMb")]
+        if counted:
+            print("Unity's own count of its memory, in orbit (GB): what its objects use before the lever is pulled and after "
+                  "take-off, what it holds reserved, and the scripts' heap. Only 'used' that keeps growing is a leak:")
+            for l in counted:
+                print(f"  {l['moon']:<22} used {l.get('usedBeforeMb', 0) / 1024:5.2f} -> {l['usedAfterMb'] / 1024:5.2f}   "
+                      f"reserved {l.get('reservedAfterMb', 0) / 1024:5.2f}   scripts {l.get('scriptsAfterMb', 0) / 1024:5.2f}")
     allow, baseline = load_allowlist(), load_baseline()
     unlockables = report.get("unlockables", [])
     if unlockables:

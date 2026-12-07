@@ -145,6 +145,11 @@ and closes the game. About two minutes per moon on a Steam Deck. It needs the .N
   the machine has does not log an error first, so when a run stops in the middle of a step the last reading
   before it went is printed too. Nothing here fails a run; the numbers are for comparing selections and
   machines. Linux only.
+- From inside the game the test plugin adds Unity's own counters to every landing, read in orbit before the
+  lever is pulled and again after take-off: the memory Unity's objects use, what Unity holds reserved for them,
+  and the scripts' heap. The readings from outside cannot tell memory that is still in use from memory Unity
+  has freed and kept for later; these can. "Used" that is higher after every take-off is a leak; "reserved"
+  that only ever rises is how Unity behaves.
 - Two enemies are despawned instead of killed in the sweep, and the report says so: the game's Cadaver Bloom and
   the Assimilated Employee of Wesley's moons come out of a player and hand the body back when they die, and one
   that the sweep spawned has no such player. For any other enemy whose removal throws, the report names the

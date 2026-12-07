@@ -636,6 +636,7 @@ internal sealed class SmokeRunner : MonoBehaviour
         KeepDeadlineAway();
         var inOrbit = SpawnedIds();
         landing.objectsBefore = inOrbit.Count;
+        landing.usedBeforeMb = UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() / 1048576f;
         arrivals.Clear();
         var startedAt = Time.realtimeSinceStartup;
         lever.leverHasBeenPulled = true;
@@ -721,6 +722,9 @@ internal sealed class SmokeRunner : MonoBehaviour
         // A manager object that a mod creates once, on the first landing, is expected here; it has no shape.
         var remaining = SpawnedSince(inOrbit);
         landing.objectsAfter = SpawnedIds().Count;
+        landing.usedAfterMb = UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() / 1048576f;
+        landing.reservedAfterMb = UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong() / 1048576f;
+        landing.scriptsAfterMb = UnityEngine.Profiling.Profiler.GetMonoUsedSizeLong() / 1048576f;
         landing.leftBehind = Tally(remaining.Select(o => Plain(o.name) + Whereabouts(o)), 60);
         arrivals.Clear();
         closeCalls.Clear();

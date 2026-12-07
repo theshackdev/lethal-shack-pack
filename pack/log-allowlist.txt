@@ -194,8 +194,9 @@ SoundChannel\.cpp\(\d+\) : Error executing result \(An invalid seek position was
 # its surface component (seen on Ooblterra). For its contour map Universal Radar copies the ground, puts the copy
 # on the radar layer 5 cm above the original and strips the copy's components one by one; Unity will not remove
 # the collider while DawnLib's marker, copied along, still needs it. The copy keeps a collider, 5 cm up, on the
-# radar layer. Nothing was seen of it: the landing, both entrances and the take-off passed.
-^Can't remove MeshCollider because DawnSurface \(Script\) depends on it$
+# radar layer. Nothing was seen of it: the landing, both entrances and the take-off passed. On a moon whose
+# ground is many pieces there is one line per piece: 54 on Black Mesa, 21 of them for box-shaped colliders.
+^Can't remove (?:Mesh|Box)Collider because DawnSurface \(Script\) depends on it$
 
 # ---- From the run over every moon (2026-12-06, 71 landings and the enemy sweep, whole pack with the moons layer) ----
 
@@ -277,3 +278,9 @@ SoundChannel\.cpp\(\d+\) : Error executing result \(An invalid seek position was
 # moons that ship a preview. The other code seen from the same place, 0x8007000e "out of memory", is NOT covered:
 # it started 65 minutes into the long run and meant the game could no longer open any preview at all.
 ^WindowsVideoMedia error 0x80004004 while reading archive:/[\s\S]*IMFSourceReader::WaitForSample
+
+# Unity's video player under Proton, about a preview video in the AV1 format (Tartarus' moon preview, 350 x 256):
+# Proton's media layer cannot read that format at all and says "Call failed" each time the clip is started. The
+# ship's monitor shows no preview for that moon. Matched with the track type, so another clip that fails to
+# play for another reason is still seen.
+^WindowsVideoMedia error 0x80004005 while reading archive:/[\s\S]*Video Track \[\d+ x \d+\], type: AV01

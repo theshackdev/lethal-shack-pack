@@ -59,8 +59,10 @@ Agreed with the owner on 2026-12-05, after the first four layers each took a ful
 3. **Release at milestones, not after every layer.** One tag after enemies, vehicles and chaos; one after moons.
    In between, commit and push to `main`; CI runs on every push.
 4. **Long runs happen while the owner is away.** A run holds the machine: the game is on the screen and nobody
-   can play. `--moons all` with about 100 moons is over three hours. Start those when the owner says they are
-   leaving, not while they sit at it.
+   can play. Every moon of the whole pack is over three hours. Start those when the owner says they are
+   leaving, not while they sit at it. With the moons layer, do not land on all of them in one sitting: the
+   game's memory grows with every landing and it crashed at the 72nd (2026-12-06). Cover them in runs of 30 to
+   40 with `--moons NAME NAME ...`.
 5. **Read ahead while the game runs.** Start a test in the background and use the wait to read the next mods'
    pages, changelogs and issue trackers for known conflicts and settings. Do not sit and watch the log.
 6. **Run only what the question needs.** `--no-install` reuses the installed profile when the selection has not
@@ -86,14 +88,16 @@ python3 tools/shackpack.py boot-test
 python3 -u tools/shackpack.py smoke-test --moons Gordion Experimentation Rend --enemies --furnish --all-entrances --photos NAME
 ```
 
-- One game at a time. Check that none is running before starting a run.
+- One game at a time. Check that none is running before starting a run. Do that check in a command of its
+  own: the tool looks for the game's file name in every command line on the machine, and a shell command that
+  starts a run and also mentions that name counts as a running game.
 - Run smoke tests in the background with `python3 -u` so the output streams.
 - Do not run `scan-log --boot` while a game is running; it reads that run's half-written log.
 - Trial selections never touch the lock: `--layers`, `--with-test`, `--add`, `--without`.
 - After a run that was cut off: `python3 tools/shackpack.py cleanup`. Add `--restore-saves` only if nobody has
   played the game since.
 - The report prints things that do not fail a step (what mods spawned at a landing, how near it comes to the
-  ship, what was left in orbit). Read them.
+  ship, what was left in orbit, and the game's memory as each step ended). Read them.
 
 ## When something breaks
 

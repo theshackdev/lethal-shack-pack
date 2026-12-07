@@ -90,6 +90,13 @@ internal sealed class LandingRecord
     public List<string> reachIntoShip = new List<string>();      // of those, the ones with a solid part inside the ship's bounds
     public string nearestToShip = "";                            // and the nearest of the rest, with its distance
     public List<string> leftBehind = new List<string>();         // anything added since the lever was pulled that outlived take-off
+    // Unity's own counters, in MB, read in orbit before the lever was pulled and again after take-off. "Used" is what
+    // its objects occupy; "reserved" is what it has taken from the system for them, of which it hands little back.
+    // Seen from outside the game the two cannot be told apart, and only "used" that keeps growing is a leak.
+    public float usedBeforeMb;
+    public float usedAfterMb;
+    public float reservedAfterMb;
+    public float scriptsAfterMb;                                 // the scripts' heap in use after take-off
 }
 
 [Serializable]
