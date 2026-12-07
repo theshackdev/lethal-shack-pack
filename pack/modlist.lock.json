@@ -34,6 +34,29 @@
    ]
   },
   {
+   "id": "Alice-DungeonGenerationPlus",
+   "version": "1.5.1",
+   "direct": false,
+   "layer": null,
+   "tier": null,
+   "size": 798176,
+   "required_by": [
+    "Alice-ScarletDevilMansion",
+    "Magic_Wesley-WesleysInteriors",
+    "Plastered_Crab-Black_Mesa_Half_Life_Moon_Interior",
+    "Teaisnt-Tartarus"
+   ]
+  },
+  {
+   "id": "Alice-ScarletDevilMansion",
+   "version": "2.4.0",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 35755942,
+   "required_by": []
+  },
+  {
    "id": "AmesBoys-ImmortalSnail",
    "version": "0.7.8",
    "direct": true,
@@ -43,6 +66,28 @@
    "required_by": []
   },
   {
+   "id": "AudioKnight-Auralis",
+   "version": "4.0.1",
+   "direct": false,
+   "layer": null,
+   "tier": null,
+   "size": 68812504,
+   "required_by": [
+    "AudioKnight-StarlancerMoons"
+   ]
+  },
+  {
+   "id": "AudioKnight-Solace",
+   "version": "4.0.2",
+   "direct": false,
+   "layer": null,
+   "tier": null,
+   "size": 96883074,
+   "required_by": [
+    "AudioKnight-StarlancerMoons"
+   ]
+  },
+  {
    "id": "AudioKnight-StarlancerAIFix",
    "version": "3.13.2",
    "direct": true,
@@ -50,7 +95,66 @@
    "tier": "use",
    "size": 113167,
    "required_by": [
+    "AudioKnight-Auralis",
+    "AudioKnight-Solace",
     "AudioKnight-StarlancerEnemyEscape",
+    "AudioKnight-StarlancerMoons",
+    "AudioKnight-StarlancerZero",
+    "AudioKnight-Triskelion",
+    "Generic_GMD-Generic_Moons",
+    "LethalMatt-Bozoros",
+    "Magic_Wesley-Acidir",
+    "Magic_Wesley-Alcatras",
+    "Magic_Wesley-Asteroid13",
+    "Magic_Wesley-Asteroid14",
+    "Magic_Wesley-Atlantica",
+    "Magic_Wesley-Berunah",
+    "Magic_Wesley-Calist",
+    "Magic_Wesley-Carnate",
+    "Magic_Wesley-Centrus",
+    "Magic_Wesley-Chasm",
+    "Magic_Wesley-Core",
+    "Magic_Wesley-Cosmocos",
+    "Magic_Wesley-Crowd",
+    "Magic_Wesley-Cubatres",
+    "Magic_Wesley-Demetrica",
+    "Magic_Wesley-Descent",
+    "Magic_Wesley-Desolation",
+    "Magic_Wesley-Dormant",
+    "Magic_Wesley-Dreck",
+    "Magic_Wesley-Dune",
+    "Magic_Wesley-Empra",
+    "Magic_Wesley-Etern",
+    "Magic_Wesley-Extort",
+    "Magic_Wesley-Faith",
+    "Magic_Wesley-Filitrios",
+    "Magic_Wesley-Fission",
+    "Magic_Wesley-Galetry",
+    "Magic_Wesley-Glace",
+    "Magic_Wesley-Glimmer",
+    "Magic_Wesley-Gloom",
+    "Magic_Wesley-Gratar",
+    "Magic_Wesley-Heap",
+    "Magic_Wesley-Hyx",
+    "Magic_Wesley-Infernis",
+    "Magic_Wesley-Junic",
+    "Magic_Wesley-Lecaro",
+    "Magic_Wesley-Motra",
+    "Magic_Wesley-Narcotic",
+    "Magic_Wesley-Oldred",
+    "Magic_Wesley-Polarus",
+    "Magic_Wesley-Release",
+    "Magic_Wesley-Repress",
+    "Magic_Wesley-Roart",
+    "Magic_Wesley-Selector",
+    "Magic_Wesley-Spine",
+    "Magic_Wesley-Thalasso",
+    "Magic_Wesley-Trite",
+    "Magic_Wesley-Utril",
+    "Magic_Wesley-Vindict",
+    "Magic_Wesley-Xenphir",
+    "Teaisnt-Tartarus",
+    "Tolian-Tolian_Moons",
     "Zigzag-PremiumScraps"
    ]
   },
@@ -62,6 +166,37 @@
    "tier": "use",
    "size": 108790,
    "required_by": []
+  },
+  {
+   "id": "AudioKnight-StarlancerMoons",
+   "version": "4.0.1",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 38151,
+   "required_by": []
+  },
+  {
+   "id": "AudioKnight-StarlancerZero",
+   "version": "4.0.1",
+   "direct": false,
+   "layer": null,
+   "tier": null,
+   "size": 61226282,
+   "required_by": [
+    "AudioKnight-StarlancerMoons"
+   ]
+  },
+  {
+   "id": "AudioKnight-Triskelion",
+   "version": "4.0.1",
+   "direct": false,
+   "layer": null,
+   "tier": null,
+   "size": 22871977,
+   "required_by": [
+    "AudioKnight-StarlancerMoons"
+   ]
   },
   {
    "id": "AuroraBytes-FacelessStalker_Fork",
@@ -100,6 +235,17 @@
    "required_by": []
   },
   {
+   "id": "Beaniebe-Beanie_Lib",
+   "version": "1.1.0",
+   "direct": false,
+   "layer": null,
+   "tier": null,
+   "size": 139484,
+   "required_by": [
+    "Generic_GMD-Generic_Interiors"
+   ]
+  },
+  {
    "id": "BepInEx-BepInExPack",
    "version": "5.4.2305",
    "direct": true,
@@ -110,14 +256,23 @@
     "347956-JPOGTrex",
     "4902-Cruiser_Additions",
     "AinaVT-LethalConfig",
+    "Alice-DungeonGenerationPlus",
+    "Alice-ScarletDevilMansion",
+    "AudioKnight-Auralis",
+    "AudioKnight-Solace",
     "AudioKnight-StarlancerAIFix",
     "AudioKnight-StarlancerEnemyEscape",
+    "AudioKnight-StarlancerMoons",
+    "AudioKnight-StarlancerZero",
+    "AudioKnight-Triskelion",
     "AuroraBytes-FacelessStalker_Fork",
     "AuroraBytes-Scopophobia",
     "AuroraBytes-The_Fiend",
     "BLUJAY_LETHAL_MODS-LethalCasinoTracker",
     "BLUJAY_LETHAL_MODS-LuckyLotteryTicket",
+    "Beaniebe-Beanie_Lib",
     "Bobbie-NAudio",
+    "ButteryStancakes-BarberFixes",
     "ButteryStancakes-ButteryFixes",
     "ButteryStancakes-Chameleon",
     "ButteryStancakes-EnemySoundFixes",
@@ -125,6 +280,7 @@
     "ButteryStancakes-MaskFixes",
     "ButteryStancakes-SpawnCycleFixes",
     "Ccode_lang-SirenHead",
+    "Crafty-LunarConfig",
     "CutyIMoDo-ShipBoundaryFix",
     "Davesco-ClickableTerminal",
     "Davesco-CorrectControllerIcon",
@@ -142,6 +298,10 @@
     "FlipMods-ReservedWalkieSlot",
     "FlipMods-ReservedWeaponSlot",
     "FlipMods-TooManyEmotes",
+    "Generic_GMD-Generic_Doorscript",
+    "Generic_GMD-Generic_Interiors",
+    "Generic_GMD-Generic_Moons",
+    "Generic_GMD-ManuLib",
     "Glojam-Company_Hauler",
     "HQ_Team-LethalThingsReloaded",
     "Hamm3rhart-GamblingMachineAtTheCompanyForkV2",
@@ -150,6 +310,7 @@
     "Hamunii-TypeLoadExceptionFixer",
     "Hardy-LCMaxSoundsFix",
     "IAmBatby-LethalLevelLoader",
+    "IntegrityChaos-LCCutscene",
     "JacobG5-DestroyItemInSlotFix",
     "JacobG5-JLL",
     "Jordo-NeedyCats",
@@ -159,28 +320,92 @@
     "LethalCompanyModding-LCUltrawide_Community",
     "LethalCompanyModding-ShipInventoryUpdated",
     "LethalCompanyModding-VertexLibrary",
+    "LethalMatt-Bozoros",
+    "Magic_Wesley-Acidir",
+    "Magic_Wesley-Alcatras",
+    "Magic_Wesley-Asteroid13",
+    "Magic_Wesley-Asteroid14",
+    "Magic_Wesley-Atlantica",
+    "Magic_Wesley-Berunah",
+    "Magic_Wesley-Calist",
+    "Magic_Wesley-Carnate",
+    "Magic_Wesley-Centrus",
+    "Magic_Wesley-Chasm",
+    "Magic_Wesley-Core",
+    "Magic_Wesley-Cosmocos",
+    "Magic_Wesley-Crowd",
+    "Magic_Wesley-Cubatres",
+    "Magic_Wesley-CustomStoryLogsFixed",
+    "Magic_Wesley-Demetrica",
+    "Magic_Wesley-Descent",
+    "Magic_Wesley-Desolation",
+    "Magic_Wesley-Dormant",
+    "Magic_Wesley-Dreck",
+    "Magic_Wesley-Dune",
+    "Magic_Wesley-Empra",
+    "Magic_Wesley-Etern",
+    "Magic_Wesley-Extort",
+    "Magic_Wesley-Faith",
+    "Magic_Wesley-Filitrios",
+    "Magic_Wesley-Fission",
+    "Magic_Wesley-Galetry",
+    "Magic_Wesley-Glace",
+    "Magic_Wesley-Glimmer",
+    "Magic_Wesley-Gloom",
+    "Magic_Wesley-Gratar",
+    "Magic_Wesley-Heap",
+    "Magic_Wesley-Hyx",
+    "Magic_Wesley-Infernis",
+    "Magic_Wesley-Junic",
+    "Magic_Wesley-Lecaro",
+    "Magic_Wesley-Motra",
+    "Magic_Wesley-Narcotic",
+    "Magic_Wesley-Oldred",
+    "Magic_Wesley-Polarus",
+    "Magic_Wesley-Release",
+    "Magic_Wesley-Repress",
+    "Magic_Wesley-Roart",
+    "Magic_Wesley-Selector",
+    "Magic_Wesley-Spine",
+    "Magic_Wesley-Thalasso",
+    "Magic_Wesley-Trite",
+    "Magic_Wesley-Utril",
+    "Magic_Wesley-Vindict",
+    "Magic_Wesley-WesleysInteriors",
+    "Magic_Wesley-Wesleys_Ememy_Variants",
+    "Magic_Wesley-Wesleys_Shenanigans",
+    "Magic_Wesley-Wesleys_Weathers",
+    "Magic_Wesley-Xenphir",
+    "MaxWasUnavailable-LethalModDataLib",
     "MelanieMelicious-MelanieMelicious_2_sToRy_ShIp__works_w_Wider_Ship_Mod",
     "MelanieMelicious-MelanieMelicious_Utility_Furniture_Pack",
+    "MelanieMelicious-Melanie_Interiors_MelanieMelicious",
     "Mellowdy-CruiserTunes",
     "MoonsweptTeam-Moonswept",
+    "Nikki-Slaughterhouse",
     "NotAtomicBomb-TerminalApi",
     "POTATOH-CasinoBalanceTweaks",
+    "Plastered_Crab-Black_Mesa_Half_Life_Moon_Interior",
     "RogueCodes-ReservedKeySlot",
     "Rune580-LethalCompany_InputUtils",
     "Scandal-ScandalLib",
     "Scandal-Scandals_Tweaks",
+    "ScienceBird-Universal_Radar",
     "Scoops-LethalPhones",
     "Scoops-LethalSponge",
     "Sigurd-CSync",
+    "Skeleton_Studios-Welcome_To_Ooblterra",
     "Snowlance-Rats",
     "Snowlance-SnowyLib",
     "SoftDiamond-BrutalCompanyMinusExtraReborn",
     "SoftDiamond-RollingGiant",
     "SolidStone-SolidLib",
     "SurfacedTeam-Surfaced",
+    "Teaisnt-Tartarus",
     "TeamXiaolan-DawnLib",
     "TestAccount666-ShipWindows",
     "TestAccount666-TestAccountCore",
+    "Tolian-Tolian_Moons",
     "Tomatobird-NuclearCruiser",
     "Toybox-LittleCompany",
     "Verity-TooManySuits",
@@ -188,17 +413,21 @@
     "Wexop-RandomEnemiesSize",
     "WhiteSpike-Interactive_Terminal_API",
     "YaBoiDucki-men_stalker",
+    "Zaggy1024-DunGenReferenceFixer",
     "Zaggy1024-PathfindingLagFix",
     "Zaggy1024-PathfindingLib",
+    "Zaggy1024-SmartEnemyPathfinding",
     "Zehs-ToilHead",
     "Zeldahu-LethalAnomalies",
     "Zigzag-ChillaxScraps",
+    "Zigzag-LegendWeathers",
     "Zigzag-PremiumScraps",
     "bcs4313-Moai_Enemy",
     "cernymatnyskutr-LethalCasinoPlus",
     "coderCleric-Poltergeist",
     "confusingus-LethalCasinoTweaks",
     "etherealemil-UsualScrap",
+    "explodingMods-LethalMoonUnlocks",
     "fumiko-CullFactory",
     "lethal_coder-Casino_v81_Patch",
     "loaforc-loaforcsSoundAPI",
@@ -212,12 +441,20 @@
     "mr_hat-HatLib",
     "mrgrm7-LethalCasino",
     "mrov-MrovLib",
+    "mrov-WeatherRegistry",
+    "mrov-WeatherTweaks",
     "notnotnotswipez-MoreCompany",
+    "pacoito-itolib",
     "qwbarch-MirageCore",
+    "rectorado-JKConfig",
+    "rectorado-KenjiLib",
+    "seechela-LethalElementsForky",
     "slayer6409-Emergency_Dice_Updated",
     "snake_tech-HazardsOutside",
     "sunnobunno-YippeeMod",
     "super_fucking_cool_and_badass_team-Biodiversity",
+    "theMenagerie-LiminalPools",
+    "v0xx-TerraMesh",
     "willis81808-LethalSettings",
     "x753-Mimics",
     "x753-More_Suits",
@@ -257,6 +494,17 @@
    "size": 245146,
    "required_by": [
     "qwbarch-MirageCore"
+   ]
+  },
+  {
+   "id": "ButteryStancakes-BarberFixes",
+   "version": "1.3.1",
+   "direct": false,
+   "layer": null,
+   "tier": null,
+   "size": 58201,
+   "required_by": [
+    "LethalMatt-Bozoros"
    ]
   },
   {
@@ -349,6 +597,15 @@
    "layer": "casino",
    "tier": "use",
    "size": 53540,
+   "required_by": []
+  },
+  {
+   "id": "Crafty-LunarConfig",
+   "version": "0.4.3",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 81405,
    "required_by": []
   },
   {
@@ -460,9 +717,15 @@
    "tier": null,
    "size": 110855,
    "required_by": [
+    "Alice-DungeonGenerationPlus",
+    "Alice-ScarletDevilMansion",
+    "Beaniebe-Beanie_Lib",
     "IAmBatby-LethalLevelLoader",
     "Sigurd-CSync",
-    "TeamXiaolan-DawnLib"
+    "TeamXiaolan-DawnLib",
+    "mrov-WeatherRegistry",
+    "pacoito-itolib",
+    "seechela-LethalElementsForky"
    ]
   },
   {
@@ -473,12 +736,18 @@
    "tier": null,
    "size": 48862,
    "required_by": [
+    "Beaniebe-Beanie_Lib",
     "Evaisa-LethalLib",
+    "Magic_Wesley-WesleysInteriors",
+    "Skeleton_Studios-Welcome_To_Ooblterra",
+    "Teaisnt-Tartarus",
     "Wexop-RandomEnemiesSize",
     "YaBoiDucki-men_stalker",
     "bcs4313-Moai_Enemy",
     "malco-Lategame_Upgrades",
-    "slayer6409-Emergency_Dice_Updated"
+    "rectorado-JKConfig",
+    "slayer6409-Emergency_Dice_Updated",
+    "theMenagerie-LiminalPools"
    ]
   },
   {
@@ -489,6 +758,7 @@
    "tier": "use",
    "size": 585539,
    "required_by": [
+    "Alice-ScarletDevilMansion",
     "AmesBoys-ImmortalSnail",
     "AuroraBytes-FacelessStalker_Fork",
     "AuroraBytes-Scopophobia",
@@ -496,22 +766,35 @@
     "BLUJAY_LETHAL_MODS-LuckyLotteryTicket",
     "Ccode_lang-SirenHead",
     "LethalCompanyModding-ShipInventoryUpdated",
+    "Magic_Wesley-CustomStoryLogsFixed",
     "MoonsweptTeam-Moonswept",
     "Scoops-LethalPhones",
     "SolidStone-SolidLib",
+    "Teaisnt-Tartarus",
     "Toybox-LittleCompany",
     "Wexop-RandomEnemiesSize",
     "YaBoiDucki-men_stalker",
     "Zeldahu-LethalAnomalies",
     "Zigzag-ChillaxScraps",
+    "Zigzag-LegendWeathers",
     "Zigzag-PremiumScraps",
     "bcs4313-Moai_Enemy",
     "etherealemil-UsualScrap",
     "malco-Lategame_Upgrades",
     "slayer6409-Emergency_Dice_Updated",
     "super_fucking_cool_and_badass_team-Biodiversity",
+    "theMenagerie-LiminalPools",
     "zealsprince-Locker"
    ]
+  },
+  {
+   "id": "explodingMods-LethalMoonUnlocks",
+   "version": "2.4.8",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 192154,
+   "required_by": []
   },
   {
    "id": "FlipMods-ReservedFlashlightSlot",
@@ -580,7 +863,51 @@
    "layer": "foundation",
    "tier": "use",
    "size": 116625,
+   "required_by": [
+    "Alice-ScarletDevilMansion",
+    "Plastered_Crab-Black_Mesa_Half_Life_Moon_Interior"
+   ]
+  },
+  {
+   "id": "Generic_GMD-Generic_Doorscript",
+   "version": "1.0.2",
+   "direct": false,
+   "layer": null,
+   "tier": null,
+   "size": 134200,
+   "required_by": [
+    "Generic_GMD-Generic_Interiors"
+   ]
+  },
+  {
+   "id": "Generic_GMD-Generic_Interiors",
+   "version": "5.2.1",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 223129370,
    "required_by": []
+  },
+  {
+   "id": "Generic_GMD-Generic_Moons",
+   "version": "9.4.1",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 629580764,
+   "required_by": []
+  },
+  {
+   "id": "Generic_GMD-ManuLib",
+   "version": "1.1.3",
+   "direct": false,
+   "layer": null,
+   "tier": null,
+   "size": 204681,
+   "required_by": [
+    "Generic_GMD-Generic_Interiors",
+    "Generic_GMD-Generic_Moons"
+   ]
   },
   {
    "id": "Glojam-Company_Hauler",
@@ -611,7 +938,9 @@
     "HQ_Team-LethalThingsReloaded",
     "TeamXiaolan-DawnLib",
     "Zigzag-PremiumScraps",
-    "qwbarch-MirageCore"
+    "mrov-WeatherRegistry",
+    "qwbarch-MirageCore",
+    "seechela-LethalElementsForky"
    ]
   },
   {
@@ -633,6 +962,7 @@
    "tier": null,
    "size": 33061,
    "required_by": [
+    "explodingMods-LethalMoonUnlocks",
     "slayer6409-Emergency_Dice_Updated"
    ]
   },
@@ -644,7 +974,63 @@
    "tier": null,
    "size": 15580,
    "required_by": [
-    "ButteryStancakes-EnemySoundFixes"
+    "AudioKnight-Auralis",
+    "AudioKnight-Solace",
+    "AudioKnight-StarlancerMoons",
+    "AudioKnight-StarlancerZero",
+    "AudioKnight-Triskelion",
+    "ButteryStancakes-EnemySoundFixes",
+    "Magic_Wesley-Acidir",
+    "Magic_Wesley-Alcatras",
+    "Magic_Wesley-Asteroid13",
+    "Magic_Wesley-Asteroid14",
+    "Magic_Wesley-Atlantica",
+    "Magic_Wesley-Berunah",
+    "Magic_Wesley-Calist",
+    "Magic_Wesley-Carnate",
+    "Magic_Wesley-Centrus",
+    "Magic_Wesley-Chasm",
+    "Magic_Wesley-Core",
+    "Magic_Wesley-Cosmocos",
+    "Magic_Wesley-Crowd",
+    "Magic_Wesley-Cubatres",
+    "Magic_Wesley-Demetrica",
+    "Magic_Wesley-Descent",
+    "Magic_Wesley-Desolation",
+    "Magic_Wesley-Dormant",
+    "Magic_Wesley-Dreck",
+    "Magic_Wesley-Dune",
+    "Magic_Wesley-Empra",
+    "Magic_Wesley-Etern",
+    "Magic_Wesley-Extort",
+    "Magic_Wesley-Faith",
+    "Magic_Wesley-Filitrios",
+    "Magic_Wesley-Fission",
+    "Magic_Wesley-Galetry",
+    "Magic_Wesley-Glace",
+    "Magic_Wesley-Glimmer",
+    "Magic_Wesley-Gloom",
+    "Magic_Wesley-Gratar",
+    "Magic_Wesley-Heap",
+    "Magic_Wesley-Hyx",
+    "Magic_Wesley-Infernis",
+    "Magic_Wesley-Junic",
+    "Magic_Wesley-Lecaro",
+    "Magic_Wesley-Motra",
+    "Magic_Wesley-Narcotic",
+    "Magic_Wesley-Oldred",
+    "Magic_Wesley-Polarus",
+    "Magic_Wesley-Release",
+    "Magic_Wesley-Repress",
+    "Magic_Wesley-Roart",
+    "Magic_Wesley-Selector",
+    "Magic_Wesley-Spine",
+    "Magic_Wesley-Thalasso",
+    "Magic_Wesley-Trite",
+    "Magic_Wesley-Utril",
+    "Magic_Wesley-Vindict",
+    "Magic_Wesley-Xenphir",
+    "Nikki-Slaughterhouse"
    ]
   },
   {
@@ -664,8 +1050,87 @@
    "tier": "use",
    "size": 246066,
    "required_by": [
+    "Alice-DungeonGenerationPlus",
+    "Alice-ScarletDevilMansion",
+    "Generic_GMD-Generic_Doorscript",
+    "Generic_GMD-Generic_Interiors",
+    "Generic_GMD-Generic_Moons",
     "Glojam-Company_Hauler",
-    "MelanieMelicious-MelanieMelicious_Utility_Furniture_Pack"
+    "LethalMatt-Bozoros",
+    "Magic_Wesley-Acidir",
+    "Magic_Wesley-Alcatras",
+    "Magic_Wesley-Asteroid13",
+    "Magic_Wesley-Asteroid14",
+    "Magic_Wesley-Atlantica",
+    "Magic_Wesley-Berunah",
+    "Magic_Wesley-Calist",
+    "Magic_Wesley-Carnate",
+    "Magic_Wesley-Centrus",
+    "Magic_Wesley-Chasm",
+    "Magic_Wesley-Core",
+    "Magic_Wesley-Cosmocos",
+    "Magic_Wesley-Crowd",
+    "Magic_Wesley-Cubatres",
+    "Magic_Wesley-Demetrica",
+    "Magic_Wesley-Descent",
+    "Magic_Wesley-Desolation",
+    "Magic_Wesley-Dormant",
+    "Magic_Wesley-Dreck",
+    "Magic_Wesley-Dune",
+    "Magic_Wesley-Empra",
+    "Magic_Wesley-Etern",
+    "Magic_Wesley-Extort",
+    "Magic_Wesley-Faith",
+    "Magic_Wesley-Filitrios",
+    "Magic_Wesley-Fission",
+    "Magic_Wesley-Galetry",
+    "Magic_Wesley-Glace",
+    "Magic_Wesley-Glimmer",
+    "Magic_Wesley-Gloom",
+    "Magic_Wesley-Gratar",
+    "Magic_Wesley-Heap",
+    "Magic_Wesley-Hyx",
+    "Magic_Wesley-Infernis",
+    "Magic_Wesley-Junic",
+    "Magic_Wesley-Lecaro",
+    "Magic_Wesley-Motra",
+    "Magic_Wesley-Narcotic",
+    "Magic_Wesley-Oldred",
+    "Magic_Wesley-Polarus",
+    "Magic_Wesley-Release",
+    "Magic_Wesley-Repress",
+    "Magic_Wesley-Roart",
+    "Magic_Wesley-Selector",
+    "Magic_Wesley-Spine",
+    "Magic_Wesley-Thalasso",
+    "Magic_Wesley-Trite",
+    "Magic_Wesley-Utril",
+    "Magic_Wesley-Vindict",
+    "Magic_Wesley-WesleysInteriors",
+    "Magic_Wesley-Wesleys_Ememy_Variants",
+    "Magic_Wesley-Wesleys_Weathers",
+    "Magic_Wesley-Xenphir",
+    "MelanieMelicious-MelanieMelicious_Utility_Furniture_Pack",
+    "MelanieMelicious-Melanie_Interiors_MelanieMelicious",
+    "Nikki-Slaughterhouse",
+    "Skeleton_Studios-Welcome_To_Ooblterra",
+    "Teaisnt-Tartarus",
+    "Tolian-Tolian_Moons",
+    "explodingMods-LethalMoonUnlocks",
+    "rectorado-JKConfig",
+    "theMenagerie-LiminalPools"
+   ]
+  },
+  {
+   "id": "IntegrityChaos-LCCutscene",
+   "version": "2.0.1",
+   "direct": false,
+   "layer": null,
+   "tier": null,
+   "size": 57313,
+   "required_by": [
+    "Magic_Wesley-Berunah",
+    "Magic_Wesley-Repress"
    ]
   },
   {
@@ -687,7 +1152,66 @@
    "tier": null,
    "size": 197496,
    "required_by": [
-    "Tomatobird-NuclearCruiser"
+    "Generic_GMD-Generic_Interiors",
+    "Generic_GMD-Generic_Moons",
+    "Magic_Wesley-Acidir",
+    "Magic_Wesley-Alcatras",
+    "Magic_Wesley-Asteroid13",
+    "Magic_Wesley-Asteroid14",
+    "Magic_Wesley-Atlantica",
+    "Magic_Wesley-Berunah",
+    "Magic_Wesley-Calist",
+    "Magic_Wesley-Carnate",
+    "Magic_Wesley-Centrus",
+    "Magic_Wesley-Chasm",
+    "Magic_Wesley-Core",
+    "Magic_Wesley-Cosmocos",
+    "Magic_Wesley-Crowd",
+    "Magic_Wesley-Cubatres",
+    "Magic_Wesley-Demetrica",
+    "Magic_Wesley-Descent",
+    "Magic_Wesley-Desolation",
+    "Magic_Wesley-Dormant",
+    "Magic_Wesley-Dreck",
+    "Magic_Wesley-Dune",
+    "Magic_Wesley-Empra",
+    "Magic_Wesley-Etern",
+    "Magic_Wesley-Extort",
+    "Magic_Wesley-Faith",
+    "Magic_Wesley-Filitrios",
+    "Magic_Wesley-Fission",
+    "Magic_Wesley-Galetry",
+    "Magic_Wesley-Glace",
+    "Magic_Wesley-Glimmer",
+    "Magic_Wesley-Gloom",
+    "Magic_Wesley-Gratar",
+    "Magic_Wesley-Heap",
+    "Magic_Wesley-Hyx",
+    "Magic_Wesley-Infernis",
+    "Magic_Wesley-Junic",
+    "Magic_Wesley-Lecaro",
+    "Magic_Wesley-Motra",
+    "Magic_Wesley-Narcotic",
+    "Magic_Wesley-Oldred",
+    "Magic_Wesley-Polarus",
+    "Magic_Wesley-Release",
+    "Magic_Wesley-Repress",
+    "Magic_Wesley-Roart",
+    "Magic_Wesley-Selector",
+    "Magic_Wesley-Spine",
+    "Magic_Wesley-Thalasso",
+    "Magic_Wesley-Trite",
+    "Magic_Wesley-Utril",
+    "Magic_Wesley-Vindict",
+    "Magic_Wesley-WesleysInteriors",
+    "Magic_Wesley-Wesleys_Ememy_Variants",
+    "Magic_Wesley-Wesleys_Weathers",
+    "Magic_Wesley-Xenphir",
+    "MelanieMelicious-Melanie_Interiors_MelanieMelicious",
+    "Nikki-Slaughterhouse",
+    "Tolian-Tolian_Moons",
+    "Tomatobird-NuclearCruiser",
+    "rectorado-JKConfig"
    ]
   },
   {
@@ -767,6 +1291,15 @@
    ]
   },
   {
+   "id": "LethalMatt-Bozoros",
+   "version": "3.0.4",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 52204341,
+   "required_by": []
+  },
+  {
    "id": "loaforc-loaforcsSoundAPI",
    "version": "2.0.13",
    "direct": true,
@@ -783,9 +1316,628 @@
    "tier": null,
    "size": 568667,
    "required_by": [
+    "Alice-ScarletDevilMansion",
     "xilophor-LethalNetworkAPI",
     "xilophor-StaticNetcodeLib"
    ]
+  },
+  {
+   "id": "Magic_Wesley-Acidir",
+   "version": "7.0.1",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 41883633,
+   "required_by": []
+  },
+  {
+   "id": "Magic_Wesley-Alcatras",
+   "version": "3.0.1",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 36036290,
+   "required_by": []
+  },
+  {
+   "id": "Magic_Wesley-Asteroid13",
+   "version": "5.0.1",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 35779249,
+   "required_by": []
+  },
+  {
+   "id": "Magic_Wesley-Asteroid14",
+   "version": "4.0.1",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 45372475,
+   "required_by": []
+  },
+  {
+   "id": "Magic_Wesley-Atlantica",
+   "version": "5.0.1",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 34184081,
+   "required_by": []
+  },
+  {
+   "id": "Magic_Wesley-Berunah",
+   "version": "1.1.1",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 43890571,
+   "required_by": []
+  },
+  {
+   "id": "Magic_Wesley-Calist",
+   "version": "3.0.1",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 22010577,
+   "required_by": []
+  },
+  {
+   "id": "Magic_Wesley-Carnate",
+   "version": "1.0.0",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 43688935,
+   "required_by": []
+  },
+  {
+   "id": "Magic_Wesley-Centrus",
+   "version": "1.0.0",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 53620416,
+   "required_by": []
+  },
+  {
+   "id": "Magic_Wesley-Chasm",
+   "version": "1.0.0",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 44290123,
+   "required_by": []
+  },
+  {
+   "id": "Magic_Wesley-Core",
+   "version": "2.0.1",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 40662744,
+   "required_by": []
+  },
+  {
+   "id": "Magic_Wesley-Cosmocos",
+   "version": "6.0.1",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 50371221,
+   "required_by": []
+  },
+  {
+   "id": "Magic_Wesley-Crowd",
+   "version": "2.0.1",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 45562408,
+   "required_by": []
+  },
+  {
+   "id": "Magic_Wesley-Cubatres",
+   "version": "3.0.1",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 36949438,
+   "required_by": []
+  },
+  {
+   "id": "Magic_Wesley-CustomStoryLogsFixed",
+   "version": "1.6.1",
+   "direct": false,
+   "layer": null,
+   "tier": null,
+   "size": 726065,
+   "required_by": [
+    "Magic_Wesley-Acidir",
+    "Magic_Wesley-Alcatras",
+    "Magic_Wesley-Asteroid13",
+    "Magic_Wesley-Asteroid14",
+    "Magic_Wesley-Atlantica",
+    "Magic_Wesley-Berunah",
+    "Magic_Wesley-Calist",
+    "Magic_Wesley-Carnate",
+    "Magic_Wesley-Centrus",
+    "Magic_Wesley-Chasm",
+    "Magic_Wesley-Core",
+    "Magic_Wesley-Cosmocos",
+    "Magic_Wesley-Crowd",
+    "Magic_Wesley-Cubatres",
+    "Magic_Wesley-Demetrica",
+    "Magic_Wesley-Descent",
+    "Magic_Wesley-Desolation",
+    "Magic_Wesley-Dormant",
+    "Magic_Wesley-Dreck",
+    "Magic_Wesley-Dune",
+    "Magic_Wesley-Empra",
+    "Magic_Wesley-Etern",
+    "Magic_Wesley-Extort",
+    "Magic_Wesley-Faith",
+    "Magic_Wesley-Filitrios",
+    "Magic_Wesley-Fission",
+    "Magic_Wesley-Galetry",
+    "Magic_Wesley-Glace",
+    "Magic_Wesley-Glimmer",
+    "Magic_Wesley-Gloom",
+    "Magic_Wesley-Gratar",
+    "Magic_Wesley-Heap",
+    "Magic_Wesley-Hyx",
+    "Magic_Wesley-Infernis",
+    "Magic_Wesley-Junic",
+    "Magic_Wesley-Lecaro",
+    "Magic_Wesley-Motra",
+    "Magic_Wesley-Narcotic",
+    "Magic_Wesley-Oldred",
+    "Magic_Wesley-Polarus",
+    "Magic_Wesley-Release",
+    "Magic_Wesley-Repress",
+    "Magic_Wesley-Roart",
+    "Magic_Wesley-Selector",
+    "Magic_Wesley-Spine",
+    "Magic_Wesley-Thalasso",
+    "Magic_Wesley-Trite",
+    "Magic_Wesley-Utril",
+    "Magic_Wesley-Vindict",
+    "Magic_Wesley-Xenphir"
+   ]
+  },
+  {
+   "id": "Magic_Wesley-Demetrica",
+   "version": "3.0.1",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 32125408,
+   "required_by": []
+  },
+  {
+   "id": "Magic_Wesley-Descent",
+   "version": "1.1.1",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 37453396,
+   "required_by": []
+  },
+  {
+   "id": "Magic_Wesley-Desolation",
+   "version": "5.0.1",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 35861860,
+   "required_by": []
+  },
+  {
+   "id": "Magic_Wesley-Dormant",
+   "version": "1.0.0",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 32748651,
+   "required_by": []
+  },
+  {
+   "id": "Magic_Wesley-Dreck",
+   "version": "2.0.1",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 43928927,
+   "required_by": []
+  },
+  {
+   "id": "Magic_Wesley-Dune",
+   "version": "1.0.0",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 40402335,
+   "required_by": []
+  },
+  {
+   "id": "Magic_Wesley-Empra",
+   "version": "3.0.1",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 48520652,
+   "required_by": []
+  },
+  {
+   "id": "Magic_Wesley-Etern",
+   "version": "7.0.1",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 49191860,
+   "required_by": []
+  },
+  {
+   "id": "Magic_Wesley-Extort",
+   "version": "2.0.1",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 66644465,
+   "required_by": []
+  },
+  {
+   "id": "Magic_Wesley-Faith",
+   "version": "2.0.1",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 41767011,
+   "required_by": []
+  },
+  {
+   "id": "Magic_Wesley-Filitrios",
+   "version": "3.0.1",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 75062748,
+   "required_by": []
+  },
+  {
+   "id": "Magic_Wesley-Fission",
+   "version": "5.0.1",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 29834633,
+   "required_by": []
+  },
+  {
+   "id": "Magic_Wesley-Galetry",
+   "version": "4.0.1",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 349845844,
+   "required_by": []
+  },
+  {
+   "id": "Magic_Wesley-Glace",
+   "version": "1.0.0",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 51222089,
+   "required_by": []
+  },
+  {
+   "id": "Magic_Wesley-Glimmer",
+   "version": "1.0.1",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 37942338,
+   "required_by": []
+  },
+  {
+   "id": "Magic_Wesley-Gloom",
+   "version": "5.0.1",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 48105336,
+   "required_by": []
+  },
+  {
+   "id": "Magic_Wesley-Gratar",
+   "version": "5.0.1",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 48209715,
+   "required_by": []
+  },
+  {
+   "id": "Magic_Wesley-Heap",
+   "version": "1.0.0",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 45140084,
+   "required_by": []
+  },
+  {
+   "id": "Magic_Wesley-Hyx",
+   "version": "3.0.1",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 41032752,
+   "required_by": []
+  },
+  {
+   "id": "Magic_Wesley-Infernis",
+   "version": "7.0.1",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 56718456,
+   "required_by": []
+  },
+  {
+   "id": "Magic_Wesley-Junic",
+   "version": "5.0.1",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 44597199,
+   "required_by": []
+  },
+  {
+   "id": "Magic_Wesley-Lecaro",
+   "version": "3.0.1",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 47031200,
+   "required_by": []
+  },
+  {
+   "id": "Magic_Wesley-Motra",
+   "version": "2.0.1",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 43963666,
+   "required_by": []
+  },
+  {
+   "id": "Magic_Wesley-Narcotic",
+   "version": "1.1.1",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 55430941,
+   "required_by": []
+  },
+  {
+   "id": "Magic_Wesley-Oldred",
+   "version": "5.0.1",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 34339583,
+   "required_by": []
+  },
+  {
+   "id": "Magic_Wesley-Polarus",
+   "version": "6.0.1",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 50747587,
+   "required_by": []
+  },
+  {
+   "id": "Magic_Wesley-Release",
+   "version": "2.0.1",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 40261660,
+   "required_by": []
+  },
+  {
+   "id": "Magic_Wesley-Repress",
+   "version": "2.0.1",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 86263070,
+   "required_by": []
+  },
+  {
+   "id": "Magic_Wesley-Roart",
+   "version": "2.0.1",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 53059583,
+   "required_by": []
+  },
+  {
+   "id": "Magic_Wesley-Selector",
+   "version": "1.0.0",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 40934811,
+   "required_by": []
+  },
+  {
+   "id": "Magic_Wesley-Spine",
+   "version": "1.0.0",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 38050542,
+   "required_by": []
+  },
+  {
+   "id": "Magic_Wesley-Thalasso",
+   "version": "3.0.1",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 36405452,
+   "required_by": []
+  },
+  {
+   "id": "Magic_Wesley-Trite",
+   "version": "3.0.1",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 49361149,
+   "required_by": []
+  },
+  {
+   "id": "Magic_Wesley-Utril",
+   "version": "3.0.1",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 47821094,
+   "required_by": []
+  },
+  {
+   "id": "Magic_Wesley-Vindict",
+   "version": "1.0.0",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 39974189,
+   "required_by": []
+  },
+  {
+   "id": "Magic_Wesley-Wesleys_Ememy_Variants",
+   "version": "1.3.14",
+   "direct": false,
+   "layer": null,
+   "tier": null,
+   "size": 59292493,
+   "required_by": [
+    "Magic_Wesley-Asteroid14",
+    "Magic_Wesley-Carnate",
+    "Magic_Wesley-Chasm",
+    "Magic_Wesley-Cosmocos",
+    "Magic_Wesley-Empra",
+    "Magic_Wesley-Filitrios",
+    "Magic_Wesley-Glace",
+    "Magic_Wesley-Glimmer",
+    "Magic_Wesley-Hyx",
+    "Magic_Wesley-Roart",
+    "Magic_Wesley-Vindict",
+    "Magic_Wesley-WesleysInteriors",
+    "Magic_Wesley-Wesleys_Weathers",
+    "Magic_Wesley-Xenphir"
+   ]
+  },
+  {
+   "id": "Magic_Wesley-Wesleys_Shenanigans",
+   "version": "1.0.26",
+   "direct": false,
+   "layer": null,
+   "tier": null,
+   "size": 218532,
+   "required_by": [
+    "Magic_Wesley-Acidir",
+    "Magic_Wesley-Alcatras",
+    "Magic_Wesley-Asteroid13",
+    "Magic_Wesley-Asteroid14",
+    "Magic_Wesley-Atlantica",
+    "Magic_Wesley-Berunah",
+    "Magic_Wesley-Calist",
+    "Magic_Wesley-Carnate",
+    "Magic_Wesley-Centrus",
+    "Magic_Wesley-Chasm",
+    "Magic_Wesley-Core",
+    "Magic_Wesley-Cosmocos",
+    "Magic_Wesley-Crowd",
+    "Magic_Wesley-Cubatres",
+    "Magic_Wesley-Demetrica",
+    "Magic_Wesley-Descent",
+    "Magic_Wesley-Desolation",
+    "Magic_Wesley-Dormant",
+    "Magic_Wesley-Dreck",
+    "Magic_Wesley-Dune",
+    "Magic_Wesley-Empra",
+    "Magic_Wesley-Etern",
+    "Magic_Wesley-Extort",
+    "Magic_Wesley-Faith",
+    "Magic_Wesley-Filitrios",
+    "Magic_Wesley-Fission",
+    "Magic_Wesley-Galetry",
+    "Magic_Wesley-Glace",
+    "Magic_Wesley-Glimmer",
+    "Magic_Wesley-Gloom",
+    "Magic_Wesley-Gratar",
+    "Magic_Wesley-Heap",
+    "Magic_Wesley-Hyx",
+    "Magic_Wesley-Infernis",
+    "Magic_Wesley-Junic",
+    "Magic_Wesley-Lecaro",
+    "Magic_Wesley-Motra",
+    "Magic_Wesley-Narcotic",
+    "Magic_Wesley-Oldred",
+    "Magic_Wesley-Polarus",
+    "Magic_Wesley-Release",
+    "Magic_Wesley-Repress",
+    "Magic_Wesley-Roart",
+    "Magic_Wesley-Selector",
+    "Magic_Wesley-Spine",
+    "Magic_Wesley-Thalasso",
+    "Magic_Wesley-Trite",
+    "Magic_Wesley-Utril",
+    "Magic_Wesley-Vindict",
+    "Magic_Wesley-WesleysInteriors",
+    "Magic_Wesley-Wesleys_Ememy_Variants",
+    "Magic_Wesley-Wesleys_Weathers",
+    "Magic_Wesley-Xenphir"
+   ]
+  },
+  {
+   "id": "Magic_Wesley-Wesleys_Weathers",
+   "version": "1.3.3",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 29370494,
+   "required_by": []
+  },
+  {
+   "id": "Magic_Wesley-WesleysInteriors",
+   "version": "5.0.19",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 613822674,
+   "required_by": [
+    "Magic_Wesley-Descent",
+    "Magic_Wesley-Release"
+   ]
+  },
+  {
+   "id": "Magic_Wesley-Xenphir",
+   "version": "1.0.0",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 16427578,
+   "required_by": []
   },
   {
    "id": "malco-Lategame_Upgrades",
@@ -849,6 +2001,17 @@
    ]
   },
   {
+   "id": "MaxWasUnavailable-LethalModDataLib",
+   "version": "1.2.2",
+   "direct": false,
+   "layer": null,
+   "tier": null,
+   "size": 29714,
+   "required_by": [
+    "Magic_Wesley-Wesleys_Shenanigans"
+   ]
+  },
+  {
    "id": "mborsh-Wider_Ship_Mod",
    "version": "1.4.3",
    "direct": true,
@@ -858,6 +2021,15 @@
    "required_by": [
     "CutyIMoDo-ShipBoundaryFix"
    ]
+  },
+  {
+   "id": "MelanieMelicious-Melanie_Interiors_MelanieMelicious",
+   "version": "1.2.1",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 2728500,
+   "required_by": []
   },
   {
    "id": "MelanieMelicious-MelanieMelicious_2_sToRy_ShIp__works_w_Wider_Ship_Mod",
@@ -951,6 +2123,40 @@
    "layer": "foundation",
    "tier": "use",
    "size": 73310,
+   "required_by": [
+    "mrov-WeatherRegistry"
+   ]
+  },
+  {
+   "id": "mrov-WeatherRegistry",
+   "version": "0.8.8",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 112381,
+   "required_by": [
+    "Magic_Wesley-Wesleys_Weathers",
+    "Zigzag-LegendWeathers",
+    "mrov-WeatherTweaks",
+    "seechela-LethalElementsForky"
+   ]
+  },
+  {
+   "id": "mrov-WeatherTweaks",
+   "version": "1.1.11",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 81233,
+   "required_by": []
+  },
+  {
+   "id": "Nikki-Slaughterhouse",
+   "version": "1.2.2",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 35007198,
    "required_by": []
   },
   {
@@ -969,6 +2175,26 @@
    "layer": "foundation",
    "tier": "use",
    "size": 10530391,
+   "required_by": []
+  },
+  {
+   "id": "pacoito-itolib",
+   "version": "0.10.1",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 365360,
+   "required_by": [
+    "LethalMatt-Bozoros"
+   ]
+  },
+  {
+   "id": "Plastered_Crab-Black_Mesa_Half_Life_Moon_Interior",
+   "version": "3.4.4",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 228214268,
    "required_by": []
   },
   {
@@ -1020,6 +2246,28 @@
    "size": 232451,
    "required_by": [
     "qwbarch-MirageCore"
+   ]
+  },
+  {
+   "id": "rectorado-JKConfig",
+   "version": "1.0.1",
+   "direct": false,
+   "layer": null,
+   "tier": null,
+   "size": 22396,
+   "required_by": [
+    "Generic_GMD-Generic_Interiors"
+   ]
+  },
+  {
+   "id": "rectorado-KenjiLib",
+   "version": "0.12.1",
+   "direct": false,
+   "layer": null,
+   "tier": null,
+   "size": 46412,
+   "required_by": [
+    "Generic_GMD-Generic_Interiors"
    ]
   },
   {
@@ -1075,6 +2323,17 @@
    ]
   },
   {
+   "id": "ScienceBird-Universal_Radar",
+   "version": "1.2.4",
+   "direct": false,
+   "layer": null,
+   "tier": null,
+   "size": 170629,
+   "required_by": [
+    "Generic_GMD-Generic_Moons"
+   ]
+  },
+  {
    "id": "Scoops-LethalPhones",
    "version": "1.3.23",
    "direct": true,
@@ -1093,6 +2352,15 @@
    "required_by": []
   },
   {
+   "id": "seechela-LethalElementsForky",
+   "version": "1.4.2",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 3186300,
+   "required_by": []
+  },
+  {
    "id": "Sigurd-CSync",
    "version": "5.0.1",
    "direct": true,
@@ -1105,6 +2373,15 @@
     "etherealemil-UsualScrap",
     "malco-Lategame_Upgrades"
    ]
+  },
+  {
+   "id": "Skeleton_Studios-Welcome_To_Ooblterra",
+   "version": "2.2.2",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 108601978,
+   "required_by": []
   },
   {
    "id": "slayer6409-Emergency_Dice_Updated",
@@ -1201,6 +2478,15 @@
    "required_by": []
   },
   {
+   "id": "Teaisnt-Tartarus",
+   "version": "1.6.0",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 42497333,
+   "required_by": []
+  },
+  {
    "id": "TeamXiaolan-DawnLib",
    "version": "0.9.27",
    "direct": true,
@@ -1209,11 +2495,21 @@
    "size": 883074,
    "required_by": [
     "347956-JPOGTrex",
+    "AudioKnight-Auralis",
+    "AudioKnight-Solace",
+    "AudioKnight-StarlancerMoons",
+    "AudioKnight-StarlancerZero",
+    "AudioKnight-Triskelion",
+    "Crafty-LunarConfig",
     "HQ_Team-LethalThingsReloaded",
+    "LethalMatt-Bozoros",
+    "Plastered_Crab-Black_Mesa_Half_Life_Moon_Interior",
+    "Skeleton_Studios-Welcome_To_Ooblterra",
     "Snowlance-Rats",
     "Snowlance-SnowyLib",
     "SolidStone-SolidLib",
     "SurfacedTeam-Surfaced",
+    "Teaisnt-Tartarus",
     "TestAccount666-ShipWindows",
     "etherealemil-UsualScrap",
     "mr_hat-HatLib",
@@ -1242,6 +2538,24 @@
    ]
   },
   {
+   "id": "theMenagerie-LiminalPools",
+   "version": "1.0.17",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 28653410,
+   "required_by": []
+  },
+  {
+   "id": "Tolian-Tolian_Moons",
+   "version": "2.5.2",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 539771733,
+   "required_by": []
+  },
+  {
    "id": "Tomatobird-NuclearCruiser",
    "version": "1.3.0",
    "direct": true,
@@ -1258,6 +2572,18 @@
    "tier": "use",
    "size": 5509540,
    "required_by": []
+  },
+  {
+   "id": "v0xx-TerraMesh",
+   "version": "1.2.0",
+   "direct": false,
+   "layer": null,
+   "tier": null,
+   "size": 191193,
+   "required_by": [
+    "ScienceBird-Universal_Radar",
+    "seechela-LethalElementsForky"
+   ]
   },
   {
    "id": "Verity-TooManySuits",
@@ -1349,6 +2675,9 @@
    "tier": "use",
    "size": 79986,
    "required_by": [
+    "Magic_Wesley-CustomStoryLogsFixed",
+    "explodingMods-LethalMoonUnlocks",
+    "mrov-WeatherTweaks",
     "zealsprince-Malfunctions"
    ]
   },
@@ -1383,13 +2712,24 @@
    "required_by": []
   },
   {
+   "id": "Zaggy1024-DunGenReferenceFixer",
+   "version": "0.0.2",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 23098,
+   "required_by": []
+  },
+  {
    "id": "Zaggy1024-PathfindingLagFix",
    "version": "2.4.2",
    "direct": true,
    "layer": "foundation",
    "tier": "use",
    "size": 154522,
-   "required_by": []
+   "required_by": [
+    "Plastered_Crab-Black_Mesa_Half_Life_Moon_Interior"
+   ]
   },
   {
    "id": "Zaggy1024-PathfindingLib",
@@ -1399,9 +2739,22 @@
    "tier": null,
    "size": 108958,
    "required_by": [
+    "Plastered_Crab-Black_Mesa_Half_Life_Moon_Interior",
     "TeamXiaolan-DawnLib",
     "Zaggy1024-PathfindingLagFix",
+    "Zaggy1024-SmartEnemyPathfinding",
     "slayer6409-Emergency_Dice_Updated"
+   ]
+  },
+  {
+   "id": "Zaggy1024-SmartEnemyPathfinding",
+   "version": "0.0.4",
+   "direct": false,
+   "layer": null,
+   "tier": null,
+   "size": 120368,
+   "required_by": [
+    "Plastered_Crab-Black_Mesa_Half_Life_Moon_Interior"
    ]
   },
   {
@@ -1456,6 +2809,15 @@
    "layer": "chaos",
    "tier": "use",
    "size": 12223091,
+   "required_by": []
+  },
+  {
+   "id": "Zigzag-LegendWeathers",
+   "version": "2.2.2",
+   "direct": true,
+   "layer": "moons",
+   "tier": "use",
+   "size": 9775719,
    "required_by": []
   },
   {

@@ -6,6 +6,13 @@ that has not run the tests yet starts with [SETUP.md](SETUP.md).
 
 ## Where things stand
 
+**Decided by the owner on 2026-12-07: one release for everything that is left** ("just make it one release").
+There is no separate 0.5.0 without moons any more. Enemies, vehicles, chaos and the moons layer go out together
+as **0.5.0**, the next and last pre-release before v1.0.0 on Thunderstore. The moons layer is enabled in
+`pack/modlist.toml` since that morning, and the lock holds 222 packages (6.3 GB), every one at the version the
+104 landings of the night before ran with. What this costs: the light, clean pack that was ready for its tag
+now waits for everything the moons layer left open, the question of the Deck's memory first ("Next steps").
+
 **The night of 2026-12-06: every moon has been landed on with the whole pack, and the whole pack is too big for
 a long sitting, perhaps for the Deck at all.** All 104 moons that can be landed on took a landing, 71 in one run
 and 33 in two more. On 96 of them every entrance led in and back out; on 2 the second fire exit did nothing, on
@@ -13,15 +20,16 @@ and 33 in two more. On 96 of them every entrance led in and back out; on 2 the s
 end by itself: after 2 h 09 min and 71 landings the game crashed while loading the next moon, because its memory had
 been growing all the way. Measured on the PC, the whole pack holds about 12 GB of memory and 8 GB of video memory
 by the end of the first landing and 25 GB and 9.4 GB after 32 landings; the Steam Deck has 16 GB for both
-together. The released 0.5.0 selection, measured the same way, holds 4.8 GB and 3.7 GB and hardly grows. Nothing is released from this and nothing is enabled: it is what the trial runs of the moons layer
+together. The same pack without the moons layer, measured the same way, holds 4.8 GB and 3.7 GB and hardly grows. Nothing is released from this: it is what the trial runs of the moons layer
 found ("Milestone 0.6.0" below, and [COMPAT.md](COMPAT.md)). **Three things are the owner's to decide**, listed
 under "Next" there: what to do about the pack's size, a second fire exit that does nothing in two interiors, and
 landmines inside the big ship's bounds.
 
-`main` is the released 0.4.0 plus milestone 0.5.0: the enemies, vehicles and chaos layers are enabled, and the
-full trial run on the PC has passed every step with a clean log scan. **0.5.0 is not released yet: the
-qualifying run on the Deck has not been made.** Nothing else blocks it. **Decided by the owner on 2026-12-06 (evening): two faults of the moons layer are accepted for now**, DawnLib
-next to DestroyItemInSlotFix and three prefabs without a network id ("Milestone 0.6.0" below).
+`main` is the released 0.4.0 plus all eight layers enabled. Without the moons layer that selection passed its
+full trial run on the PC with a clean log scan; with it, every moon has been landed on, and what that found is
+below. **0.5.0 is not released yet, and nothing of it has run on the Deck.** **Decided by the owner on
+2026-12-06 (evening): two faults of the moons layer are accepted for now**, DawnLib next to
+DestroyItemInSlotFix and three prefabs without a network id ("The moons layer" below).
 The Giant Sapsucker errors are settled:
 Biodiversity's Coil Crab set them off, and the Coil Crab is switched off in the pack's config until that is
 fixed upstream. Separate from 0.5.0, and older than it: on the PC the game does not close after furniture from
@@ -44,7 +52,7 @@ Released, all as GitHub pre-releases, nothing on Thunderstore:
 | `v0.3.0` | large ship (2-Story Ship and Wider Ship, windows, furniture) |
 | `v0.4.0` | casino and gambling |
 
-Layers in `pack/modlist.toml` (version `0.5.0`; the lock holds 131 packages, 124 plugins, 886 MB):
+Layers in `pack/modlist.toml` (version `0.5.0`; the lock holds 222 packages, 163 plugins, 6.3 GB):
 
 | Layer | Mods (use / on trial) | State |
 |---|---|---|
@@ -55,7 +63,7 @@ Layers in `pack/modlist.toml` (version `0.5.0`; the lock holds 131 packages, 124
 | enemies | 26 / 4 | Enabled, trial runs done on the PC. 71 enemy types register and all of them spawn (Biodiversity's Coil Crab is switched off: it breaks the game's Giant Sapsucker). SolidLib, which Surfaced needs, stops the game's outside music; accepted so that Surfaced can stay |
 | vehicles | 6 / 2 | Enabled, trial runs done on the PC. The Company Hauler is in the store; nothing has bought or driven one |
 | chaos | 9 / 0 | Enabled, trial runs done on the PC. Brutal Company events have run in the tests (DoorFailure, Hell, NeedyCats); nobody has played through one |
-| moons | 71 / 11 | Not enabled. Trial runs on the PC: it loads (163 plugins, 105 moons, 95 enemy types, 953 items), hosts, and all 104 moons that can be landed on have taken a landing; the sweep tried all 126 enemy types. r2modman installs the whole pack. The two kinds of error from the boot are real conflicts, accepted by the owner for now. Open: the game's memory grows with every landing until it falls over (71 landings in one sitting), and the starting point is more than a Deck has; six kinds of message from the landings are not placed or not harmless |
+| moons | 72 / 11 | **Enabled on 2026-12-07** (one library, itolib, is pinned to the tested version). Trial runs on the PC before that: it loads (163 plugins, 105 moons, 95 enemy types, 953 items), hosts, and all 104 moons that can be landed on have taken a landing; the sweep tried all 126 enemy types. r2modman installs the whole pack. The two kinds of error from the boot are real conflicts, accepted by the owner for now. Open: the game's memory grows with every landing until it falls over (71 landings in one sitting), and the starting point is more than a Deck has; six kinds of message from the landings are not placed or not harmless |
 
 **Decided by the owner on 2026-12-06.** SpectateEnemies goes to the test tier, because Brutal Company is the
 centre of the chaos layer and the two do not work together. Surfaced stays, and with it SolidLib, whose error is
@@ -131,14 +139,19 @@ on the allowlist: the pack has no daytime or evening outside music until SolidLi
     the sweep despawns the two enemies that need a player to die ([TESTING.md](TESTING.md)).
   - **Three short runs after midnight, to place what the long ones left.**
     - The Lurker alone on Ooblterra: it throws there exactly as elsewhere. It is an unfinished enemy (its class
-      is empty). No moon spawns it, but Brutal Company's own list of enemies can.
+      is empty). No moon spawns it, and Brutal Company's all-enemies feature, which could, is off by default.
     - Six landings with LethalSponge's leak report on and Unity's own counters in the test's report: **the
       game's own objects do not pile up** (2.26 million loaded from the start, within 20,000 of that after
       every day) and Unity's count of used memory rose by 0.1 GB per landing, while the process rose by 0.63 GB.
       Most of the growth is outside the game's own bookkeeping, in what runs it under Linux.
-    - **The released 0.5.0 selection, two landings: 4.8 GB of memory and 3.7 GB of video memory, and 0.04 GB
-      more per landing.** Passed with a clean scan. This run also put the test profile back on the released
+    - **The pack without the moons layer (the 131 packages locked until then), two landings: 4.8 GB of memory and 3.7 GB of video memory, and 0.04 GB
+      more per landing.** Passed with a clean scan. This run also put the test profile back on that
       selection.
+
+- **2026-12-07, after the owner made it one release: the pack as now locked.** `smoke-test --fresh-config
+  --moons Etern --surface 5`, by the plain commands with no trial flags: 222 packages installed, 163 plugins
+  loaded, hosted, landed on Etern, left. Passed with the one accepted fault and a clean scan; the game closed by
+  itself. The test profile on the PC now holds this selection.
 
 Everything is in [COMPAT.md](COMPAT.md), with thirteen new report drafts in [UPSTREAM.md](UPSTREAM.md) (twenty in
 all).
@@ -149,15 +162,29 @@ the PC say nothing about the Deck.
 
 ## Next steps
 
-These follow the way of working in [CLAUDE.md](../CLAUDE.md): bigger steps, a release per milestone, trial runs
-on the PC and the qualifying run on the Deck.
+These follow the way of working in [CLAUDE.md](../CLAUDE.md): bigger steps, trial runs on the PC and the
+qualifying run on the Deck. **One release is left before Thunderstore: 0.5.0, with everything.** In the order
+things have to happen:
 
-### Milestone 0.5.0: enemies, vehicles and chaos together
+1. **The Deck.** Nothing of 0.5.0 has run there, and whether it can hold the whole pack is the open question
+   (12 GB of memory and 8 GB of video memory at the first landing on the PC; the Deck has 16 GB for both). The
+   first start downloads about 6 GB and takes several minutes at the main menu while the bundles are unpacked.
+   Start small and read the memory lines at the end of the report: `smoke-test --moons none`, then one landing,
+   then the full run below. If the Deck cannot hold it, the release waits for the next point.
+2. **The owner's three decisions** under "The moons layer" below: the pack's size, the second fire exit that
+   does nothing, and the landmines inside the ship's bounds. The first of them decides what 0.5.0 contains.
+3. The messages that are still open (same place), the eleven mods on trial, and then the qualifying runs on
+   the Deck: the full run of the first part below, and every moon in runs of 30 to 40.
+4. The changelog entry, with "Tested" and "Not tested yet" and the seven things players will notice (four in
+   the first part below, three in the second), then commit, push, CI green, `git tag -a v0.5.0`, push the tag,
+   check the release.
 
-1. **Qualifying run on the Deck**, the one thing left before the tag:
-   `smoke-test --moons Experimentation Rend Gordion --enemies --furnish --all-entrances --photos NAME`. The
-   Deck has not started this pack yet: its first start downloads 350 MB of new packages. Things to read in the
-   report:
+### 0.5.0, the part without moons: enemies, vehicles and chaos
+
+1. **Qualifying run on the Deck**:
+   `smoke-test --moons Experimentation Rend Gordion --enemies --furnish --all-entrances --photos NAME`. With
+   the moons layer enabled this now runs the whole pack; `--without` and `--layers` take it apart if something
+   has to be told from the moons. Things to read in the report:
    - "Enemies that give a Giant Sapsucker nothing to look at" should be empty. A name there is another enemy
      with the Coil Crab's fault: the same handling (a setting, a report).
    - Whether the game closes by itself. On the PC it does not once furniture is bought (step 2); on the Deck it
@@ -192,10 +219,11 @@ on the PC and the qualifying run on the Deck.
    few); the Buttery Fixes radar error did not appear, but nothing destroyed a live Butler either; three bee
    hives were kept as scrap after the sweep landing of the first run, unexplained.
 
-### Milestone 0.6.0: moons, interiors and weather
+### The moons layer: moons, interiors and weather
 
-Started on the PC on 2026-12-06 with trial selections (`--all-layers`); the layer is not enabled in
-`modlist.toml` and the lock is untouched. The packages are in the PC's cache (6.4 GB).
+Part of the same release since 2026-12-07. Tried on the PC on 2026-12-06 with trial selections
+(`--all-layers`), and enabled in `modlist.toml` the morning after, so the plain commands now install it. The
+packages are in the PC's cache (6.4 GB).
 
 Done so far:
 
@@ -277,24 +305,26 @@ Next, in this order:
      with: the facility's light switch stopping at a destroyed light (about ten landings; part of the facility may
      stay dark, not seen), the enemy search exception on Wesley's Expanded Mineshaft, a spike trap that cannot
      find its entrance (3), a networked object nested in a Generic Interiors prefab (for the two-player check),
-     Ooblterra's Lurker (an unfinished enemy that throws on every frame; no moon spawns it, but Brutal Company's
-     own enemy list can, so its two Lurker weights go to 0 in the pack's config when the layer is enabled),
+     Ooblterra's Lurker (an unfinished enemy that throws on every frame; nothing in the pack as shipped spawns
+     it, only the test's sweep does, so it fails the scan of a run with `--enemies` and nothing else),
      four lines of the Moai, and the six kinds the second run added
      (`No more space in Reflection Probe Atlas` on Nyx is most likely LethalSponge's small reflection atlas,
      a setting).
    - Moai Enemy floods the log wherever a Moai is alive once the moons layer is in (nine error lines per Moai
      per ground check; 19,755 lines on one landing). Allowlisted, because nothing goes wrong in the game; whether
      that much logging costs frame time is a question for the Deck.
-4. Enable `moons` in `modlist.toml`, set the version, `resolve`, `boot-test`. This waits for the 0.5.0 tag and
-   for the decision about the pack's size. `--moons all` in one sitting is not a test the pack passes: cover
-   the moons in runs of 30 to 40 (`--moons NAME NAME ...`), and Liquidation is skipped by the tool.
+4. **Done on 2026-12-07: the layer is enabled** and the lock resolved (222 packages). The version stays 0.5.0,
+   which was never tagged. One library that Bozoros needs, itolib, had a new version that morning and is pinned
+   to the one the landings ran with; take the pin off after a landing on Bozoros with the newer one. `--moons
+   all` in one sitting is not a test the pack passes: cover the moons in runs of 30 to 40 (`--moons NAME NAME
+   ...`), and Liquidation is skipped by the tool.
 5. The eleven mods on trial in this layer (interiors from before v80, extra moon sets) are tried after the
    layer itself is clean, a few at a time with `--with-test`. Their pages were read on 2026-12-06 and what
    matters is in [COMPAT.md](COMPAT.md), "Unproven on v81": one moon of Beanie's is said to load very slowly
    next to Universal Radar, Kenji's Taldor has a gimmick that can break modded interiors (a setting), two
    interior mods are deprecated with no replacement, and one is an unofficial port without stated permission,
    which needs the owner's yes before it is tried.
-6. Qualify on the Deck and release as above. The changelog entry has to say three things: that Wesley's story
+6. Qualify on the Deck and release, as one release with the first part. The changelog entry has to say three more things: that Wesley's story
    (notes, ending) is not in the pack, and why; that an item in a pocket cannot be taken or destroyed properly
    while DawnLib and DestroyItemInSlotFix overlap (moons that take an item from you, and the weight after
    loading the shotgun); and that players other than the host may see a gambling machine in two of Wesley's
@@ -378,7 +408,7 @@ All of them, with dates and details, are in [COMPAT.md](COMPAT.md).
 - **Moons layer: the game's memory grows with every landing and comes back neither in orbit nor at the main
   menu.** About 12 GB and 8 GB of video memory at the first landing with the whole pack on the PC, 25 GB and
   9.4 GB after 32 landings, a crash after 71. LethalSponge, already in the pack, does not stop it. The Deck has
-  16 GB for both. Open; the owner's call once the released selection and the Deck have been measured.
+  16 GB for both. Open; the owner's call. Without the moons layer the pack holds 4.8 GB and 3.7 GB; the Deck has not been measured.
 - Moons layer: on a moon with two fire exits, the second one does nothing when the interior is Generic
   Interiors' Tower or Wesley's Grand Armory (2 of 104 landings). Open; the owner's call. Report drafted.
 - Moons layer: HazardsOutside puts landmines, once a turret, inside the enlarged ship's bounds on about one

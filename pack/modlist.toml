@@ -174,7 +174,7 @@ mods = [
 [[layer]]
 id = "moons"
 title = "Moons, interiors and weather"
-enabled = false
+enabled = true
 about = "The bulk of the download. Optional moon sets stay in the test tier until Steam Deck load times and RAM are measured."
 mods = [
   # Wesley's Moons, as its separate packages. The author's bundle (Magic_Wesley-Wesleys_Moons, 2.4 GB in one
@@ -239,6 +239,9 @@ mods = [
   "Generic_GMD-Generic_Moons",
   "AudioKnight-StarlancerMoons",
   "LethalMatt-Bozoros",
+  # A library Bozoros needs. Pinned to the version every landing of 2026-12-06 ran with: 0.10.2 came out the
+  # morning after. Take the pin off once the newer one has been through a landing on Bozoros.
+  { id = "pacoito-itolib", pin = "0.10.1", note = "Library for Bozoros; pinned to the tested version." },
   { id = "Skeleton_Studios-Welcome_To_Ooblterra", note = "Moon, interior and enemies." },
   "explodingMods-LethalMoonUnlocks",
   { id = "Crafty-LunarConfig", note = "Spawn weights and scrap per moon; the DawnLib-aware replacement for CentralConfig / LethalQuantities." },

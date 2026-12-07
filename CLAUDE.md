@@ -23,6 +23,8 @@ moons, vehicles, expanded inventory and the Yippee bug.
 - "Everything" size: 7 GB+, including the full Wesley's Moons collection.
 - Chaotic but winnable. One config set, no presets.
 - Distribution: GitHub pre-releases now, Thunderstore at v1.0.
+- **One release for everything that is left** (the owner, 2026-12-07: "just make it one release"). Enemies,
+  vehicles, chaos and moons go out together as 0.5.0. Do not propose a tag without the moons again.
 - Names: Thunderstore team `TheShackDev`, package `Lethal_Shack_Pack`, repository `lethal-shack-pack`. MIT for
   code and configs; the cover art stays the owner's.
 - Controller support is a later mod of its own, designed after the pack is finished.
@@ -56,8 +58,9 @@ Agreed with the owner on 2026-12-05, after the first four layers each took a ful
    a release. Go through the collected ones in one sitting at a milestone.
 2. **Bigger steps.** Enable enemies, vehicles and chaos together. Take them apart (`--layers`, `--without`,
    `--layers none --add A B`) only when something breaks. Moons stay a step of their own because of their size.
-3. **Release at milestones, not after every layer.** One tag after enemies, vehicles and chaos; one after moons.
-   In between, commit and push to `main`; CI runs on every push.
+3. **Release at milestones, not after every layer.** One tag is left before Thunderstore, for everything
+   from enemies to moons (it was to be two until the owner made it one on 2026-12-07). In between, commit
+   and push to `main`; CI runs on every push.
 4. **Long runs happen while the owner is away.** A run holds the machine: the game is on the screen and nobody
    can play. Every moon of the whole pack is over three hours. Start those when the owner says they are
    leaving, not while they sit at it. With the moons layer, do not land on all of them in one sitting: the
