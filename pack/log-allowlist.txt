@@ -361,3 +361,11 @@ SoundChannel\.cpp\(\d+\) : Error executing result \(An invalid seek position was
 # place to go to which was removed just after the interior was built. That one enemy's search stops. Seen and
 # placed by where it happens, NOT explained: which enemy, and what removes the place, are not known.
 ^NullReferenceException\s+Stack trace:\s+\(wrapper dynamic-method\) EnemyAI\+<CurrentSearchCoroutine>d__\d+\.DMD<EnemyAI\+<CurrentSearchCoroutine>d__\d+::MoveNext>
+
+# Unity, in a burst at one landing (19 lines in the same millisecond, right after the interior was built, on
+# Experimentation with the Slaughterhouse interior in the qualifying run of 2026-12-07; in none of the 130
+# landings before it). A script handed an object a set of detail levels whose sizes are out of order, and Unity
+# refused the set, so the object keeps the levels it had. Most likely LethalSponge, which builds detail levels
+# for every item when it appears and is the one mod in the pack that calls this routine at that moment; which
+# items it was is not known. Nothing is drawn wrong by a refused set.
+^SetLODs: Attempting to set LOD where the screen relative size is greater then or equal to a higher detail LOD level\.$
