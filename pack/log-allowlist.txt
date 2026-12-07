@@ -156,11 +156,11 @@ SoundChannel\.cpp\(\d+\) : Error executing result \(An invalid seek position was
 # picture. Expect it on any moon with a sky of its own.
 ^Failed to find SunTexture transform in the actual moon scene\.$
 
-# Moons layer: the game's own message when it sets a scrap value on an item that has no scan node. Five items of
+# Moons layer: the game's own message when it sets a scrap value on an item that has no scan node. Seven items of
 # Wesley's art museum and its shop moon Galetry have none, and neither has a shovel that a moon lays out as scrap
 # (Glimmer, Lecaro): they get their value and can be sold, they just cannot be scanned.
 # Named one by one, so that another item without a scan node is still seen once.
-^Scan node is missing for item!: (?:GlassOfBloodPrefab|GlassOfGlassPrefab|GlassOfClownPrefab|GlassOfMilkPrefab|DeWeedBottle|ShovelItem)\(Clone\)$
+^Scan node is missing for item!: (?:GlassOfBloodPrefab|GlassOfGlassPrefab|GlassOfClownPrefab|GlassOfMilkPrefab|GlassOfBananaMilkshakePrefab|GlassOfWaterPrefab|DeWeedBottle|ShovelItem)\(Clone\)$
 
 # Moons layer: the game's own message, eleven seconds into a landing, when it tells everyone the scrap values and
 # one of the scrap items it spawned for the level is already gone. That item is left out of the day's total and
@@ -275,8 +275,8 @@ SoundChannel\.cpp\(\d+\) : Error executing result \(An invalid seek position was
 # Unity's video player under Proton, when a moon's preview on the ship's monitor is cut off: the lever is pulled
 # or the ship routes elsewhere while the next picture is being read, and Proton's media layer reports the
 # abandoned read as an error (code 0x80004004, "operation aborted"). Two to four lines per landing on modded
-# moons that ship a preview. The other code seen from the same place, 0x8007000e "out of memory", is NOT covered:
-# it started 65 minutes into the long run and meant the game could no longer open any preview at all.
+# moons that ship a preview. The other code seen from the same place, 0x8007000e "out of memory", has an entry
+# of its own further down, written once four long runs had shown when it comes.
 ^WindowsVideoMedia error 0x80004004 while reading archive:/[\s\S]*IMFSourceReader::WaitForSample
 
 # Unity's video player under Proton, about a preview video in the AV1 format (Tartarus' moon preview, 350 x 256):
@@ -369,3 +369,38 @@ SoundChannel\.cpp\(\d+\) : Error executing result \(An invalid seek position was
 # for every item when it appears and is the one mod in the pack that calls this routine at that moment; which
 # items it was is not known. Nothing is drawn wrong by a refused set.
 ^SetLODs: Attempting to set LOD where the screen relative size is greater then or equal to a higher detail LOD level\.$
+
+# Lucky Lottery Ticket (casino layer), when one of its tickets is laid out as scrap on a moon: the game's item
+# start-up moves the ticket under an object of the level that is not networked, Unity's networking refuses the
+# move and puts it back. The ticket lies where it was spawned and can be picked up. Once in 26 landings, once
+# more on a trial moon. Matched with the ticket's frame; the same refusal for the furniture pack's fire exit
+# has its own entry above.
+^InvalidParentException: Invalid parenting, NetworkObject moved under a non-NetworkObject parent[\s\S]*LuckyLotteryTicket\.Items\.LotteryTicketItem:Start\(\)
+
+# LethalElements: Unity refusing to start a routine on its solar-flare object while that object is switched
+# off (twice within 15 ms on one landing, as the player died). The routine is not started; the weather was not
+# active at that moment anyway.
+^Coroutine couldn't be started because the the game object 'SolarFlareWeather' is inactive!$
+
+# Herobrine, on a moon of Wesley's with his Expanded Mineshaft interior (Core): five lines within one second
+# while the player was inside, none after. Looking for a place to stand it walks the list of places it made when
+# it appeared, and some of those were removed after the interior was built: the same cause as the enemy-search
+# entry above, and the same landings where a dozen lights are gone from the game's list.
+^NullReferenceException\s+Stack trace:\s+Kittenji\.HerobrineMod\.HerobrineAI\.TryFindingHauntPosition
+
+# Surfaced, once in 26 landings: when a Nemo is switched off it walks a list of its own while that list is
+# being changed, and its tidying-up stops there. The Nemo is going away at that moment anyway.
+^InvalidOperationException: Collection was modified; enumeration operation may not execute\.[\s\S]*Surfaced\.NemoAI\.OnDisable \(\)
+
+# Unity's video player under Proton, after two or three dozen moon previews in one sitting: from some point on
+# the media layer cannot open another clip ("out of memory" when it makes its reader), and no moon's preview
+# plays on the ship's monitor until the game is restarted. Where it starts differs from run to run: after
+# landing 24 and after landing 32 in two runs, not at all in two others of 26 and 32 landings, one of which held
+# far more memory (25 GB against 18). So it follows the number of previews played more than the game's memory,
+# and it is not the cause of the crash at landing 72, which came 40 landings later. Nothing else was seen to
+# depend on it. The release notes say that previews stop after a long sitting on Linux.
+^WindowsVideoMedia error 0x8007000e while reading archive:/[\s\S]*MFCreateSourceReaderFromMediaSource
+
+# LethalElements, under Snowfall on a moon where it finds no ground to lay its snow on (Maritopia): it says so
+# and the snow is not drawn on the ground there. The weather itself is set.
+^No ground objects to render snow on!$
