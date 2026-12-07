@@ -404,3 +404,7 @@ SoundChannel\.cpp\(\d+\) : Error executing result \(An invalid seek position was
 # LethalElements, under Snowfall on a moon where it finds no ground to lay its snow on (Maritopia): it says so
 # and the snow is not drawn on the ground there. The weather itself is set.
 ^No ground objects to render snow on!$
+
+# The game's own Snare Flea, when the spot it picked to hang from has no ceiling above it: it says so, shifts
+# the spot and goes on looking. Three lines in 27 landings, on modded moons.
+^Centipede: Raycast to ceiling failed\. Setting different node offset and resuming search for a hiding spot\.$
