@@ -259,17 +259,15 @@ mods = [
   # Interiors that were not rebuilt for v80: only usable if DunGenReferenceFixer rescues them.
   # LC_Office (Piggy) is deprecated and its unofficial v81 fix is no longer listed on Thunderstore: left out.
   { id = "SanctuaryOfKixz-Dantors_Mental_Hospital_Unofficial_V81", tier = "test", note = "Low adoption." },
-  { id = "scoopy-Scoopys_Variety_Mod", tier = "test", note = "Deprecated, pre-v80; try with DunGenReferenceFixer." },
-  { id = "AudioKnight-StarlancerWarehouse", tier = "test", note = "Deprecated, pre-v80; try with DunGenReferenceFixer." },
-  { id = "RosiePies-Rosies_Moons", tier = "test", note = "Its Sector-0 interior predates v80." },
+  { id = "RosiePies-Rosies_Moons", tier = "test", note = "Tried 2026-12-07: loads, Sector-0 and Tunere land. Brings a second copy of CustomStoryLogs next to the fixed one Wesley's moons use." },
   # Optional extra moon sets, added after performance is measured.
-  { id = "Beaniebe-Beanies_Moons", tier = "test" },
-  { id = "rectorado-Kenjis_Moons", tier = "test" },
-  { id = "TheWildSkelaah-SkelaahsWildMoons", tier = "test" },
-  { id = "Autumnis-HarvestMoons", tier = "test" },
-  { id = "sfDesat-Orion", tier = "test" },
-  { id = "sfDesat-Aquatis", tier = "test" },
-  { id = "sfDesat-Celest", tier = "test" },
+  { id = "Beaniebe-Beanies_Moons", tier = "test", note = "Tried 2026-12-07: loads; Atrophy takes 75 s to land and 5.8 GB next to Universal Radar." },
+  { id = "rectorado-Kenjis_Moons", tier = "test", note = "Tried 2026-12-07: loads, Taldor lands clean. 13 moons not landed on yet." },
+  { id = "TheWildSkelaah-SkelaahsWildMoons", tier = "test", note = "Tried 2026-12-07: loads, Deadlock lands clean. 11 moons not landed on yet." },
+  { id = "Autumnis-HarvestMoons", tier = "test", note = "Tried 2026-12-07: loads, Prominence and Fracture land. 3 moons not landed on yet." },
+  { id = "sfDesat-Orion", tier = "test", note = "Tried 2026-12-07: loads and lands, although from before v80." },
+  { id = "sfDesat-Aquatis", tier = "test", note = "Tried 2026-12-07: loads and lands. Ships the same NightSky.dll as Celest." },
+  { id = "sfDesat-Celest", tier = "test", note = "Tried 2026-12-07: loads and lands. Ships the same NightSky.dll as Aquatis." },
 ]
 
 # ----------------------------------------------------------------------------------------------

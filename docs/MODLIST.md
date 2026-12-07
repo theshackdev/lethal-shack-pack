@@ -214,16 +214,14 @@ The bulk of the download. Optional moon sets stay in the test tier until they ha
 | [Zigzag-LegendWeathers](https://thunderstore.io/c/lethal-company/p/Zigzag/LegendWeathers/) | 2.2.2 | in pack | 2026-08-25 | 9.3 MB |  |
 | [Zaggy1024-DunGenReferenceFixer](https://thunderstore.io/c/lethal-company/p/Zaggy1024/DunGenReferenceFixer/) | 0.0.2 | in pack | 2026-11-14 | 23 KB | Forwards the dungeon types that v80 moved out of the game's main assembly. Wesley's Interiors needs it: its plugin was built before the move and cannot start without it, which also stops LethalModDataLib (docs/COMPAT.md). |
 | [SanctuaryOfKixz-Dantors_Mental_Hospital_Unofficial_V81](https://thunderstore.io/c/lethal-company/p/SanctuaryOfKixz/Dantors_Mental_Hospital_Unofficial_V81/) | 1.0.0 | test tier | 2026-08-19 | 53.5 MB | Low adoption. |
-| [scoopy-Scoopys_Variety_Mod](https://thunderstore.io/c/lethal-company/p/scoopy/Scoopys_Variety_Mod/) | 1.2.0 | test tier | 2024-02-12 | 25.3 MB | **deprecated upstream** Deprecated, pre-v80; try with DunGenReferenceFixer. |
-| [AudioKnight-StarlancerWarehouse](https://thunderstore.io/c/lethal-company/p/AudioKnight/StarlancerWarehouse/) | 1.7.0 | test tier | 2025-02-03 | 12.5 MB | **deprecated upstream** Deprecated, pre-v80; try with DunGenReferenceFixer. |
-| [RosiePies-Rosies_Moons](https://thunderstore.io/c/lethal-company/p/RosiePies/Rosies_Moons/) | 2.2.8 | test tier | 2024-12-12 | 283.1 MB | Its Sector-0 interior predates v80. |
-| [Beaniebe-Beanies_Moons](https://thunderstore.io/c/lethal-company/p/Beaniebe/Beanies_Moons/) | 1.4.3 | test tier | 2026-11-24 | 367.4 MB |  |
-| [rectorado-Kenjis_Moons](https://thunderstore.io/c/lethal-company/p/rectorado/Kenjis_Moons/) | 1.7.1 | test tier | 2026-11-21 | 345.2 MB |  |
-| [TheWildSkelaah-SkelaahsWildMoons](https://thunderstore.io/c/lethal-company/p/TheWildSkelaah/SkelaahsWildMoons/) | 3.3.1 | test tier | 2026-11-29 | 222.4 MB |  |
-| [Autumnis-HarvestMoons](https://thunderstore.io/c/lethal-company/p/Autumnis/HarvestMoons/) | 1.5.8 | test tier | 2026-09-21 | 202.4 MB |  |
-| [sfDesat-Orion](https://thunderstore.io/c/lethal-company/p/sfDesat/Orion/) | 2.1.7 | test tier | 2025-11-29 | 24.6 MB |  |
-| [sfDesat-Aquatis](https://thunderstore.io/c/lethal-company/p/sfDesat/Aquatis/) | 2.2.8 | test tier | 2025-12-19 | 32.9 MB |  |
-| [sfDesat-Celest](https://thunderstore.io/c/lethal-company/p/sfDesat/Celest/) | 1.1.8 | test tier | 2025-11-29 | 43.3 MB |  |
+| [RosiePies-Rosies_Moons](https://thunderstore.io/c/lethal-company/p/RosiePies/Rosies_Moons/) | 2.2.8 | test tier | 2024-12-12 | 283.1 MB | Tried 2026-12-07: loads, Sector-0 and Tunere land. Brings a second copy of CustomStoryLogs next to the fixed one Wesley's moons use. |
+| [Beaniebe-Beanies_Moons](https://thunderstore.io/c/lethal-company/p/Beaniebe/Beanies_Moons/) | 1.4.3 | test tier | 2026-11-24 | 367.4 MB | Tried 2026-12-07: loads; Atrophy takes 75 s to land and 5.8 GB next to Universal Radar. |
+| [rectorado-Kenjis_Moons](https://thunderstore.io/c/lethal-company/p/rectorado/Kenjis_Moons/) | 1.7.1 | test tier | 2026-11-21 | 345.2 MB | Tried 2026-12-07: loads, Taldor lands clean. 13 moons not landed on yet. |
+| [TheWildSkelaah-SkelaahsWildMoons](https://thunderstore.io/c/lethal-company/p/TheWildSkelaah/SkelaahsWildMoons/) | 3.3.1 | test tier | 2026-11-29 | 222.4 MB | Tried 2026-12-07: loads, Deadlock lands clean. 11 moons not landed on yet. |
+| [Autumnis-HarvestMoons](https://thunderstore.io/c/lethal-company/p/Autumnis/HarvestMoons/) | 1.5.8 | test tier | 2026-09-21 | 202.4 MB | Tried 2026-12-07: loads, Prominence and Fracture land. 3 moons not landed on yet. |
+| [sfDesat-Orion](https://thunderstore.io/c/lethal-company/p/sfDesat/Orion/) | 2.1.7 | test tier | 2025-11-29 | 24.6 MB | Tried 2026-12-07: loads and lands, although from before v80. |
+| [sfDesat-Aquatis](https://thunderstore.io/c/lethal-company/p/sfDesat/Aquatis/) | 2.2.8 | test tier | 2025-12-19 | 32.9 MB | Tried 2026-12-07: loads and lands. Ships the same NightSky.dll as Celest. |
+| [sfDesat-Celest](https://thunderstore.io/c/lethal-company/p/sfDesat/Celest/) | 1.1.8 | test tier | 2025-11-29 | 43.3 MB | Tried 2026-12-07: loads and lands. Ships the same NightSky.dll as Aquatis. |
 
 ## Vehicles (enabled)
 
