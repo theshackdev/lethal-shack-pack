@@ -14,7 +14,10 @@ fixed upstream. Separate from 0.5.0, and older than it: on the PC the game does 
 the Utility Furniture Pack has been bought. Nothing is left running and the game folder is clean.
 
 **Decided by the owner on 2026-12-06 (afternoon):** balancing and the multiplayer shakedown are the owner's own
-and are not steps of this plan any more; the pack is to be finished without waiting for them.
+and are not steps of this plan any more; the pack is to be finished without waiting for them. And **the whole
+pack has to install from Thunderstore and r2modman**: Wesley's 2.4 GB bundle, which r2modman cannot install, is
+replaced by his 50 separate moon packages. The price is Wesley's story: its ending, its notes on the moons and
+one joke moon are only in the bundle ([COMPAT.md](COMPAT.md), "Install problems").
 
 Released, all as GitHub pre-releases, nothing on Thunderstore:
 
@@ -141,15 +144,17 @@ Done so far:
   into its own file and cannot start on v81, with nothing else installed either; LethalModDataLib, which
   Wesley's Moons uses for saved progress, then throws at start-up. DunGenReferenceFixer cures both and has moved
   from the test tier into the layer.
-- **Wesley's bundle against his separate packages**: the 50 separate moon packages hold 102 of the bundle's 108
-  files; the story's ending, a "researcher" scene and two extras bundles are only in the bundle. The author says
-  r2modman cannot install the bundle and recommends Gale.
+- **Wesley's Moons come as his 50 separate packages** (the owner's decision, above). Hosted and landed on four
+  of them (Galetry, Infernis, Etern, Cosmocos): every step passed. 222 packages, 6.3 GB, the largest 630 MB; 105
+  levels, 95 enemy types, 953 items. A trial profile file for r2modman with the whole pack is written by
+  `python3 tools/shackpack.py export --all-layers`.
 
 Next, in this order:
 
-1. **The owner's decision on Wesley's Moons** (asked 2026-12-06, not answered yet): keep the bundle and tell
-   players to use Gale (recommended), or list the 50 separate packages and lose the ending. Tests use the bundle
-   until then.
+1. **A real import into r2modman** of the whole pack (`dist/Lethal_Shack_Pack-<version>-trial.r2z`, Profiles ->
+   Import / Update -> From file), which is the proof that the decision above holds: 222 packages, the largest
+   630 MB. r2modman 3.2.21 is installed on the Linux PC and has no Lethal Company profile yet. Nobody has done
+   this; the tests install the packages themselves.
 2. **Two kinds of error left in the boot log**, neither allowlisted:
    - `DawnLib: Couldn't match ... DestroyItemInSlot (4) IL`: DawnLib and JacobG5's DestroyItemInSlotFix (which
      JLL requires) rewrite the same routine, and DawnLib's rewrite is left half-made. From the code, an item
@@ -173,7 +178,8 @@ Next, in this order:
    there never ends.
 6. The eleven mods on trial in this layer (interiors from before v80, extra moon sets) are tried after the
    layer itself is clean, a few at a time with `--with-test`.
-7. Qualify on the Deck and release as above. This is the layer where the Deck's limits show: record frame rate
+7. Qualify on the Deck and release as above. The changelog entry has to say that Wesley's story (notes, ending)
+   is not in the pack, and why. This is the layer where the Deck's limits show: record frame rate
    on a heavy moon, landing time, peak memory and the size of the asset-bundle cache in `COMPAT.md`. Its first
    start will take several minutes at the main menu while the bundles are unpacked.
 
