@@ -17,7 +17,9 @@ the Utility Furniture Pack has been bought. Nothing is left running and the game
 and are not steps of this plan any more; the pack is to be finished without waiting for them. And **the whole
 pack has to install from Thunderstore and r2modman**: Wesley's 2.4 GB bundle, which r2modman cannot install, is
 replaced by his 50 separate moon packages. The price is Wesley's story: its ending, its notes on the moons and
-one joke moon are only in the bundle ([COMPAT.md](COMPAT.md), "Install problems").
+one joke moon are only in the bundle ([COMPAT.md](COMPAT.md), "Install problems"). **r2modman has since
+installed the whole pack** (the evening of 2026-12-06): all 222 packages in four minutes, no error, and what it
+installed is what the tests install.
 
 Released, all as GitHub pre-releases, nothing on Thunderstore:
 
@@ -39,7 +41,7 @@ Layers in `pack/modlist.toml` (version `0.5.0`; the lock holds 131 packages, 124
 | enemies | 26 / 4 | Enabled, trial runs done on the PC. 71 enemy types register and all of them spawn (Biodiversity's Coil Crab is switched off: it breaks the game's Giant Sapsucker). SolidLib, which Surfaced needs, stops the game's outside music; accepted so that Surfaced can stay |
 | vehicles | 6 / 2 | Enabled, trial runs done on the PC. The Company Hauler is in the store; nothing has bought or driven one |
 | chaos | 9 / 0 | Enabled, trial runs done on the PC. Brutal Company events have run in the tests (DoorFailure, Hell, NeedyCats); nobody has played through one |
-| moons | 20 / 11 | Not enabled. Trial runs on the PC: it loads (163 plugins, 108 moons, 97 enemy types, 954 items), hosts, and six modded moons from six authors passed every step. Two kinds of error from the boot and six from the landings are still to be placed |
+| moons | 71 / 11 | Not enabled. Trial runs on the PC: it loads (162 plugins, 105 moons, 95 enemy types, 953 items), hosts, and ten modded moons passed every step (six from six authors, four of Wesley's). r2modman installs the whole pack. Two kinds of error from the boot and six from the landings are still to be placed |
 
 **Decided by the owner on 2026-12-06.** SpectateEnemies goes to the test tier, because Brutal Company is the
 centre of the chaos layer and the two do not work together. Surfaced stays, and with it SolidLib, whose error is
@@ -148,14 +150,18 @@ Done so far:
   of them (Galetry, Infernis, Etern, Cosmocos): every step passed. 222 packages, 6.3 GB, the largest 630 MB; 105
   levels, 95 enemy types, 953 items. A trial profile file for r2modman with the whole pack is written by
   `python3 tools/shackpack.py export --all-layers`.
+- **r2modman installs the whole pack.** r2modman 3.2.21 on the PC imported that trial file on 2026-12-06: its
+  review knew all 222 packages, and downloading, unpacking and copying 6.3 GB took four minutes without an
+  error. Its profile holds 1,842 files; 1,841 are the same, byte for byte, as in the test tool's install of the
+  same selection, the one that differs is a licence text, and the pack's four config files arrived unchanged.
+  Started with r2modman's own "Start modded": 162 plugins loaded, and the only error in the log is the DawnLib
+  one below. Two limits, both in [COMPAT.md](COMPAT.md): r2modman was driven by script and given the file's
+  path in place of its file dialog, and the game was left at the Online / LAN choice. One fault of ours came
+  out and is fixed: r2modman refuses a profile name with brackets or a comma, which the trial export wrote.
 
 Next, in this order:
 
-1. **A real import into r2modman** of the whole pack (`dist/Lethal_Shack_Pack-<version>-trial.r2z`, Profiles ->
-   Import / Update -> From file), which is the proof that the decision above holds: 222 packages, the largest
-   630 MB. r2modman 3.2.21 is installed on the Linux PC and has no Lethal Company profile yet. Nobody has done
-   this; the tests install the packages themselves.
-2. **Two kinds of error left in the boot log**, neither allowlisted:
+1. **Two kinds of error left in the boot log**, neither allowlisted:
    - `DawnLib: Couldn't match ... DestroyItemInSlot (4) IL`: DawnLib and JacobG5's DestroyItemInSlotFix (which
      JLL requires) rewrite the same routine, and DawnLib's rewrite is left half-made. From the code, an item
      destroyed in a pocket slot with empty hands would throw. It needs a test that does exactly that (a key
@@ -163,7 +169,7 @@ Next, in this order:
    - Ten `duplicate GlobalObjectIdHash` lines for seven prefab names. Three come from Wesley's Interiors alone;
      find which interior mods bring the other four (one mod at a time on foundation, a minute a boot), then
      decide whether they are copies of the same prefab (harmless) or different prefabs sharing an id.
-3. **Place what the first landings logged.** Six modded moons from six authors all passed every step on
+2. **Place what the first landings logged.** Six modded moons from six authors all passed every step on
    2026-12-06 (Infernis, Auralis, Vaporization, PsychSanctum, Bozoros, Ooblterra): the lever check and the day
    length, the two things that had never met a modded moon, both held, and Wesley's story locks did not stop the
    test from routing. Six new kinds of message are in [COMPAT.md](COMPAT.md), none allowlisted yet: a terrain
@@ -172,13 +178,13 @@ Next, in this order:
    Matty's Fixes cannot copy. Also to look at: Emergency Dice says some entrance has no other side on Auralis,
    Vaporization and Bozoros (run those with `--all-entrances`), and HazardsOutside put a landmine inside the
    ship's bounds on Vaporization.
-4. Enable `moons` in `modlist.toml`, set the version, `resolve`, `boot-test`.
-5. Then `--moons all`. With 107 moons that is over three hours with the game on the screen, so it runs when the
+3. Enable `moons` in `modlist.toml`, set the version, `resolve`, `boot-test`.
+4. Then `--moons all`. With 107 moons that is over three hours with the game on the screen, so it runs when the
    owner is away. Liquidation is skipped by the tool: it is an unfinished moon of the base game and landing
    there never ends.
-6. The eleven mods on trial in this layer (interiors from before v80, extra moon sets) are tried after the
+5. The eleven mods on trial in this layer (interiors from before v80, extra moon sets) are tried after the
    layer itself is clean, a few at a time with `--with-test`.
-7. Qualify on the Deck and release as above. The changelog entry has to say that Wesley's story (notes, ending)
+6. Qualify on the Deck and release as above. The changelog entry has to say that Wesley's story (notes, ending)
    is not in the pack, and why. This is the layer where the Deck's limits show: record frame rate
    on a heavy moon, landing time, peak memory and the size of the asset-bundle cache in `COMPAT.md`. Its first
    start will take several minutes at the main menu while the bundles are unpacked.
@@ -201,8 +207,9 @@ What is left after the moons milestone:
    per conflict, each loaded only when both mods are present and switchable in config. Released on GitHub only.
    A mod that needs a bridge to work at all stays out of the Thunderstore pack.
 2. **v1.0.0 on Thunderstore.** The owner creates the account and the `TheShackDev` team and uploads the zip
-   from `shackpack.py build` through the web form, with the categories `Modpacks` and `AI Generated`. One real
-   import of the `.r2z` into r2modman has to work before that.
+   from `shackpack.py build` through the web form, with the categories `Modpacks` and `AI Generated`. The
+   `.r2z` import into r2modman worked on 2026-12-06 with the whole trial pack; import the release's own file
+   once more before the upload. Installing the Thunderstore package itself can only be tried after it.
 3. **Later:** the controller mod, and original mods for gaps nobody fills (a slot machine in the terminal,
    playing as an enemy after death, new vehicles).
 
@@ -210,8 +217,9 @@ What is left after the moons milestone:
 
 On v0.4.0, what no test can do and what does not wait for the next layer:
 
-- Import `Lethal_Shack_Pack-0.4.0.r2z` from the Releases page into r2modman. The format has only been checked
-  against r2modman's source, and it is how friends will install the pack.
+- Import `Lethal_Shack_Pack-0.4.0.r2z` from the Releases page into r2modman, by hand through its file dialog.
+  r2modman has now imported the whole trial pack from the same kind of file, but with the path handed to it by
+  script; it is how friends will install the pack.
 - Play a casino table and use the ATM; throw a die; scratch a lottery ticket.
 - Walk from the ship into the casino at the Company (the porch stands 1.2 m from the widened ship's catwalk).
 - Walk the big ship: stairs, ladders, windows and shutters, the reserved item slots.
@@ -255,7 +263,9 @@ None has been filed.
 
 ## Not verified yet
 
-- Importing the `.r2z` into r2modman.
+- Importing the `.r2z` through r2modman's own file dialog (on 2026-12-06 the path was handed to it by script),
+  and on the Deck. A game started from r2modman has not been taken past the Online / LAN choice.
+- Installing the pack as a Thunderstore package: that cannot be tried before the upload.
 - Anything a person has to do or judge (the list above).
 - `smoke-test --online` has never been run.
 - Starting the game through a Flatpak or Snap Steam (see [SETUP.md](SETUP.md)). The ordinary install on a

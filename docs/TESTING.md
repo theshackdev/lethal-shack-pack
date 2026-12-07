@@ -53,7 +53,18 @@ Before a release, also test the real install path once:
 2. r2modman → Profiles → Import / Update → From file → `dist/Lethal_Shack_Pack-<version>.r2z`
    (choose "update existing profile" after the first import).
 3. Start modded, wait a few seconds at the menu, quit.
-4. `python3 tools/shackpack.py scan-log` — expect `RESULT: clean boot`.
+4. `python3 tools/shackpack.py scan-log` — expect `RESULT: clean boot`
+   (`--profile NAME` for a profile under another name).
+
+r2modman takes only letters, digits, spaces, `_`, `-` and `.` in a profile name, starting with a letter or
+digit; `export` refuses a name it would not accept. r2modman leaves its loader files (`winhttp.dll`,
+`doorstop_config.ini`, `.doorstop_version`) in the game folder after "Start modded"; `cleanup` removes them.
+
+This has been done once without a person at the mouse (2026-12-06, the whole trial pack): r2modman is an
+Electron program, so it can be started with `--remote-debugging-port=PORT` and its window driven over the
+DevTools protocol, clicking its own buttons by their ids. The file dialog cannot be driven that way; the script
+replaced r2modman's file choice with the path. Starting r2modman opens its window on the desktop, so say so
+first. A game started from r2modman stops at the Online / LAN choice (the boot helper is not in the profile).
 
 ## 2. In-game smoke test (every layer)
 

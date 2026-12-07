@@ -112,6 +112,9 @@ INSTALL_RULES = [
 ]
 
 ID_RE = re.compile(r"^[A-Za-z0-9_]+-[A-Za-z0-9_]+$")
+# r2modman's own rule for a profile name. It refuses any other name when a profile is imported
+# ("is either already in use or contains invalid characters"), and the player has to retype it.
+PROFILE_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9\s_.\-]*$")
 MOD_KEYS = {"id", "tier", "pin", "note", "ack"}
 
 
@@ -203,6 +206,9 @@ def load_modlist():
     for key in ("team", "name", "version", "profile", "description"):
         if not pack.get(key):
             raise Fail(f"modlist.toml: [pack] needs '{key}'")
+    if not PROFILE_NAME_RE.match(pack["profile"]):
+        raise Fail("modlist.toml: [pack].profile may only hold letters, digits, spaces, '_', '-' and '.', "
+                   "and must start with a letter or digit (r2modman refuses anything else)")
     layers = data.get("layer", [])
     mods, seen = [], set()
     for layer in layers:
@@ -553,7 +559,10 @@ def _with_helpers(pack: dict, packages: list[dict]) -> tuple[list[dict], list[st
 
 def cmd_export(args) -> int:
     pack, packages, trial = _packages_for(args)
-    profile = args.profile_name or (pack["profile"] + (" (trial)" if trial else ""))
+    profile = args.profile_name or (pack["profile"] + (" trial" if trial else ""))
+    if not PROFILE_NAME_RE.match(profile):
+        raise Fail(f"profile name '{profile}': r2modman only takes letters, digits, spaces, '_', '-' and '.', "
+                   "starting with a letter or digit")
     lines = [f"profileName: {json.dumps(profile)}", "mods:"]
     for p in packages:
         major, minor, patch = vkey(p["version"])
