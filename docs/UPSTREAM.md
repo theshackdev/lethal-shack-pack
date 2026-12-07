@@ -719,3 +719,65 @@ kill trigger look like the ones that matter.
 Suggested fix: spawn the inner object as a prefab of its own and parent it after spawning, or take the inner
 `NetworkObject` off and drive that part from the outer object's behaviours.
 
+---
+
+## Brutal Company Minus Extra Reborn: the Hell event's facility size stays for the rest of the session
+
+- **Status:** not filed
+- **Where:** the same place as the other Brutal Company reports above
+- **Versions:** BrutalCompanyMinusExtraReborn 2.2.2, Lethal Company v81
+
+**Title:** After a Hell event, `factorySizeMultiplier` keeps Hell's value on every later landing
+
+**Text:**
+
+Hell multiplies the facility's size (`FactorySize = 1.5, 0.01, 1.5, 2.5`). On the landings after it, with other
+events chosen, the mod's own `MapMultipliers` line still shows that value:
+
+```
+Event chosen: Hell                                   (Spectralis)
+MapMultipliers = [... factorySizeMultiplier: 1.820125 ...]
+Event chosen: Honk, MantiToilSlayer                  (four landings later)
+MapMultipliers = [... factorySizeMultiplier: 1.820125 ...]
+```
+
+It was 1 on every landing before the Hell event and 1.820125 on all five after it; in another session it stuck
+at 1.66 for the rest of that session. `SmallerMap` (0.75) presumably sticks the same way. The log does say
+`Restoring un-modified level enemy spawns` and `Resetting level values before changing`, so other values are
+put back; the factory size is not.
+
+One consequence: an interior with a fixed layout cannot always be generated at 1.8 times its size. On Tartarus
+(Teaisnt-Tartarus 1.6.0) the generator failed 8,605 times in seven minutes
+(`Main branch gen failed … Reason: DunGen.NoMatchingDoorwayPlacementResult`) and the ship never landed.
+
+Suggested fix: restore the level's `factorySizeMultiplier` with the other level values when the ship leaves.
+
+---
+
+## Welcome To Ooblterra: the Lurker is registered as an enemy but its class is empty
+
+- **Status:** not filed
+- **Where:** the Discord linked from the Thunderstore page of `Skeleton_Studios-Welcome_To_Ooblterra`
+- **Versions:** Welcome To Ooblterra 2.2.2, Lethal Company v81
+
+**Title:** A spawned Lurker throws in `WTOEnemy.Start` and then in `WTOEnemy.Update` on every frame
+
+**Text:**
+
+`LurkerAI` derives from `WTOEnemy` and adds nothing: no states, no `InitialState`. `WTOEnemy.Start` then uses a
+state that was never set, and `Update` does the same on every frame for as long as the Lurker lives:
+
+```
+NullReferenceException: Object reference not set to an instance of an object
+Welcome_To_Ooblterra.Enemies.WTOEnemy.Start () (at ./Enemies/WTOEnemy.cs:76)
+NullReferenceException: Object reference not set to an instance of an object
+Welcome_To_Ooblterra.Enemies.WTOEnemy.Update () (at ./Enemies/WTOEnemy.cs:94)
+```
+
+The mod itself never spawns one (its chance is 0 on every moon's list), but the enemy type is registered, so
+other mods that pick from every registered enemy can: Brutal Company Minus Extra Reborn's Hell event did, and
+the log took 2,201 of these lines in 32 seconds.
+
+Suggested fix: leave the Lurker unregistered until it is finished, or give it an empty first state so that it
+stands still without throwing.
+

@@ -265,8 +265,10 @@ SoundChannel\.cpp\(\d+\) : Error executing result \(An invalid seek position was
 ^NullReferenceException\s+Stack trace:\s+MeteorShowers\.MeteorUpdate \(Meteor meteor\)
 
 # The game's own message when an enemy's search has no place left to go to within its range: it does not search
-# that round. Baboon hawks on March, 17 lines, most of them while the ship was leaving.
-^Error! 'Baboon hawk' #\d+ eliminated all possible nodes, so it cannot search\.$
+# that round. Baboon hawks on March (17 lines, most of them while the ship was leaving), then a Thumper that
+# Brutal Company's Hell event had spawned (6 lines). For any enemy, for the same reason as the entry below
+# about enemies off the walkable area.
+^Error! '.+' #\d+ eliminated all possible nodes, so it cannot search\.$
 
 # DawnLib, once in 71 landings (taking off from Descent): it was writing its own save data while something
 # added to it, gave that write up and said so. It writes again at the next save.
@@ -313,9 +315,11 @@ SoundChannel\.cpp\(\d+\) : Error executing result \(An invalid seek position was
 ^NullReferenceException: Object reference not set to an instance of an object\s+Stack trace:\s+MoaiEnemy\.src\.MoaiNormal\.(?:PurpleEnemyAI\.(?:DoAIInterval \(\)|grabEnemy \(EnemyAI ai\))|GreenEnemyAI\.DoAIInterval \(\))
 
 # The game's own message when an enemy asks for a path while it stands off the walkable area, and Unity's line
-# that goes with it. Nemo on CaltPrime, six pairs in 1.2 seconds, then it stopped by itself. Named for Nemo:
-# another enemy that does this is still seen once.
-^Agent 'Nemo' #\d+: Agent not on nav mesh when trying to set destination$
+# that goes with it. First Nemo on CaltPrime (six pairs in 1.2 seconds, then it stopped by itself), then an
+# enemy that Brutal Company's Hell event had put down (24 lines). Events and mods that spawn enemies where they
+# please make this a standing kind of message, so it is no longer named for one enemy. An enemy that cannot
+# move at all shows in the sweep, not here.
+^Agent '.+' #\d+: Agent not on nav mesh when trying to set destination$
 ^"CalculatePolygonPath" can only be called on an active agent that has been placed on a NavMesh\.$
 
 # LethalElements, under a Solar Flare on a moon with a sky of its own (Nyx): after colouring its aurora it
@@ -408,3 +412,19 @@ SoundChannel\.cpp\(\d+\) : Error executing result \(An invalid seek position was
 # The game's own Snare Flea, when the spot it picked to hang from has no ceiling above it: it says so, shifts
 # the spot and goes on looking. Three lines in 27 landings, on modded moons.
 ^Centipede: Raycast to ceiling failed\. Setting different node offset and resuming search for a hiding spot\.$
+
+# LethalElements, under a Solar Flare, once for every turret that appears (four lines with two turrets on
+# Harloth): it gives each turret a crackle of static, built from one of the game's own particle effects that
+# is not there to copy. The turret goes without the crackle.
+^NullReferenceException: Object reference not set to an instance of an object\s+Stack trace:\s+VoxxWeatherPlugin\.Weathers\.SolarFlareWeather\.CreateStaticParticle \(UnityEngine\.MonoBehaviour inputClass\)
+
+# Nuclear Cruiser, once, when a lobby was left while a landing was still loading (the test giving up on a
+# landing that never finished): it takes its network helper away on the way out, and there was none yet.
+^Error while disconnecting: System\.NullReferenceException: Object reference not set to an instance of an object\s+at NuclearCruiser\.Network\.NetworkHandler\.DespawnNetworkHandler \(\)
+
+# DawnLib's own notice when the ship's items are saved: a bee hive lying in the ship has no entry in DawnLib's
+# item list, so DawnLib does not write that hive to the save (two lines per hive per save; 55 lines with five
+# hives in the final qualifying run, none in the run before it with the same sweep). The hives came from the
+# enemy sweep, which spawns every kind of bee with its hive; which kind makes a hive that DawnLib does not
+# know was not found out. What it costs a crew: such a hive is gone when the save is loaded again.
+^Item: RedLocustHive\(Clone\) doesn't have a DawnItemInfo; cannot save\. Contact the developer of this item\.$

@@ -5,6 +5,8 @@
 
 # Welcome To Ooblterra 2.2.2: the Lurker's class is empty. It sets no first state, so it throws when it starts and
 # on every frame after that, on Ooblterra as much as anywhere (about 500 error lines in the four seconds a sweep
-# lets it live). Every moon's list gives it the chance 0, and Brutal Company's all-enemies feature, which could
-# spawn it, is off by default. Checked 2026-12-07.
-Lurker :: unfinished in Welcome To Ooblterra 2.2.2 (empty class, throws every frame); no moon spawns it
+# lets it live). Every moon's list gives it the chance 0. ONE THING IN THE PACK CAN STILL SPAWN IT: Brutal
+# Company's Hell event adds every registered enemy by itself, at a weight no setting reaches, and did spawn a
+# Lurker in a qualifying run on 2026-12-07 (2,201 error lines in 32 seconds). That is a known issue of the pack
+# (docs/COMPAT.md), not a reason to try the Lurker in every sweep: the sweep would only repeat it.
+Lurker :: unfinished in Welcome To Ooblterra 2.2.2 (empty class, throws every frame); no moon spawns it; Brutal Company's Hell event can, a known issue

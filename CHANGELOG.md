@@ -1,5 +1,77 @@
 # Changelog
 
+## 0.5.0 — 2026-12-07
+
+Everything that was still to come, in one release.
+
+- **Enemies.** About 95 enemy types where the game has 29: Biodiversity, Surfaced, Lethal Anomalies, Scopophobia,
+  Herobrine, Siren Head, the Rolling Giant, the Fiend, Moai, a T-rex, mimics, rats, and enemies that copy
+  players' voices. Hoarding bugs say yippee. Enemy sizes vary.
+- **Vehicles.** The Company Hauler (a five-seat pickup), an explosive Cruiser variant, better driving controls
+  and Cruiser additions.
+- **Chaos.** Brutal Company's random daily events, malfunctions on the ship, hazards outdoors, phones, a shrink
+  ray, needy cats and three more scrap packs.
+- **Moons, interiors and weather.** 104 moons where the game has 12: Wesley's fifty, Generic Moons, Tolian's,
+  Starlancer's, Bozoros, Ooblterra, Black Mesa and Tartarus, with more than twenty new interiors and new
+  weather (LethalElements, LegendWeathers, Wesley's Weathers).
+
+**What it needs.** Measured on the test PC under Linux (Proton), not estimated: the game holds about 12 GB of
+memory and 8 GB of video memory before the first take-off, and both grow with every landing: 16 to 22 GB after
+26 landings in one sitting, and after 71 without a restart the game crashed. That PC has 62 GB and a 12 GB
+card and never ran short; the pack has not been tried with less, and not on Windows. Restart the game between
+long sittings. The first start takes several minutes at the main menu while the moons are unpacked. The
+download is 6.3 GB.
+
+Worth knowing:
+
+- **No outside music.** A library that Surfaced needs (SolidLib) breaks the game's daytime and evening music.
+- **Spectating enemies is gone for now.** SpectateEnemies cannot work next to Brutal Company and is out.
+- The Cruiser's radio mod plays only songs you add yourself.
+- Biodiversity's Coil Crab is switched off: it makes the game's Giant Sapsucker throw errors on every frame.
+- **Wesley's story is not in the pack**: its notes on the moons and its ending. They are only in his 2.4 GB
+  bundle, which r2modman cannot install; the pack uses his fifty separate moon packages instead.
+- **An item in a pocket cannot be taken or destroyed properly.** Two mods rewrite the same routine of the game
+  and one rewrite is left half-made: moons that take an item from you fail to, and after loading the shotgun
+  the wrong weight comes off.
+- **Players other than the host may see a gambling machine** in two of Wesley's interiors, where the host has
+  a key spawner or a nutcracker spawner. Three prefabs share one network slot.
+- **A fire exit that does nothing.** On a moon with two fire exits, Wesley's Grand Armory sometimes comes up
+  with one inside, and the second door outside then leads nowhere. Generic Interiors' Tower did the same and
+  worse, and is switched off in the pack's settings.
+- **A landmine can sit at the ship.** The outdoor hazards keep no distance from the enlarged ship: on about one
+  landing in seven a mine, once a turret, was inside the ship's bounds.
+- Brutal Company's Hell event no longer enlarges the facility. It did so for every later landing of a sitting
+  as well, and one moon's interior (Tartarus) could then not be built at all: that landing never ended.
+- **The Hell event can spawn an enemy that is not finished**: the Lurker of Welcome To Ooblterra. It stands
+  where it spawned and fills the log with errors until the ship leaves (once in 104 test landings). No setting
+  of Brutal Company reaches it short of switching that event off.
+- In a few interiors (Wesley's deep sewers and Expanded Mineshaft, and the carnival) some lights stay off: the
+  game's light switch stops at a light that no longer exists. Counted on every landing of the qualifying runs;
+  the worst case was 9 lights left off, in the deep sewers.
+- On Linux the moons' preview videos on the ship's monitor stop playing after two or three dozen landings in
+  one sitting, and one moon's preview (Tartarus) never plays. Not checked on Windows.
+- After a long sitting, and after buying furniture from the Utility Furniture Pack, the game may not close by
+  itself when you quit (seen on Linux).
+- The game no longer fills an ultrawide screen: LCUltrawide is out. It was in the pack for the Steam Deck,
+  which the pack is no longer built for.
+
+Tested on a Linux PC, from the locked list of 221 packages and a fresh config: 162 plugins load, and the scripted
+in-game run passed on Experimentation, Rend, the Company, Tartarus and Spectralis with all 102 ship unlockables
+bought first, all 125 enemy types spawned one by one and removed again, and every way into the facility used
+(13 of 13). Before that every one of the 104 moons that can be landed on was landed on with every entrance
+tried, in four sittings of 26: 103 landed at once, in 23 to 74 seconds, and 330 of 339 entrances led in and
+back out; of the nine that did not, two were the Tower's and seven were not reached because the test's player
+had died inside. Those sittings found the Tower's dead fire exits and the Hell event's two faults (the landing
+on Tartarus that never ended, and an unfinished enemy it spawned), which the settings above cure; the moons
+concerned were landed on again afterwards, Tartarus once more with the Hell event forced. The log of the final run has no
+error that is not placed: every message on the allowlist carries its reason in `pack/log-allowlist.txt`. r2modman
+imported and started the whole pack from the `.r2z` (the night before, with one mod more).
+Not tested yet: anything with more than one player, which is where the gambling machine above, ten prefabs of
+Generic Interiors and Wesley's Interiors with a networked object inside them, and everything about staying in
+sync would show; playing a table, driving a vehicle or living through an event by hand; Windows; a PC with
+less memory; the eight extra moon sets that were tried and left out (58 more moons, see `docs/COMPAT.md`);
+installing the pack as a Thunderstore package.
+
 ## 0.4.0 — 2026-12-05
 
 - New layer: casino and gambling. A casino stands at the Company with slot machines, roulette, blackjack, the

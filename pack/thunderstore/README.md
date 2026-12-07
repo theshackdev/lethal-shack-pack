@@ -3,8 +3,8 @@
 A chaotic, kitchen-sink Lethal Company modpack for big lobbies (9+ players), by The Shack Dev.
 Chaotic, but tuned so a decent crew can still make quota.
 
-> Pre-release build. The pack is assembled in tested layers; the full feature list below fills in as each layer
-> ships. Current contents: {{REPO_URL}}/blob/main/docs/MODLIST.md
+> Pre-release build. Every layer listed below is in. What each release was tested with, and what was not, is in
+> the changelog. Current contents: {{REPO_URL}}/blob/main/docs/MODLIST.md
 
 ## What it adds
 
@@ -12,7 +12,7 @@ Chaotic, but tuned so a decent crew can still make quota.
   random effects, lottery tickets.
 - **Dozens of new enemies**, and hoarding bugs that say *yippee*.
 - **A much larger ship** with a second floor.
-- **Around 100 moons** and many new interiors and weather types.
+- **104 moons** and many new interiors and weather types.
 - **Vehicles** beyond the Cruiser.
 - **Expanded inventory**: reserved item slots and ship storage.
 - **Chaos systems**: random daily events, malfunctions, outdoor hazards.
@@ -20,7 +20,11 @@ Chaotic, but tuned so a decent crew can still make quota.
 ## Before you play
 
 - Everyone in the lobby needs the **same version** of this pack. Do not update mods individually.
-- Plan for 16 GB of RAM and a long first load.
+- **It is a heavy pack.** On the test PC (Linux, Proton) the game held about 12 GB of memory and 8 GB of video
+  memory before the first take-off, and more with every landing. That PC has 62 GB and a 12 GB card; how the
+  pack behaves with less has not been tried.
+- Restart the game between long sittings. In testing it ran out of memory after 71 landings without a restart.
+- The first start takes several minutes at the main menu while the moons are unpacked. The download is 6.3 GB.
 - Linux: if the game starts without mods, set the Steam launch options to
   `WINEDLLOVERRIDES="winhttp=n,b" %command%`.
 

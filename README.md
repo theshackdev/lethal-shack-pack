@@ -6,10 +6,20 @@ A chaotic, kitchen-sink **Lethal Company** modpack for big lobbies (9+ players),
 gambling, dozens of new enemies, a bigger ship, around 100 moons, new vehicles, expanded inventory and the
 Yippee bug. Chaotic, but tuned so a decent crew can still make quota.
 
-> **Status: work in progress.** The pack is built in layers. Released so far: the foundation (loader, libraries,
-> performance, big lobbies), the inventory, terminal and social layer, the large ship, and the casino. Still to
-> come: enemies, moons, vehicles and the chaos layer. [docs/STATUS.md](docs/STATUS.md) says where the work stands
-> and [docs/MODLIST.md](docs/MODLIST.md) what is in the pack today. Targets game version **v81**.
+> **Status: pre-release 0.5.0.** Every layer is in: the foundation (loader, libraries, performance, big lobbies),
+> inventory, terminal and social, the large ship, the casino, enemies, vehicles, the chaos layer, and 104 moons
+> with their interiors and weather. It is a heavy pack: read "What it needs" below before installing.
+> [CHANGELOG.md](CHANGELOG.md) says what each release was tested with and what was not,
+> [docs/STATUS.md](docs/STATUS.md) where the work stands and [docs/MODLIST.md](docs/MODLIST.md) what is in the
+> pack. Targets game version **v81**.
+
+## What it needs
+
+Measured on the test PC (Linux, Proton), not estimated: the game holds about **12 GB of memory and 8 GB of video
+memory** before the first take-off, and both grow with every landing (25 GB and 9.4 GB after 32 landings in one
+sitting; a crash after 71). That PC has 62 GB and a 12 GB card and never ran short, so how the pack behaves with
+less is not known, and neither is whether Windows grows the same way. Restart the game between long sittings.
+The first start takes several minutes at the main menu while the moons are unpacked, and the download is 6.3 GB.
 
 ## Install
 
