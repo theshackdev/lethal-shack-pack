@@ -1,0 +1,16 @@
+# Steps of the smoke test that fail for a reason the pack owner has accepted, so that they do not fail a run.
+# The counterpart of log-allowlist.txt, for steps instead of log lines. One entry per line:
+#
+#   step name :: what the step's detail has to say
+#
+# Both parts are regular expressions; the name has to match in full. A step that fails with any other detail
+# still fails the run, and so does a run that was stopped early. Every entry says what the fault is, who accepted
+# it and when, and when the entry has to go.
+
+# DawnLib 0.9.27 next to JacobG5's DestroyItemInSlotFix 1.0.0 (docs/COMPAT.md, "Conflicts found by our own
+# testing"). DawnLib's rewrite of the routine that destroys an item in a player's slot is left half-made: with
+# empty hands it throws and the item stays, and with another item in the hand that item's weight comes off the
+# player. Only in the moons layer, where JLL pulls DestroyItemInSlotFix in. Accepted by the pack owner on
+# 2026-12-06 so that the moons layer can go on; the changelog has to say it. Take this entry out when a fixed
+# DawnLib is in the lock, or when a bridge of ours cures it.
+pocket-item :: ^with empty hands the routine threw NullReferenceException \(at \(wrapper dynamic-method\) GameNetcodeStuff\.PlayerControllerB\.DMD<GameNetcodeStuff\.PlayerControllerB::DestroyItemInSlot>[^;]*; with empty hands the item was not destroyed; while holding [^;]* the carried weight ended at [^;]*: the wrong item's weight was taken off$

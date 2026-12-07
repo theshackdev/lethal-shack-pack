@@ -135,6 +135,7 @@ internal sealed class SmokeReport
     public string plugin = Plugin.Name + " " + Plugin.Version;
     public string status = "running";      // running | passed | failed
     public string failure = "";
+    public bool aborted;                   // the run was stopped early; the steps after that point were never tried
     public string gameVersion = "";
     public string saveFile = "";
     public bool online;

@@ -137,6 +137,7 @@ internal sealed class SmokeRunner : MonoBehaviour
     private void Abort(string why)
     {
         aborted = true;
+        report.aborted = true;
         if (report.failure.Length == 0)
         {
             report.failure = why;

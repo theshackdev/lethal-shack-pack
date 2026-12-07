@@ -41,6 +41,7 @@ MODLIST = PACK / "modlist.toml"
 LOCK = PACK / "modlist.lock.json"
 CONFIG_DIR = PACK / "config"
 ALLOWLIST = PACK / "log-allowlist.txt"
+ACCEPTED_FAULTS = PACK / "accepted-faults.txt"
 BASELINE = PACK / "log-baseline.txt"
 TS_README = PACK / "thunderstore" / "README.md"
 MODLIST_MD = ROOT / "docs" / "MODLIST.md"
@@ -757,6 +758,36 @@ def load_allowlist() -> list[re.Pattern]:
             if raw.strip() and not raw.lstrip().startswith("#")]
 
 
+def load_accepted_faults() -> list[tuple[re.Pattern, re.Pattern]]:
+    """Smoke-test steps that may fail for a reason the pack owner has accepted: 'step :: pattern of its detail'."""
+    faults = []
+    if ACCEPTED_FAULTS.exists():
+        for raw in ACCEPTED_FAULTS.read_text(encoding="utf-8").splitlines():
+            if not raw.strip() or raw.lstrip().startswith("#"):
+                continue
+            step, sep, detail = raw.partition("::")
+            if not sep or not step.strip() or not detail.strip():
+                raise Fail(f"{ACCEPTED_FAULTS.name}: '{raw.strip()}' is not 'step :: pattern'")
+            faults.append((re.compile(step.strip()), re.compile(detail.strip())))
+    return faults
+
+
+def judge_smoke(report: dict) -> tuple[bool, list[str]]:
+    """(did the run pass, names of the steps that failed in an accepted way).
+
+    A step counts as accepted only if its name and its detail both match an entry in accepted-faults.txt. A run
+    that was stopped early, a step that never finished, or a step that failed for any other reason fails the run.
+    """
+    faults = load_accepted_faults()
+    steps = report.get("steps", [])
+    known = [s["name"] for s in steps if s.get("status") == "failed"
+             and any(n.fullmatch(s["name"]) and d.search(s.get("detail", "")) for n, d in faults)]
+    if report.get("status") == "passed":
+        return True, known
+    others = [s for s in steps if s.get("status") != "ok" and s["name"] not in known]
+    return report.get("status") == "failed" and not report.get("aborted") and bool(known) and not others, known
+
+
 def save_baseline(log_path: Path) -> int:
     """Add every warning and error in this log to the baseline of what the unmodded game prints."""
     known = load_baseline()
@@ -809,6 +840,11 @@ def scan_log(path: Path, max_groups: int = 25) -> bool:
 
     load_failures = [e for e in entries if e[1] == "BepInEx" and e[0] in ("Warning", "Error", "Fatal")
                      and LOAD_FAIL_RE.search(e[2])]
+    load_allowed = [e for e in load_failures if any(rx.search(e[2]) for rx in allow)]
+    load_failures = [e for e in load_failures if e not in load_allowed]
+    if load_allowed:
+        print(f"\nPlugins skipped, understood and on the allowlist ({len(load_allowed)}): "
+              + "; ".join(e[2][:120] for e in load_allowed[:max_groups]))
     if load_failures:
         print(f"\nPlugins skipped or failed to load ({len(load_failures)}):")
         for e in load_failures[:max_groups]:
@@ -1473,12 +1509,18 @@ def _collect_photos(name: str) -> None:
 
 
 def _print_smoke_report(report: dict) -> None:
-    print(f"\nSmoke test: {report.get('status', '?').upper()}"
-          + (f" - {report['failure']}" if report.get("failure") else "")
-          + f"  ({report.get('gameVersion', '?')}, {report.get('totalSeconds', 0):.0f}s in game, "
-            f"{report.get('totalErrors', 0)} error line(s) logged)")
+    passed, known = judge_smoke(report)
+    if passed and known:
+        verdict = f"PASSED, with {len(known)} accepted fault(s): {', '.join(known)}"
+    else:
+        verdict = report.get("status", "?").upper() + (f" - {report['failure']}" if report.get("failure") else "")
+    print(f"\nSmoke test: {verdict}"
+          f"  ({report.get('gameVersion', '?')}, {report.get('totalSeconds', 0):.0f}s in game, "
+          f"{report.get('totalErrors', 0)} error line(s) logged)")
     for step in report.get("steps", []):
         mark = {"ok": "ok  ", "failed": "FAIL", "running": "....",}.get(step["status"], "?   ")
+        if step["status"] == "failed" and step["name"] in known:
+            mark = "acc."      # failed in a way that pack/accepted-faults.txt lists; does not fail the run
         errors = f"  [{step['errors']} error(s)]" if step.get("errors") else ""
         print(f"  {mark} {step['name']:<34} {step['seconds']:>6.1f}s  {step.get('detail', '')}{errors}")
         for line in step.get("firstErrors", [])[:3]:
@@ -1623,7 +1665,7 @@ def cmd_smoke_test(args) -> int:
     if args.save_baseline and log.is_file():
         print(f"Baseline: {save_baseline(log)} new message(s) added to {BASELINE.relative_to(ROOT)}")
     failed = scan_log(log, args.max) if log.is_file() else True
-    return 0 if report.get("status") == "passed" and not failed else 1
+    return 0 if judge_smoke(report)[0] and not failed else 1
 
 
 # --------------------------------------------------------------------------- cli

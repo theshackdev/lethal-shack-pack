@@ -138,6 +138,12 @@ and closes the game. About two minutes per moon on a Steam Deck. It needs the .N
   registered (moons, enemy types, items, vehicles, ship unlockables), which is a quick way to see that a content
   layer actually arrived.
 
+`pack/accepted-faults.txt` is the allowlist's counterpart for steps: a step that fails for a reason the pack
+owner has accepted, written as `step :: what its detail has to say`. Such a step is marked `acc.` in the report
+and does not fail the run; the headline then reads "PASSED, with N accepted fault(s)". A step that fails with
+any other detail, a step that never finished or a run that was stopped early still fails. The step keeps
+running, so the report shows the day the fault is gone, and the entry is then taken out.
+
 If a run is cut off (the tool is killed, the machine sleeps), `python3 tools/shackpack.py cleanup` removes the
 loader files from the game folder and deletes the test save. It leaves the rest of the save folder alone unless
 you add `--restore-saves`, because someone may have played in the meantime.

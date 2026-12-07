@@ -100,6 +100,8 @@ python3 -u tools/shackpack.py smoke-test --moons Gordion Experimentation Rend --
 - Errors in the scan fail a run; warnings are listed and do not.
 - `pack/log-baseline.txt` is what the unmodded game prints. `pack/log-allowlist.txt` holds understood, harmless
   messages, each with a comment saying why; an entry can include a stack frame to stay narrow.
+- `pack/accepted-faults.txt` is the same for smoke-test steps: a step that fails for a reason the owner has
+  accepted, tied to the exact wording of its failure. Only the owner accepts a fault.
 - Find the mod from the stack, then from its code, then by trial boots.
 - Fix order: config or mod choice, then an existing community patch, then a report upstream, then our own bridge.
 - Every finding goes into `docs/COMPAT.md`. A mod that cannot be fixed that way goes back to the test tier.

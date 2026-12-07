@@ -122,3 +122,24 @@ SoundChannel\.cpp\(\d+\) : Error executing result \(An invalid seek position was
 # another prefab on one of these ids still fails the scan. The two prefabs with the id 0 (KeySpawner,
 # NutcrackerSpawnerPrefab) are not covered on purpose: those are a real fault for other players (docs/COMPAT.md).
 ^NetworkPrefab \((?:1MainEntranceStuff\) has a duplicate GlobalObjectIdHash source entry value of: 2810456385|BunkerHeavyDoorMapModel\) has a duplicate GlobalObjectIdHash source entry value of: 2141666470|Loungedoor\) has a duplicate GlobalObjectIdHash source entry value of: 188745222|Gastank\) has a duplicate GlobalObjectIdHash source entry value of: 298664861|SteelDoorMapModel2\) has a duplicate GlobalObjectIdHash source entry value of: 3155849242)!$
+
+# Moons layer: DawnLib 0.9.27 next to JacobG5's DestroyItemInSlotFix 1.0.0, which JLL pulls in. DawnLib's fourth
+# step finds the instructions already replaced by the other mod and stops, leaving its rewrite of the routine
+# half-made. This is NOT harmless (docs/COMPAT.md: a pocketed item cannot be destroyed with empty hands, and the
+# wrong weight comes off otherwise). Accepted by the pack owner on 2026-12-06 so that the moons layer can go on;
+# report drafted in docs/UPSTREAM.md. Take this entry out when a fixed DawnLib is in the lock. The smoke test's
+# pocket-item step keeps measuring the fault (pack/accepted-faults.txt).
+^Couldn't match GameNetcodeStuff\.PlayerControllerB\.DestroyItemInSlot \(4\) IL\.$
+
+# Moons layer: two prefabs of Wesley's Interiors have no network id and are refused, because GamblersMod's
+# gambling machine already holds the id 0. This is NOT harmless for other players (docs/COMPAT.md: where the
+# host's game spawns one of these two in a dungeon, the others would be shown a gambling machine). Nothing is
+# wrong for the host. Accepted by the pack owner on 2026-12-06; reports drafted for both mods. Take this entry
+# out when either mod has given its prefabs ids. Any other prefab on the id 0 still fails the scan.
+^NetworkPrefab \((?:KeySpawner|NutcrackerSpawnerPrefab)\) has a duplicate GlobalObjectIdHash source entry value of: 0!$
+
+# Moons layer: Tolian's Moons ships AmbientToggle.dll with two plugin classes under one id. BepInEx starts the
+# first, which is empty, and skips the second with this warning. The skipped one only reads a setting and, when
+# the game starts, looks for an object of the PsychSanctum moon that cannot exist yet; started or not, it does
+# nothing. This is the one "Skipping [...]" line the scan lets through: any other skipped plugin still fails it.
+^Skipping \[Ambient Toggle Mod 0\.0\.1\] because a newer version exists \(AmbientToggle 0\.0\.1\)$

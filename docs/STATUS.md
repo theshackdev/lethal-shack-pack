@@ -8,7 +8,9 @@ the tests yet starts with [SETUP.md](SETUP.md).
 
 `main` is the released 0.4.0 plus milestone 0.5.0: the enemies, vehicles and chaos layers are enabled, and the
 full trial run on the PC has passed every step with a clean log scan. **0.5.0 is not released yet: the
-qualifying run on the Deck has not been made.** Nothing else blocks it. The Giant Sapsucker errors are settled:
+qualifying run on the Deck has not been made.** Nothing else blocks it. **Decided by the owner on 2026-12-06 (evening): two faults of the moons layer are accepted for now**, DawnLib
+next to DestroyItemInSlotFix and three prefabs without a network id ("Milestone 0.6.0" below).
+The Giant Sapsucker errors are settled:
 Biodiversity's Coil Crab set them off, and the Coil Crab is switched off in the pack's config until that is
 fixed upstream. Separate from 0.5.0, and older than it: on the PC the game does not close after furniture from
 the Utility Furniture Pack has been bought. Nothing is left running and the game folder is clean.
@@ -169,9 +171,10 @@ Done so far:
 
 Next, in this order:
 
-1. **The owner's call on two conflicts.** Both kinds of error in the boot log are placed (2026-12-06), both are
-   real, neither is allowlisted, and no setting cures either. Until they are accepted or cured, a boot of the
-   moons layer does not scan clean.
+1. **Done: two conflicts, accepted by the owner on 2026-12-06 ("Accept both for now").** Both kinds of error in
+   the boot log are placed, both are real, and no setting cures either. They are on the allowlist with the
+   reason, the failing `pocket-item` step is in `pack/accepted-faults.txt`, and a hosted run of the whole pack
+   without a landing now passes with a clean scan. The changelog of the moons release has to name both.
    - **DawnLib next to DestroyItemInSlotFix** (which JLL pulls in): DawnLib's rewrite of the routine that
      destroys an item in a player's slot is left half-made. Shown by the new `pocket-item` step: with empty
      hands the routine throws and the item stays; with another item in the hand, that item's weight comes off.
@@ -183,11 +186,12 @@ Next, in this order:
      the host has those spawners. Not seen: it needs a second player, in the interiors of the bundles
      `atlanticdungeoninterior` and `toystoreinterior`.
 
-   The choices, for each: accept it for now and say so in the changelog (then it goes on the allowlist); wait
-   for the authors (three reports are drafted); or a bridge of ours on GitHub, which the Thunderstore pack must
-   not need. For the first one there is also an `.r2z` with DestroyItemInSlotFix switched off; a Thunderstore
-   package cannot switch off another mod's dependency. The other eight duplicate-prefab lines were the same
-   prefab shipped twice by one mod (Generic Interiors, Wesley's Interiors) and are allowlisted.
+   Three reports are drafted for the authors. What stays possible later: a bridge of ours on GitHub for each,
+   which the Thunderstore pack must not need, and for the first an `.r2z` with DestroyItemInSlotFix switched
+   off (a Thunderstore package cannot switch off another mod's dependency). Take the allowlist and
+   accepted-fault entries out when a fixed mod is in the lock. The other eight duplicate-prefab lines were the
+   same prefab shipped twice by one mod (Generic Interiors, Wesley's Interiors) and are allowlisted as harmless,
+   and so is the one plugin BepInEx skips in Tolian's Moons (an empty double in `AmbientToggle.dll`).
 2. **Place what the first landings logged.** Six modded moons from six authors all passed every step on
    2026-12-06 (Infernis, Auralis, Vaporization, PsychSanctum, Bozoros, Ooblterra): the lever check and the day
    length, the two things that had never met a modded moon, both held, and Wesley's story locks did not stop the
@@ -203,8 +207,11 @@ Next, in this order:
    there never ends.
 5. The eleven mods on trial in this layer (interiors from before v80, extra moon sets) are tried after the
    layer itself is clean, a few at a time with `--with-test`.
-6. Qualify on the Deck and release as above. The changelog entry has to say that Wesley's story (notes, ending)
-   is not in the pack, and why. This is the layer where the Deck's limits show: record frame rate
+6. Qualify on the Deck and release as above. The changelog entry has to say three things: that Wesley's story
+   (notes, ending) is not in the pack, and why; that an item in a pocket cannot be taken or destroyed properly
+   while DawnLib and DestroyItemInSlotFix overlap (moons that take an item from you, and the weight after
+   loading the shotgun); and that players other than the host may see a gambling machine in two of Wesley's
+   interiors. This is the layer where the Deck's limits show: record frame rate
    on a heavy moon, landing time, peak memory and the size of the asset-bundle cache in `COMPAT.md`. Its first
    start will take several minutes at the main menu while the bundles are unpacked.
 
@@ -274,10 +281,10 @@ All of them, with dates and details, are in [COMPAT.md](COMPAT.md).
   fails with it. Fixed by adding that mod.
 - Moons layer: DawnLib's rewrite of `DestroyItemInSlot` is left half-made next to JacobG5's DestroyItemInSlotFix
   (a JLL dependency). Proven in a game: destroying a pocketed item throws with empty hands, and takes the wrong
-  weight off with another item in the hand. Open, the owner's call.
+  weight off with another item in the hand. Accepted by the owner for now; report drafted.
 - Moons layer with the casino layer: GamblersMod's gambling machine and two of Wesley's interior props have no
   network id and share one slot; other players would see a gambling machine in place of those props. Not seen
-  (needs a second player). Open, the owner's call.
+  (needs a second player). Accepted by the owner for now; reports drafted.
 
 Report drafts for other people's mods are in [UPSTREAM.md](UPSTREAM.md): Buttery Fixes, ShipHatch, Emergency
 Dice (two), Poltergeist, RollingGiant, SolidLib, SpectateEnemies, Brutal Company, the Utility Furniture Pack,
