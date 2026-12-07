@@ -43,7 +43,7 @@ Layers in `pack/modlist.toml` (version `0.5.0`; the lock holds 131 packages, 124
 | enemies | 26 / 4 | Enabled, trial runs done on the PC. 71 enemy types register and all of them spawn (Biodiversity's Coil Crab is switched off: it breaks the game's Giant Sapsucker). SolidLib, which Surfaced needs, stops the game's outside music; accepted so that Surfaced can stay |
 | vehicles | 6 / 2 | Enabled, trial runs done on the PC. The Company Hauler is in the store; nothing has bought or driven one |
 | chaos | 9 / 0 | Enabled, trial runs done on the PC. Brutal Company events have run in the tests (DoorFailure, Hell, NeedyCats); nobody has played through one |
-| moons | 71 / 11 | Not enabled. Trial runs on the PC: it loads (162 plugins, 105 moons, 95 enemy types, 953 items), hosts, and ten modded moons passed every step (six from six authors, four of Wesley's). r2modman installs the whole pack. The two kinds of error from the boot are placed: both are real conflicts and wait for the owner's call. Six kinds of message from the landings are still to be placed |
+| moons | 71 / 11 | Not enabled. Trial runs on the PC: it loads (162 plugins, 105 moons, 95 enemy types, 953 items), hosts, and ten modded moons passed every step (six from six authors, four of Wesley's). r2modman installs the whole pack. The two kinds of error from the boot are real conflicts, accepted by the owner for now. The messages from the landings are placed, all but one |
 
 **Decided by the owner on 2026-12-06.** SpectateEnemies goes to the test tier, because Brutal Company is the
 centre of the chaos layer and the two do not work together. Surfaced stays, and with it SolidLib, whose error is
@@ -94,8 +94,11 @@ on the allowlist: the pack has no daytime or evening outside music until SolidLi
   lines. Every run closed by itself, and the test profile is back on the 0.5.0 selection.
 - **The smoke test got two things on the way**: the `pocket-item` step, in every run, and a line in the count
   that names network prefabs without an id ([TESTING.md](TESTING.md)).
+- **Late evening: the faults accepted, the landing messages placed.** A hosted run of the whole pack without a
+  landing ends with exit code 0, and so would the landing run on Auralis, Etern and Ooblterra with the entries
+  that its own log led to (every step passed; the scan of its log is clean now).
 
-Everything is in [COMPAT.md](COMPAT.md), with eight new report drafts in [UPSTREAM.md](UPSTREAM.md).
+Everything is in [COMPAT.md](COMPAT.md), with nine new report drafts in [UPSTREAM.md](UPSTREAM.md).
 
 **Machines.** The Deck made every run up to 0.4.0. The Linux PC was set up on 2026-12-05 (ordinary Steam
 install, Proton GE 11-7, .NET SDK 10 from the distribution) and made every run for 0.5.0 so far. Timings from
@@ -192,15 +195,15 @@ Next, in this order:
    accepted-fault entries out when a fixed mod is in the lock. The other eight duplicate-prefab lines were the
    same prefab shipped twice by one mod (Generic Interiors, Wesley's Interiors) and are allowlisted as harmless,
    and so is the one plugin BepInEx skips in Tolian's Moons (an empty double in `AmbientToggle.dll`).
-2. **Place what the first landings logged.** Six modded moons from six authors all passed every step on
-   2026-12-06 (Infernis, Auralis, Vaporization, PsychSanctum, Bozoros, Ooblterra): the lever check and the day
-   length, the two things that had never met a modded moon, both held, and Wesley's story locks did not stop the
-   test from routing. Six new kinds of message are in [COMPAT.md](COMPAT.md), none allowlisted yet: a terrain
-   material message on most modded moons, an exception in an enemy's search routine on Infernis, Ooblterra's
-   meshes that the walkable-area builder skips, LegendWeathers not finding Ooblterra's sun, and one more item
-   Matty's Fixes cannot copy. Also to look at: Emergency Dice says some entrance has no other side on Auralis,
-   Vaporization and Bozoros (run those with `--all-entrances`), and HazardsOutside put a landmine inside the
-   ship's bounds on Vaporization.
+2. **Done, all but one: what the first landings logged.** Nine modded moons have passed every step by now.
+   Nine kinds of message from them are placed from the mods' and the game's code and are on the allowlist, each
+   with its reason ([COMPAT.md](COMPAT.md)); the three saved landing logs scan clean. **One stays open on
+   purpose**: an exception in the game's enemy search routine, twice on Infernis and not since. A run fails on
+   it when it comes back. On Auralis all three entrances lead in and back out, so Emergency Dice's fire-exit
+   message there is not a dead door; Vaporization and Bozoros have not been run with `--all-entrances` yet.
+   Still unlooked-at: HazardsOutside put a landmine inside the ship's bounds on Vaporization. The pictures of
+   Auralis, Etern and Ooblterra are in `dist/photos/moons-check` on the PC for the owner's eye (the terrain
+   message is about how the far ground is drawn).
 3. Enable `moons` in `modlist.toml`, set the version, `resolve`, `boot-test`.
 4. Then `--moons all`. With 107 moons that is over three hours with the game on the screen, so it runs when the
    owner is away. Liquidation is skipped by the tool: it is an unfinished moon of the base game and landing
@@ -288,8 +291,8 @@ All of them, with dates and details, are in [COMPAT.md](COMPAT.md).
 
 Report drafts for other people's mods are in [UPSTREAM.md](UPSTREAM.md): Buttery Fixes, ShipHatch, Emergency
 Dice (two), Poltergeist, RollingGiant, SolidLib, SpectateEnemies, Brutal Company, the Utility Furniture Pack,
-Biodiversity, Wesley's Interiors (two: with LethalModDataLib, and its prefabs without a network id), GamblersMod
-and DawnLib.
+Biodiversity, Wesley's Interiors (two: with LethalModDataLib, and its prefabs without a network id), GamblersMod,
+SmartEnemyPathfinding and DawnLib.
 None has been filed.
 
 ## Not verified yet

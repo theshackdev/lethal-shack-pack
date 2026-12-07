@@ -490,6 +490,33 @@ The other mod should set its ids too, and I am reporting that there. On this sid
 id of its own would take it out of the shared slot: re-saving the prefab in the editor fills the field in, or
 the plugin can set a fixed number on the prefab before it calls `AddNetworkPrefab`.
 
+## SmartEnemyPathfinding: the roaming routine throws once each time a masked enemy uses an entrance
+
+- **Status:** not filed
+- **Where:** https://github.com/Zaggy1024/LC_SmartEnemyPathfinding/issues (not searched for an existing report
+  yet; do that before filing). The line that throws is in PathfindingLib, by the same author.
+- **Versions:** SmartEnemyPathfinding 0.0.4, PathfindingLib 2.4.1, Lethal Company v81.
+
+**Title:** `NullReferenceException` in `SmartRoaming.CurrentSmartSearchCoroutine` (`GoToCurrentDestination`) right after a masked enemy is teleported through an entrance
+
+**Text:**
+
+Each time a roaming masked enemy goes through an entrance, the host logs one exception, a fraction of a
+millisecond after the second door sound:
+
+```
+NullReferenceException: Object reference not set to an instance of an object
+PathfindingLib.API.SmartPathfinding.SmartRoaming+<>c__DisplayClass9_0.<CurrentSmartSearchCoroutine>g__GoToCurrentDestination|1 (...)
+PathfindingLib.API.SmartPathfinding.SmartRoaming+<CurrentSmartSearchCoroutine>d__9.MoveNext () (at .../PathfindingLib/API/SmartPathfinding/SmartRoaming.cs:196)
+```
+
+Reading the code: `GoToCurrentDestination` calls the traversal function, which for an entrance ends in
+`TeleportMaskedEnemyAndSync`. After it returns, the last line of `GoToCurrentDestination` starts the next path
+task from `enemy.currentSearch.currentTargetNode.transform.position`, and by then the teleport has cleared the
+target node. The coroutine dies there. The enemy does start roaming again (I saw a second trip 5.6 seconds after
+the first, with the same exception), so the visible effect is small; a null check on the target node after the
+traversal call would avoid the exception and the restart.
+
 ## DawnLib: the `DestroyItemInSlot` hook stops half-way next to JacobG5's DestroyItemInSlotFix
 
 - **Status:** not filed
