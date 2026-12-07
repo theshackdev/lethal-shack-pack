@@ -31,6 +31,8 @@ moons, vehicles, expanded inventory and the Yippee bug.
 - Names: Thunderstore team `TheShackDev`, package `Lethal_Shack_Pack`, repository `lethal-shack-pack`. MIT for
   code and configs; the cover art stays the owner's.
 - Controller support is a later mod of its own, designed after the pack is finished.
+- Brutal Company's Hell event stays on (the owner, 2026-12-07), although it can spawn Welcome To Ooblterra's
+  unfinished Lurker, which floods the log until take-off. A scan that fails on that is known, not new.
 
 ## Rules that bind
 

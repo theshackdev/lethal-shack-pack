@@ -9,7 +9,7 @@ machine that has not run the tests yet starts with [SETUP.md](SETUP.md).
 **Pack 0.5.0 is out as a GitHub pre-release: every layer, moons included.** It is the last pre-release before
 v1.0.0 on Thunderstore. Nothing is on Thunderstore.
 
-Three decisions of the owner on 2026-12-07 shaped it:
+Four decisions of the owner on 2026-12-07 shaped it, the last one after the release:
 
 - **One release for everything that was left** ("just make it one release"). Enemies, vehicles, chaos and moons
   went out together; there was never a tag without the moons.
@@ -18,6 +18,7 @@ Three decisions of the owner on 2026-12-07 shaped it:
   pack for the Deck's sake went out with it: LCUltrawide, and with it the game's ultrawide support.
 - **Two faults accepted** ("accept both"): a second fire exit that does nothing, in two interiors, and outdoor
   hazards inside the enlarged ship's bounds.
+- **The Hell event stays on** ("Leave it on"), although it can spawn an unfinished enemy ("Known in 0.5.0").
 
 Released, all as GitHub pre-releases:
 
@@ -124,7 +125,8 @@ Hell event's facility size, LethalSponge's atlas.
   registered enemy by itself, at a fixed weight that no setting of the mod reaches. A Lurker stands where it
   spawned and throws on every frame until the ship leaves: 2,201 log lines in 32 seconds, once in 104
   landings. A log scan of a run in which it happens fails, on purpose. The one setting that would stop it is
-  switching the Hell event off.
+  switching the Hell event off. **The owner decided on 2026-12-07 to leave the event on** ("Leave it on"), so
+  a scan that fails on a Lurker which Hell spawned is this known thing and not a new finding.
 
 **Placed, allowlisted, and still worth knowing**:
 
@@ -145,23 +147,21 @@ Hell event's facility size, LethalSponge's atlas.
 
 ## Waiting for the owner
 
-1. **The Hell event**: leave it on with the Lurker it can spawn (above), or switch it off (`Event Enabled? =
-   false` in its section of Brutal Company's `VanillaEvents.cfg`, one more line in the file the pack ships).
-2. **The Tower**: it is off by a setting of mine, because what it did went beyond what was accepted. Leave it
+1. **The Tower**: it is off by a setting of mine, because what it did went beyond what was accepted. Leave it
    off, or accept its dead fire exits and delete `pack/config/LethalLevelLoader.cfg`.
-3. **The eight moon sets on trial** (Rosie's, Beanie's, Kenji's, Skelaah's, Harvest, sfDesat's Orion, Aquatis
+2. **The eight moon sets on trial** (Rosie's, Beanie's, Kenji's, Skelaah's, Harvest, sfDesat's Orion, Aquatis
    and Celest): tried together on 2026-12-07. They load, and the twelve of their 58 moons that were landed on
    work. They cost 1.4 GB more before anyone lands; Beanie's Atrophy alone takes 75 s and 5.8 GB; Rosie's brings
    a second copy of a plugin Wesley's moons use. Each set's row in [COMPAT.md](COMPAT.md), "Unproven on v81",
    says where it stands. Adding one is a line in the mod list and its moons in a qualifying run.
-4. **Dantor's Mental Hospital, the unofficial v81 port**: not tried. It needs the owner's yes, because it is a
+3. **Dantor's Mental Hospital, the unofficial v81 port**: not tried. It needs the owner's yes, because it is a
    port by someone else with no stated permission.
-5. **LCUltrawide**: it went out with the Deck. It also let the game fill an ultrawide screen; one line in the
+4. **LCUltrawide**: it went out with the Deck. It also let the game fill an ultrawide screen; one line in the
    mod list brings it back.
-6. **The Utility Furniture Pack**: once its furniture has been bought the game does not close on the PC. One
+5. **The Utility Furniture Pack**: once its furniture has been bought the game does not close on the PC. One
    check says whether it is this PC's Proton: `smoke-test --moons none --furnish` after switching Lethal Company
    from Proton GE to Valve's Proton in Steam.
-7. **The reports**: 23 drafts in [UPSTREAM.md](UPSTREAM.md), none sent.
+6. **The reports**: 23 drafts in [UPSTREAM.md](UPSTREAM.md), none sent.
 
 ## Next steps
 
