@@ -9,6 +9,11 @@ machine that has not run the tests yet starts with [SETUP.md](SETUP.md).
 **Pack 0.5.0 is out as a GitHub pre-release: every layer, moons included.** It is the last pre-release before
 v1.0.0 on Thunderstore. Nothing is on Thunderstore.
 
+**What stands between this and the launch: two steps, and nothing else** ("Next steps", point 1). Change the
+version to 1.0.0 with its changelog line and tag, then upload the package. No more test runs are needed for
+that: nothing in the pack changes. Everything under "Waiting for the owner" is optional and blocks nothing.
+The owner said so plainly on 2026-12-07: do not list optional things as work that is left.
+
 Four decisions of the owner on 2026-12-07 shaped it, the last one after the release:
 
 - **One release for everything that was left** ("just make it one release"). Enemies, vehicles, chaos and moons
@@ -147,6 +152,8 @@ Hell event's facility size, LethalSponge's atlas.
 
 ## Waiting for the owner
 
+None of this blocks the launch. Each is a yes or a no whenever the owner likes.
+
 1. **The Tower**: it is off by a setting of mine, because what it did went beyond what was accepted. Leave it
    off, or accept its dead fire exits and delete `pack/config/LethalLevelLoader.cfg`.
 2. **The eight moon sets on trial** (Rosie's, Beanie's, Kenji's, Skelaah's, Harvest, sfDesat's Orion, Aquatis
@@ -168,18 +175,37 @@ Hell event's facility size, LethalSponge's atlas.
 **Decided by the owner on 2026-12-06:** balancing and the multiplayer shakedown are the owner's own, done by
 playing, and are not steps of this plan. What the owner reports from play is fixed here when it comes in.
 
-1. **With a second player, the things one player cannot see**: the gambling machine in two of Wesley's
-   interiors (the ones in the bundles `atlanticdungeoninterior` and `toystoreinterior`); the blast doors of Generic
-   Interiors' bunker checkpoints, its storehouse garage door and the tentacle of Wesley's lab; staying in sync
-   in general. A host's log and a client's log can be checked with `scan-log --file`.
-2. **Bridges, only for conflicts that testing or play reproduced.** One plugin, `src/ShackBridges`, one module
-   per conflict, each loaded only when both mods are present and switchable in config. Released on GitHub only;
-   a mod that needs a bridge to work at all stays out of the Thunderstore pack. Candidates: DawnLib's fifth step
-   next to DestroyItemInSlotFix, and the prefabs without a network id.
-3. **v1.0.0 on Thunderstore.** The owner creates the account and the `TheShackDev` team and uploads the zip
-   from `shackpack.py build` through the web form, with the categories `Modpacks` and `AI Generated`. Re-read
-   the LethalCompanyModding Code of Conduct first. Import the release's own `.r2z` into r2modman once more
-   before the upload; installing the Thunderstore package itself can only be tried after it.
+1. **The launch: v1.0.0 on Thunderstore.** It waits for one thing, the owner's go-ahead at that time. The
+   owner was asked on 2026-12-07 and ended the session before answering; the next session starts here.
+   - **The account exists.** The owner already publishes under the Thunderstore team `TheShackDev` (a Valheim
+     pack and a dozen mods), the same team name this pack's manifest uses. The package name
+     `TheShackDev-Lethal_Shack_Pack` is free in the Lethal Company community (checked in the bulk index).
+   - **The upload can be made from the PC.** The owner's Valheim project there has a publishing script that
+     calls Thunderstore's command-line tool (`tcli` 0.2.4) and reads the token from a file of the owner's by
+     itself. Running that script is how those packages go up; the token is never opened, printed or copied by
+     anyone else, which is how the rule in [CLAUDE.md](../CLAUDE.md) is kept. The script only looks in the
+     Valheim project's folders, so this pack's publish file and zip have to be put there for it, or the owner
+     runs the one upload command. The local handoff on the PC has the paths.
+   - **The publish file** for `tcli`: namespace `TheShackDev`, name `Lethal_Shack_Pack`, the version, the
+     description and website from `pack/modlist.toml`, `communities = ["lethal-company"]`, and
+     `[publish.categories] lethal-company = ["modpacks", "ai-generated"]` (both slugs exist there; checked
+     against Thunderstore's own category list).
+   - **In order, once the owner says go**: version `1.0.0` in `pack/modlist.toml`, a `## 1.0.0` entry in
+     `CHANGELOG.md` (the pack is 0.5.0 unchanged; say so), `resolve --check`, commit, push, CI green, `git tag
+     -a v1.0.0`, push the tag (the release workflow makes a full release, not a pre-release, for a `v1` tag);
+     re-read the LethalCompanyModding Code of Conduct; upload `dist/TheShackDev-Lethal_Shack_Pack-1.0.0.zip`
+     from `shackpack.py build`; download it back from Thunderstore and compare it byte for byte with what was
+     built, as the owner's Valheim releases are checked; update this page.
+   - The permission check of the session may refuse the upload, as it did the first time for the Valheim pack.
+     Then the owner runs the one command.
+2. **With a second player, the things one player cannot see** (optional, the owner's): the gambling machine in
+   two of Wesley's interiors (the ones in the bundles `atlanticdungeoninterior` and `toystoreinterior`); the
+   blast doors of Generic Interiors' bunker checkpoints, its storehouse garage door and the tentacle of Wesley's
+   lab; staying in sync in general. A host's log and a client's log can be checked with `scan-log --file`.
+3. **Bridges, only for conflicts that testing or play reproduced** (optional). One plugin, `src/ShackBridges`,
+   one module per conflict, each loaded only when both mods are present and switchable in config. Released on
+   GitHub only; a mod that needs a bridge to work at all stays out of the Thunderstore pack. Candidates:
+   DawnLib's fifth step next to DestroyItemInSlotFix, and the prefabs without a network id.
 4. **Later:** the controller mod, and original mods for gaps nobody fills.
 
 For reference, what balancing covers: spawn weights and scrap per moon (LunarConfig), event weights (Brutal
@@ -210,6 +236,8 @@ competent crew makes quota most runs.
 - Importing the `.r2z` through r2modman's own file dialog (on 2026-12-06 the path was handed to it by script),
   and a game started from r2modman past the Online / LAN choice.
 - Installing the pack as a Thunderstore package: that cannot be tried before the upload.
+- The upload itself from the PC with the owner's script. It has worked for the owner's Valheim packages; it
+  has not been run for this pack.
 - `smoke-test --online` has never been run.
 - Starting the game through a Flatpak or Snap Steam (see [SETUP.md](SETUP.md)).
 - Anything a person has to do or judge: a gamble's payout, how the ship feels to walk, whether a room is dark.
