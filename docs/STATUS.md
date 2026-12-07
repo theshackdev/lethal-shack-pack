@@ -209,7 +209,11 @@ Next, in this order:
    owner is away. Liquidation is skipped by the tool: it is an unfinished moon of the base game and landing
    there never ends.
 5. The eleven mods on trial in this layer (interiors from before v80, extra moon sets) are tried after the
-   layer itself is clean, a few at a time with `--with-test`.
+   layer itself is clean, a few at a time with `--with-test`. Their pages were read on 2026-12-06 and what
+   matters is in [COMPAT.md](COMPAT.md), "Unproven on v81": one moon of Beanie's is said to load very slowly
+   next to Universal Radar, Kenji's Taldor has a gimmick that can break modded interiors (a setting), two
+   interior mods are deprecated with no replacement, and one is an unofficial port without stated permission,
+   which needs the owner's yes before it is tried.
 6. Qualify on the Deck and release as above. The changelog entry has to say three things: that Wesley's story
    (notes, ending) is not in the pack, and why; that an item in a pocket cannot be taken or destroyed properly
    while DawnLib and DestroyItemInSlotFix overlap (moons that take an item from you, and the weight after
