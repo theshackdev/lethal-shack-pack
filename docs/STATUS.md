@@ -36,7 +36,7 @@ Layers in `pack/modlist.toml` (version `0.5.0`; the lock holds 131 packages, 124
 | enemies | 26 / 4 | Enabled, trial runs done on the PC. 71 enemy types register and all of them spawn (Biodiversity's Coil Crab is switched off: it breaks the game's Giant Sapsucker). SolidLib, which Surfaced needs, stops the game's outside music; accepted so that Surfaced can stay |
 | vehicles | 6 / 2 | Enabled, trial runs done on the PC. The Company Hauler is in the store; nothing has bought or driven one |
 | chaos | 9 / 0 | Enabled, trial runs done on the PC. Brutal Company events have run in the tests (DoorFailure, Hell, NeedyCats); nobody has played through one |
-| moons | 20 / 11 | Not enabled. First trial boots done on the PC: it loads (163 plugins, 108 moons, 97 enemy types, 954 items) and hosts. Two kinds of error are still open; nothing has landed on a modded moon yet |
+| moons | 20 / 11 | Not enabled. Trial runs on the PC: it loads (163 plugins, 108 moons, 97 enemy types, 954 items), hosts, and six modded moons from six authors passed every step. Two kinds of error from the boot and six from the landings are still to be placed |
 
 **Decided by the owner on 2026-12-06.** SpectateEnemies goes to the test tier, because Brutal Company is the
 centre of the chaos layer and the two do not work together. Surfaced stays, and with it SolidLib, whose error is
@@ -158,14 +158,15 @@ Next, in this order:
    - Ten `duplicate GlobalObjectIdHash` lines for seven prefab names. Three come from Wesley's Interiors alone;
      find which interior mods bring the other four (one mod at a time on foundation, a minute a boot), then
      decide whether they are copies of the same prefab (harmless) or different prefabs sharing an id.
-3. A short trial: a handful of modded moons from different authors
-   (`smoke-test --all-layers --moons NAME NAME ...`). Two things have never met a modded moon and may be wrong
-   for them:
-   - the check before the lever is pulled (`Application.CanStreamedLevelBeLoaded`). If every modded moon reports
-     "its scene is not available", the check needs changing for LethalLevelLoader moons;
-   - day length. DawnLib and LethalLevelLoader both patch day speed and DawnLib's patch loses.
-
-   Wesley's story progression locks most of his moons at the start; see whether the test can route to them.
+3. **Place what the first landings logged.** Six modded moons from six authors all passed every step on
+   2026-12-06 (Infernis, Auralis, Vaporization, PsychSanctum, Bozoros, Ooblterra): the lever check and the day
+   length, the two things that had never met a modded moon, both held, and Wesley's story locks did not stop the
+   test from routing. Six new kinds of message are in [COMPAT.md](COMPAT.md), none allowlisted yet: a terrain
+   material message on most modded moons, an exception in an enemy's search routine on Infernis, Ooblterra's
+   meshes that the walkable-area builder skips, LegendWeathers not finding Ooblterra's sun, and one more item
+   Matty's Fixes cannot copy. Also to look at: Emergency Dice says some entrance has no other side on Auralis,
+   Vaporization and Bozoros (run those with `--all-entrances`), and HazardsOutside put a landmine inside the
+   ship's bounds on Vaporization.
 4. Enable `moons` in `modlist.toml`, set the version, `resolve`, `boot-test`.
 5. Then `--moons all`. With 107 moons that is over three hours with the game on the screen, so it runs when the
    owner is away. Liquidation is skipped by the tool: it is an unfinished moon of the base game and landing
