@@ -284,6 +284,31 @@ checked inside a game, which matters most for the ship.
   bridge needed so far. Lategame Upgrades props are bought another way and were not part of this.
 - Mods with hard-coded keyboard keys, which have no controller path (for example Double Down's "press U").
 
+## Security audit of the mods (2026-12-08)
+
+Every package in the lock (222, with Emblem) was read for what it can do beyond the game: 228 .NET assemblies,
+8 native binaries and every other file. First a scan of each assembly's references and strings (programs
+started, internet access, the registry, native calls, user folders, Steam auth tickets, the clipboard, Discord
+webhooks, obfuscators, embedded code), then the code of every package it flagged, read decompiled (outside the
+repository). No package is deprecated or gone from Thunderstore. Nothing found steals data, hides itself, or
+reaches anything it does not say it reaches. What the pack does beyond the game:
+
+| Mod | What it does | Reading | Handling |
+|---|---|---|---|
+| LethalCasinoPlus 1.8.34 | Ships three programs, `yt-dlp.exe`, `ffmpeg.exe` and `node.exe`, and runs them when a player puts a YouTube link into the casino's jukebox, TV or arcade (pasted from the clipboard, only on that button). Every player's game then downloads the video from YouTube | The three programs are the official builds, unchanged: `node.exe` is Node.js 22.14.0, signed by the OpenJS Foundation and identical to nodejs.org's checksum; `yt-dlp.exe` is 2026.08.19, identical to the yt-dlp release's SHA-256; `ffmpeg.exe` is gyan.dev's 6.1 full build, same size and CRC-32 as in the official archive. The link is checked again on each receiving machine (only an 11-character video id passes, and the link is rebuilt from it), passed without a shell, after `--`, with `--ignore-config`: a hostile player cannot make another player's PC run anything. Both tools are older than their latest releases (ffmpeg 6.1 is from 2023) and only ever handle what YouTube sends; yt-dlp runs YouTube's own page script in `node.exe` to read the stream | None needed |
+| Herobrine 1.3.12 | Looks each player's Steam display name up on Mojang's servers (`api.mojang.com`) as a Minecraft username, to dress the monster and the player's body in that Minecraft skin; also reads the Minecraft launcher's custom skins file (`%APPDATA%\.minecraft\launcher_custom_skins.json`) if there is one, and shares the skin's id with the lobby | Not hidden, the mod's feature. It sends a public name to a third party. Its setting "Minecraft Username Override" stops both the lookup by Steam name and the read of the launcher file | Left at the mod's default; the owner decides |
+| Emergency Dice Updated 1.14.2 | Fetches two text files from the author's GitHub site when a lobby starts and each round (joke lines for one effect, scan labels for players) | Downloads only; sends nothing | None needed (noted under "Seen in boot tests") |
+| AsyncLoggers 2.2.4 | Would download `sqlite3.dll` from sqlite.org | Only when its database log is on | Off in the pack's `AsyncLoggers/Config.cfg` |
+| Mirage 1.29.1 | Records each player's microphone during a round and plays clips of it from mimicking enemies to the other players | The mod's purpose. Clips are kept on the player's PC under `Mirage/Recording` and deleted by default | None needed; players should know |
+
+Also read and found harmless: the sound mods' web requests load local files (ShipWindows, Poltergeist,
+CruiserTunes, loaforcsSoundAPI, LittleCompany); LethalPerformance opens the local log folder on a key; Concentus
+runs `uname -m` on native Linux only; NAudio reads audio-device settings from the registry. The native binaries:
+BepInEx's loader (Doorstop 4.5), Microsoft-signed ONNX Runtime 1.17 for Mirage, and unsigned `opus.dll` and
+`SileroVAD.API.dll`, which import nothing but the C runtime and `KERNEL32` (no internet, no programs). Fourteen
+packages run patchers before the game; all are the community's loader infrastructure, plus LethalCasinoPlus's,
+which rewrites LethalCasino's DLL on disk (above, "Conflicts found by our own testing").
+
 ## Measurements
 
 The first three were taken on a Steam Deck, which made every run up to pack 0.4.0. The Deck is no longer a machine

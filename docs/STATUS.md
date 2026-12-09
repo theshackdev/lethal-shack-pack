@@ -16,9 +16,11 @@ v1.0.0 as the next step again.
 (the owner's request, 2026-12-08, with the owner's own art). Emblem shows it; it is in the lock (222
 packages). The next 0.x release carries it; its number is not chosen yet.
 
-**Open question for the owner:** does the next 0.x release also go to Thunderstore, so players can find and
-install it by name, or does it stay on GitHub until 1.0? Asked on 2026-12-08. Nothing goes to Thunderstore
-without the owner's go-ahead at that time.
+**Thunderstore only, from the next release on** (the owner, 2026-12-08): no more copies on GitHub's Releases
+page; players are sent to Thunderstore. Before that the owner asked for a security audit of the pack and of the
+GitHub repository. Both were made on 2026-12-08: the mods' part is in [COMPAT.md](COMPAT.md), "Security audit of
+the mods"; the repository (every file and commit in its history, the releases, the settings) holds no secret
+and no personal detail. The upload still waits for the owner's go-ahead at that time.
 
 Four decisions of the owner on 2026-12-07 shaped 0.5.0, the last one after the release:
 
@@ -85,7 +87,21 @@ The game's own objects do not pile up (LethalSponge's count; Unity's own figure 
 Windows grows the same way is not known. The numbers are in [COMPAT.md](COMPAT.md), "Measurements", and the
 release notes and both readmes say what the pack needs.
 
-## What ran last: three boots with the menu logo (2026-12-08, on the PC)
+## What ran last: the security audit (2026-12-08, on the PC)
+
+- **The mods:** all 222 packages of the lock, read for programs they start, internet access, the registry,
+  native code, user folders, Steam tickets, the clipboard and obfuscation; every flagged package's code read.
+  Nothing malicious. The three programs LethalCasinoPlus ships match the official builds. What reaches the
+  internet: the casino's YouTube jukebox (on a player's request), Herobrine (looks Steam names up at Mojang),
+  Emergency Dice (two text files from its author's site). [COMPAT.md](COMPAT.md), "Security audit of the mods".
+- **The repository:** gitleaks over all 46 commits on every branch and tag (no findings), a search of every
+  version of every file and of the commit metadata for personal details (none), the pictures' metadata (none;
+  the cover carries OpenAI's "made with ChatGPT" content credential, which names no one), the five releases
+  and their files (only what the repository holds), and the settings: only the owner has access, no deploy keys,
+  webhooks or stored secrets, GitHub's secret scanning and push protection on with no alerts, the workflows'
+  token read-only except where the release job publishes.
+
+## Before that: three boots with the menu logo (2026-12-08, on the PC)
 
 `boot-test` with the lock as it is now (0.5.0 and Emblem), pictures of the main menu taken with the desktop's
 screenshot tool while the menu was up. All three: clean boot, no errors in the scan. Emblem logged that it found
@@ -95,7 +111,7 @@ now; the third boot shows the whole logo above the menu. The pictures are in `di
 
 No smoke test was run for this: Emblem changes only the menu.
 
-## Before that: the qualifying of 0.5.0 (2026-12-07, all on the PC)
+## Earlier: the qualifying of 0.5.0 (2026-12-07, all on the PC)
 
 Everything from the lock and the pack's own settings; the test profile on the PC holds that selection now.
 
@@ -199,12 +215,13 @@ None of this blocks the launch. Each is a yes or a no whenever the owner likes.
 **Decided by the owner on 2026-12-06:** balancing and the multiplayer shakedown are the owner's own, done by
 playing, and are not steps of this plan. What the owner reports from play is fixed here when it comes in.
 
-1. **The next 0.x release, with the menu logo.** Its number is the owner's to pick (0.5.1 by the scheme so
-   far). In order: the version in `pack/modlist.toml`, the changelog's "Unreleased" heading renamed to it,
-   `resolve --check`, the qualifying run from a fresh config (CLAUDE.md, point 7), commit, push, CI green,
-   `git tag -a vX.Y.Z`, push the tag (the release workflow makes a pre-release for a `v0` tag).
-2. **Thunderstore, if the owner says the 0.x release goes there too** (the open question above). Everything
-   for the upload is ready:
+1. **The next 0.x release, with the menu logo, on Thunderstore.** Its number is the owner's to pick (0.5.1 by
+   the scheme so far). Before the tag: the release workflow (`.github/workflows/release.yml`) still publishes a
+   GitHub release with the `.r2z` and the zip for every tag, and the readme still says to download the `.r2z`
+   from Releases; both change to Thunderstore. Then: the version in `pack/modlist.toml`, the changelog's
+   "Unreleased" heading renamed to it, `resolve --check`, the qualifying run from a fresh config (CLAUDE.md,
+   point 7), commit, push, CI green, `git tag -a vX.Y.Z`, push the tag.
+2. **The upload**, once the owner says go. Everything for it is ready:
    - **The account exists.** The owner already publishes under the Thunderstore team `TheShackDev` (a Valheim
      pack and a dozen mods), the same team name this pack's manifest uses. The package name
      `TheShackDev-Lethal_Shack_Pack` is free in the Lethal Company community (checked in the bulk index).

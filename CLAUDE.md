@@ -25,7 +25,10 @@ moons, vehicles, expanded inventory and the Yippee bug.
   What was tested on one up to 0.4.0 stays in the record as it happened.
 - "Everything" size: 7 GB+, including the full Wesley's Moons collection.
 - Chaotic but winnable. One config set, no presets.
-- Distribution: GitHub pre-releases now, Thunderstore at v1.0.
+- **Distribution: Thunderstore only, from the next release on** (the owner, 2026-12-08: "we don't need to put a
+  copy on the GitHub. We will just push people to Thunderstore for it"). No more release copies on GitHub; the
+  repository stays public for the code, the configs and the docs. The upload still waits for the owner's
+  go-ahead at that time, and the owner wanted a security audit to come back clean first (done 2026-12-08).
 - **No 1.0 yet** (the owner, 2026-12-08). 1.0 comes once people have played the pack, reported what is wrong,
   and those faults are fixed. Until then the versions go on in the 0.x scheme (0.5.1, 0.6.0, ...). Do not
   propose v1.0.0 as the next step again.
