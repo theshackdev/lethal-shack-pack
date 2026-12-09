@@ -1,6 +1,6 @@
 # Status
 
-Last rewritten 2026-12-08, on the Linux PC, after 0.5.1 went up on Thunderstore. This page is the handoff between sessions
+Last rewritten 2026-12-08 (late), on the Linux PC, after the first player report: 0.5.1 does not start on 16 GB. This page is the handoff between sessions
 and between machines: rewrite it at the end of every session. How to work is in [CLAUDE.md](../CLAUDE.md); a
 machine that has not run the tests yet starts with [SETUP.md](SETUP.md).
 
@@ -93,7 +93,27 @@ The game's own objects do not pile up (LethalSponge's count; Unity's own figure 
 Windows grows the same way is not known. The numbers are in [COMPAT.md](COMPAT.md), "Measurements", and the
 release notes and both readmes say what the pack needs.
 
-## What ran last: 0.5.1 installed from Thunderstore (2026-12-08, on the PC)
+## What ran last: memory on a 16 GB machine (2026-12-08, evening, on the PC)
+
+**The first player report: 0.5.1 does not start on a 16 GB machine.** On a 16 GB Steam Machine (SteamOS) the game
+closed at the Online / LAN screen on every launch; the system's low-memory guard ended it. Measured here since
+(details and every number in [COMPAT.md](COMPAT.md), "A player's first launch on a 16 GB machine"):
+
+- **A player's first launch needs 19.2 GB** (the game's own memory), later ones 10.9 to 11.3 GB. On a cold cache
+  DiFFoZ's patcher lets LZMA bundles load unpacked and only queues their conversion, and LethalLevelLoader keeps
+  them loaded. No earlier run here saw this: the bundle cache in the game folder had been built on 2026-12-05.
+- **What the 11 GB is:** 1.4 GB of sounds unpacked at the menu (3.7 GB more unpack as they play, and stay), 206
+  copies of the main HDRP shader, and 2.2 million objects from the prefabs of every interior and moon. Generic
+  Interiors' Bunker alone is 29% of the prefab objects.
+- **Three mods tried in trial selections** (code read first, all clean): BaconMemory (sounds and shaders) took the
+  menu from 10.9 to 8.8 GB and growth per landing from 0.2 to 0.6 GB down to 0.04. MemoryJanitor with only its
+  texture setting halved video memory (7.1 to 3.5 GB). BundleSlimmer took the first launch from 19.2 to 10.5 GB,
+  after 259 s of converting with nothing on screen, and rewrites other mods' bundle files in place.
+- **Waiting for the owner:** whether these three go into the pack (0.5.2). Nothing in the lock has changed.
+- New in the tool: `boot-test --memory-every N` and `--first-launch`, `smoke-test --memory-report`. A report
+  draft for DiFFoZ's patcher is in [UPSTREAM.md](UPSTREAM.md).
+
+## Before that: 0.5.1 installed from Thunderstore (2026-12-08, on the PC)
 
 About 20 minutes after the upload the package was in Thunderstore's bulk index. r2modman 3.2.21, in a new
 profile, installed it from its Thunderstore link (`ror2mm://v1/install/thunderstore.io/TheShackDev/Lethal_Shack_Pack/0.5.1/`):
@@ -244,7 +264,10 @@ None of this blocks the launch. Each is a yes or a no whenever the owner likes.
 **Decided by the owner on 2026-12-06:** balancing and the multiplayer shakedown are the owner's own, done by
 playing, and are not steps of this plan. What the owner reports from play is fixed here when it comes in.
 
-1. **The next version**, when there is something to release (fixes from what players report).
+1. **The next version, 0.5.2: memory for 16 GB machines**, once the owner has said which of BaconMemory,
+   MemoryJanitor and BundleSlimmer go in (see "What ran last"). Then: their configs in `pack/config/`, the
+   README's system needs, a qualifying run, and a check on a 16 GB machine by the player who reported it.
+   Otherwise, when there is something to release (fixes from what players report).
    How the upload is made (for the next version):
    - **The account and the listing exist**: the team `TheShackDev`, the package `TheShackDev-Lethal_Shack_Pack`.
    - **The upload can be made from the PC.** The owner's Valheim project there has a publishing script that
