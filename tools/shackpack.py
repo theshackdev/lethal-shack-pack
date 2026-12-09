@@ -1412,6 +1412,10 @@ def _tidy_after_interrupted_run(restore_saves: bool = False, quiet: bool = False
         if (item.is_file() and item.name != "shackpack-profile.json" and target.is_file()
                 and target not in leftovers and target.read_bytes() == item.read_bytes()):
             leftovers.append(target)
+    if (game / BUNDLE_CACHE_STASH).is_dir():
+        if _game_pids():
+            raise Fail("the game is still running; close it first (or: shackpack.py cleanup --stop-game)")
+        _restore_bundle_cache(game)
     interrupted = bool(leftovers) or bool(_test_save_files(compat, SMOKE_SAVE))
     if not interrupted and not restore_saves:
         RUN_STATE.unlink(missing_ok=True)
@@ -1453,11 +1457,37 @@ def cmd_cleanup(args) -> int:
     return 0
 
 
+# The Faster Load AssetBundles patcher keeps a copy of every mod bundle it has converted to a format Unity reads
+# from disk, in the game folder. A player's first launch has none of it, and every LZMA bundle is then unpacked
+# into memory. A cold-cache run sets the copies aside and puts them back afterwards.
+BUNDLE_CACHE = Path("Cache") / "AssetBundles"
+BUNDLE_CACHE_STASH = ".shackpack-bundle-cache"
+
+
+def _bundle_cache(game: Path) -> tuple[int, int]:
+    """(bundles, bytes) in the patcher's cache."""
+    files = [p for p in (game / BUNDLE_CACHE).glob("*.assetbundle") if p.is_file()]
+    return len(files), sum(p.stat().st_size for p in files)
+
+
+def _restore_bundle_cache(game: Path) -> bool:
+    """Put back a cache set aside by a cold-cache run; what that run converted is dropped."""
+    stash = game / BUNDLE_CACHE_STASH
+    if not stash.is_dir():
+        return False
+    shutil.rmtree(game / BUNDLE_CACHE, ignore_errors=True)
+    (game / BUNDLE_CACHE).parent.mkdir(exist_ok=True)
+    stash.rename(game / BUNDLE_CACHE)
+    count, size = _bundle_cache(game)
+    print(f"Put the bundle cache back: {count} bundles, {size / 2**30:.1f} GB")
+    return True
+
+
 class GameRun:
     """Launch the game on the test profile; on exit close it and leave the machine as it was."""
 
-    def __init__(self, keep_open: bool = False, test_save: str | None = None):
-        self.keep_open, self.test_save = keep_open, test_save
+    def __init__(self, keep_open: bool = False, test_save: str | None = None, cold_cache: bool = False):
+        self.keep_open, self.test_save, self.cold_cache = keep_open, test_save, cold_cache
         self.log = BOOT_PROFILE / "BepInEx" / "LogOutput.log"
         self.added: list[Path] = []
         self.snapshot = None
@@ -1468,6 +1498,17 @@ class GameRun:
         if _game_pids():
             raise Fail("Lethal Company is already running; close it first")
         _tidy_after_interrupted_run(quiet=True)
+        if self.cold_cache:
+            if self.keep_open:
+                raise Fail("--first-launch cannot be combined with --keep-open: the cache is put back when the game closes")
+            if (self.game / BUNDLE_CACHE).is_dir():
+                (self.game / BUNDLE_CACHE).rename(self.game / BUNDLE_CACHE_STASH)
+            # BepInEx's own cache, and LethalLevelLoader's list of the scene bundles it has already read
+            # (scenebundles.txt), which it skips at later launches. Both are rebuilt by the run.
+            shutil.rmtree(BOOT_PROFILE / "BepInEx" / "cache", ignore_errors=True)
+            print("First launch: bundle cache set aside and the profile's BepInEx/cache emptied, as on a player's first start")
+        count, size = _bundle_cache(self.game)
+        print(f"Bundle cache before the run: {count} bundles, {size / 2**30:.1f} GB")
         preloader = BOOT_PROFILE / "BepInEx" / "core" / "BepInEx.Preloader.dll"
         if not preloader.is_file():
             raise Fail(f"no BepInEx preloader at {preloader}; run install first")
@@ -1512,11 +1553,34 @@ class GameRun:
         for path in self.added:
             path.unlink(missing_ok=True)
         _restore_saves(self.compat, self.snapshot, self.test_save)
+        count, size = _bundle_cache(self.game)
+        print(f"Bundle cache after the run: {count} bundles, {size / 2**30:.1f} GB")
+        if self.cold_cache:
+            _restore_bundle_cache(self.game)
         RUN_STATE.unlink(missing_ok=True)
 
 
 def _remove_smoke_plugin() -> None:
     shutil.rmtree(BOOT_PROFILE / "BepInEx" / "plugins" / SMOKE_FOLDER, ignore_errors=True)
+
+
+def _print_boot_memory(peak, at_menu, gone) -> None:
+    """The most memory the game held while it started, and what it held once the menu had settled. Each is
+    (seconds since launch, reading)."""
+    if peak is None:
+        return
+
+    def show(sample) -> str:
+        t, r = sample
+        return (f"{r['ram']:.1f} GB" + (f" + {r['swap']:.1f} GB in swap" if r["swap"] >= 0.05 else "")
+                + (f", video {r['video']:.1f} GB" if r["video"] is not None else "") + f" (at {t:.0f}s)")
+
+    print("Memory, read from outside the game:")
+    print(f"  most it held while starting:  {show(peak)}")
+    if at_menu:
+        print(f"  at the main menu, settled:    {show(at_menu)}")
+    if gone:
+        print(f"  last reading before it went:  {show(gone)}")
 
 
 def cmd_boot_test(args) -> int:
@@ -1529,12 +1593,25 @@ def cmd_boot_test(args) -> int:
     done_at = None            # when the chainloader finished
     menu_at = None            # when the main menu opened
     outcome = "timed out"
-    with GameRun(args.keep_open) as run:
+    peak = at_menu = last = None    # memory readings: (seconds since launch, reading)
+    printed = 0.0
+    with GameRun(args.keep_open, cold_cache=args.cold_cache) as run:
         log, started = run.log, run.started
         last_size, last_change = -1, started
         while time.time() - started < args.timeout:
             time.sleep(2)
             now = time.time()
+            reading = _game_memory()
+            if reading:
+                last = (now - started, reading)
+                if peak is None or reading["ram"] + reading["swap"] > peak[1]["ram"] + peak[1]["swap"]:
+                    peak = last
+                if args.memory_every and now - printed >= args.memory_every:
+                    printed = now
+                    print(f"  {now - started:4.0f}s  game {reading['ram']:5.1f} GB"
+                          + (f" + {reading['swap']:.1f} in swap" if reading["swap"] >= 0.05 else "")
+                          + (f", machine has {reading['free']:.1f} left" if reading["free"] is not None else "")
+                          + f", bundle cache {_bundle_cache(run.game)[0]}")
             if log.is_file():
                 size = log.stat().st_size
                 if size != last_size:
@@ -1555,6 +1632,7 @@ def cmd_boot_test(args) -> int:
             quiet = now - last_change >= args.settle
             if menu_at and now - menu_at >= args.menu_wait and quiet:
                 outcome = AT_MENU
+                at_menu = last
                 break
             if done_at and not menu_at and quiet:
                 if not expect_menu and now - done_at >= args.menu_wait:
@@ -1564,6 +1642,7 @@ def cmd_boot_test(args) -> int:
                     outcome = NO_MENU
                     break
         print(f"Boot outcome: {outcome} ({run.elapsed():.0f}s)")
+    _print_boot_memory(peak, at_menu, last if outcome == "game exited by itself" else None)
     if not log.is_file():
         print("No BepInEx log was written: the loader did not start (DLL override or launch arguments).")
         return 1
@@ -1622,6 +1701,7 @@ def _arm_smoke(args) -> None:
                 "Photos": "true" if args.photos else "false",
                 "Furnish": "true" if args.furnish else "false",
                 "AllEntrances": "true" if args.all_entrances else "false",
+                "MemoryReport": "true" if args.memory_report else "false",
                 "QuitWhenDone": "true"},
         "Timing": {"SurfaceSeconds": str(args.surface), "LandTimeout": str(args.land_timeout)},
     }
@@ -1781,6 +1861,15 @@ def cmd_smoke_test(args) -> int:
     args.no_helpers = True        # ShackSmoke gets past the launch screen itself
     if not args.no_install:
         install_profile(_boot_packages(args), BOOT_PROFILE, args.fresh_config)
+    else:
+        # A boot test before may have left its helpers in the profile. SkipLaunchMode picks Online at the
+        # launch screen, and the smoke test then rightly refuses to host.
+        for hid in _helper_ids(load_modlist()[0]):
+            for route in ("plugins", "patchers"):
+                folder = BOOT_PROFILE / "BepInEx" / route / hid
+                if folder.is_dir():
+                    shutil.rmtree(folder)
+                    print(f"Took the boot helper {hid} out of the test profile")
     _arm_smoke(args)
     report_path = BOOT_PROFILE / "BepInEx" / "ShackSmoke.report.json"
     print(f"Plan: moons [{', '.join(args.moons)}]"
@@ -1919,6 +2008,11 @@ def main(argv=None) -> int:
                    help="seconds to wait for the main menu after mods finish loading")
     p.add_argument("--settle", type=int, default=15, help="seconds of log silence that count as settled")
     p.add_argument("--max", type=int, default=25, help="error groups to print")
+    p.add_argument("--first-launch", dest="cold_cache", action="store_true",
+                   help="start as a player's first launch: the bundle cache set aside (put back afterwards) and the "
+                        "profile's BepInEx/cache emptied")
+    p.add_argument("--memory-every", type=int, default=0, metavar="SECONDS",
+                   help="print the game's memory this often while it starts")
     p.set_defaults(fn=cmd_boot_test)
 
     p = sub.add_parser("smoke-test", help="play a scripted test in the game: host, land on moons, go inside, take off")
@@ -1934,6 +2028,8 @@ def main(argv=None) -> int:
                    help="with --enemies NAME NAME: keep each one alive until the last has had its turn, so they meet")
     p.add_argument("--furnish", action="store_true",
                    help="before the first landing, buy every ship unlockable (furniture, upgrades, suits) and record errors per item")
+    p.add_argument("--memory-report", action="store_true",
+                   help="log what Unity holds by kind of object, and the biggest objects and bundles (menu, orbit, end)")
     p.add_argument("--photos", nargs="?", const="latest", metavar="NAME",
                    help="after every landing, save pictures of the ship and its surroundings to dist/photos/NAME")
     p.add_argument("--no-facility", action="store_true", help="do not walk through the main entrance")

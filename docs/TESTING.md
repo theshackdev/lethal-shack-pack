@@ -45,6 +45,26 @@ Warnings do not fail the scan, but they are printed in full. Read them once per 
 matter in `docs/COMPAT.md`. Harmless, understood errors go in `pack/log-allowlist.txt` with a comment saying why.
 Everything else gets fixed, or the mod goes back to the test tier.
 
+### Measuring memory, and a player's first launch
+
+```
+python3 -u tools/shackpack.py boot-test --memory-every 10                  # memory every 10 s while it starts
+python3 -u tools/shackpack.py boot-test --first-launch --memory-every 10   # as on a player's very first start
+python3 -u tools/shackpack.py smoke-test --moons Polarus --memory-report   # what Unity holds, by kind of object
+```
+
+Every boot test now prints the most memory the game held while it started and what it held once the menu had
+settled. `--first-launch` sets aside the bundle cache that DiFFoZ's patcher keeps in `<game>/Cache/AssetBundles`
+(put back when the game closes, or by `cleanup` after a run that was cut off) and empties the profile's
+`BepInEx/cache`, where LethalLevelLoader keeps the list of scene bundles it may skip. Give it `--timeout 1800` and
+`--menu-timeout 900`: a cold start is slow. A mod that works in the preloader before the log opens (BundleSlimmer)
+also needs `--start-timeout 2400`, or the test stops the game while it converts.
+
+`--memory-report` makes the test plugin log, at the main menu, in orbit and after the last landing, Unity's own
+figures: objects by kind and by count, the biggest objects and prefabs, sounds by load type (with the size their
+samples take unpacked), and shader copies. A release build reports nothing for sounds, shaders and bundles per
+object, which is why sounds are sized from their sample counts.
+
 ### Checking the file players install
 
 Before a release, also test the real install path once:

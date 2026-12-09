@@ -168,6 +168,7 @@ internal sealed class SmokeRunner : MonoBehaviour
         if (aborted) yield break;
         yield return WaitForMainMenu();
         if (aborted) yield break;
+        ReportMemory("main-menu");
         yield return HostLobby();
         if (aborted) yield break;
 
@@ -176,6 +177,7 @@ internal sealed class SmokeRunner : MonoBehaviour
         End(step, true, $"{report.census.levels} levels, {report.census.enemyTypes} enemy types, {report.census.items} items, " +
                         $"{report.census.unlockables} unlockables, {report.census.buyableVehicles} vehicles, " +
                         $"{report.census.inventorySlots} inventory slots");
+        ReportMemory("orbit");
 
         yield return DestroyPocketedItems();
         if (cfg.Furnish.Value)
@@ -196,7 +198,76 @@ internal sealed class SmokeRunner : MonoBehaviour
             End(Begin("enemies-left"), false, $"{enemyQueue.Count} of {enemyTypesTotal} enemy types were never tried: the days ran out. " +
                                               "Land on more moons. Not tried: " + string.Join(", ", enemyQueue.Take(12).Select(t => t.enemyName)));
         }
+        ReportMemory("after-landings");
         yield return LeaveLobby();
+    }
+
+    /// <summary>
+    /// What Unity holds, read from inside the game: every object it knows of, summed by kind, then the biggest
+    /// single objects and the biggest loaded asset bundles (a bundle loaded from an LZMA file holds the whole
+    /// file unpacked). Unity's figure for each object, so it is a guide to where memory goes, not an exact total.
+    /// </summary>
+    private void ReportMemory(string where)
+    {
+        if (!cfg.MemoryReport.Value) return;
+        var started = Time.realtimeSinceStartup;
+        var byType = new Dictionary<string, (int count, long bytes)>();
+        var biggest = new List<(long bytes, string type, string name)>();
+        var all = Resources.FindObjectsOfTypeAll<Object>();
+        foreach (var o in all)
+        {
+            if (o == null) continue;
+            var size = UnityEngine.Profiling.Profiler.GetRuntimeMemorySizeLong(o);
+            var type = o.GetType().Name;
+            byType.TryGetValue(type, out var sum);
+            byType[type] = (sum.count + 1, sum.bytes + size);
+            if (size >= 2L << 20 && !(o is AssetBundle)) biggest.Add((size, type, o.name));
+        }
+        float Mb(long b) => b / 1048576f;
+        log.LogInfo($"MEMORY {where}: {all.Length} objects, {Mb(byType.Values.Sum(v => v.bytes)):F0} MB summed; " +
+                    $"allocated {Mb(UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong()):F0} MB, " +
+                    $"reserved {Mb(UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong()):F0} MB, " +
+                    $"scripts {Mb(UnityEngine.Profiling.Profiler.GetMonoUsedSizeLong()):F0} MB, " +
+                    $"graphics driver {Mb(UnityEngine.Profiling.Profiler.GetAllocatedMemoryForGraphicsDriver()):F0} MB");
+        foreach (var kv in byType.OrderByDescending(kv => kv.Value.bytes).Take(12))
+            log.LogInfo($"MEMORY {where} kind {kv.Key}: {kv.Value.count} objects, {Mb(kv.Value.bytes):F0} MB");
+        // A release build reports little or nothing for some kinds (sounds, shaders, bundles), so the counts matter too.
+        foreach (var kv in byType.OrderByDescending(kv => kv.Value.count).Take(30))
+            log.LogInfo($"MEMORY {where} count {kv.Key}: {kv.Value.count} objects, {Mb(kv.Value.bytes):F0} MB");
+
+        // Sounds: one set to Decompress On Load holds its whole length as 16-bit samples once loaded.
+        var clips = all.OfType<AudioClip>().Where(c => c != null).ToList();
+        long Pcm(AudioClip c) => (long)c.samples * c.channels * 2;
+        foreach (var g in clips.GroupBy(c => (c.loadType, c.loadState)).OrderByDescending(g => g.Sum(Pcm)))
+            log.LogInfo($"MEMORY {where} sounds {g.Key.loadType} {g.Key.loadState}: {g.Count()} clips, " +
+                        $"{Mb(g.Sum(Pcm)):F0} MB as 16-bit samples, {Mb(g.Sum(c => UnityEngine.Profiling.Profiler.GetRuntimeMemorySizeLong(c))):F0} MB by Unity's count");
+        foreach (var c in clips.Where(c => c.loadType == AudioClipLoadType.DecompressOnLoad && c.loadState == AudioDataLoadState.Loaded)
+                     .OrderByDescending(Pcm).Take(30))
+            log.LogInfo($"MEMORY {where} sound {Mb(Pcm(c)):F1} MB '{c.name}' {c.length:F0}s {c.channels}ch {c.frequency}Hz");
+
+        // Prefabs: objects loaded from bundles but not placed in any scene (interior tiles, items, enemies). The
+        // biggest hierarchies say which content holds the most objects.
+        var roots = all.OfType<GameObject>().Where(g => g != null && g.transform.parent == null && !g.scene.IsValid()).ToList();
+        var sizes = roots.Select(g => (count: g.GetComponentsInChildren<Transform>(true).Length, name: g.name)).ToList();
+        log.LogInfo($"MEMORY {where} prefabs: {roots.Count} prefab roots holding {sizes.Sum(r => r.count)} objects");
+        foreach (var r in sizes.OrderByDescending(r => r.count).Take(40))
+            log.LogInfo($"MEMORY {where} prefab {r.count} objects '{r.name}'");
+
+        // Shaders: every mod bundle brings its own copy of the shaders it uses.
+        var shaders = all.OfType<Shader>().Where(sh => sh != null).ToList();
+        log.LogInfo($"MEMORY {where} shaders: {shaders.Count} objects, {shaders.Select(sh => sh.name).Distinct().Count()} distinct names, " +
+                    $"maximumChunksOverride {Shader.maximumChunksOverride}");
+        foreach (var g in shaders.GroupBy(sh => sh.name).OrderByDescending(g => g.Count()).Take(15))
+            log.LogInfo($"MEMORY {where} shader x{g.Count()} '{g.Key}'");
+        foreach (var b in biggest.OrderByDescending(b => b.bytes).Take(80))
+            log.LogInfo($"MEMORY {where} object {Mb(b.bytes):F1} MB {b.type} '{b.name}'");
+        var bundles = AssetBundle.GetAllLoadedAssetBundles()
+            .Select(b => (bytes: UnityEngine.Profiling.Profiler.GetRuntimeMemorySizeLong(b), name: b.name))
+            .OrderByDescending(b => b.bytes).ToList();
+        log.LogInfo($"MEMORY {where} bundles: {bundles.Count} loaded, {Mb(bundles.Sum(b => b.bytes)):F0} MB held by the bundles themselves");
+        foreach (var b in bundles.Take(40))
+            log.LogInfo($"MEMORY {where} bundle {Mb(b.bytes):F1} MB '{b.name}'");
+        log.LogInfo($"MEMORY {where} took {Time.realtimeSinceStartup - started:F1}s");
     }
 
     /// <summary>Back to the main menu the way the pause menu's Quit button does it, so mods get to save.</summary>

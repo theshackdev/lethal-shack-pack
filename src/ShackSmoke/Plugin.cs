@@ -58,6 +58,7 @@ internal sealed class SmokeSettings
     public readonly ConfigEntry<float> StepTimeout;
     public readonly ConfigEntry<float> LandTimeout;
     public readonly ConfigEntry<bool> QuitWhenDone;
+    public readonly ConfigEntry<bool> MemoryReport;
 
     public SmokeSettings(ConfigFile config)
     {
@@ -93,6 +94,8 @@ internal sealed class SmokeSettings
         StepTimeout = config.Bind("Timing", "StepTimeout", 240f, "Give up on a menu, hosting or routing step after this many seconds.");
         LandTimeout = config.Bind("Timing", "LandTimeout", 420f, "Give up on a landing or a take-off after this many seconds.");
         QuitWhenDone = config.Bind("Run", "QuitWhenDone", true, "Close the game when the run ends, whether it passed or failed.");
+        MemoryReport = config.Bind("Run", "MemoryReport", false,
+            "Log what Unity holds, by kind of object, and the biggest objects and asset bundles: at the main menu, in orbit, and after the last landing. Takes a few seconds each time.");
     }
 
     public static bool IsPlayerSave(string name)

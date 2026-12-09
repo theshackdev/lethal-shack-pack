@@ -781,3 +781,45 @@ the log took 2,201 of these lines in 32 seconds.
 Suggested fix: leave the Lurker unregistered until it is finished, or give it an empty first state so that it
 stands still without throwing.
 
+
+---
+
+## BepInEx Faster Load AssetBundles Patcher: on a first launch, LZMA bundles load unpacked while their conversion is only queued
+
+- **Status:** not filed
+- **Where:** https://github.com/DiFFoZ/BepInExFasterLoadAssetBundles/issues (searched on 2026-12-08: 19 issues,
+  none about the first launch or memory; #8 is about missing bundles)
+- **Versions:** BepInEx Faster Load AssetBundles Patcher 1.2.0, LethalLevelLoader 1.7.13, BepInExPack 5.4.2305,
+  Lethal Company v81, Proton on Linux.
+
+**Title:** First launch of a large pack needs ~19 GB: bundles without a cached copy load as LZMA and the recompress is only queued
+
+**Text:**
+
+In a pack of 223 mods with 364 bundle files (5.6 GB on disk, 13.5 GB unpacked, 360 of them LZMA), the first
+launch is the one that needs the most memory by far. For every bundle loaded through `LoadFromFileAsync` with no
+cached copy yet, the patcher logs `Queued recompress of ...` and lets the original load, so Unity unpacks the whole
+LZMA bundle into memory. LethalLevelLoader queues all of its 196 `.lethalbundle` files at once and keeps most of
+them loaded, so that memory stays for the session.
+
+Measured on one PC (62 GB, so nothing ran short), reading the game's memory from outside:
+
+| Start | Most while starting | At the main menu |
+|---|---|---|
+| Empty `Cache/AssetBundles` | 19.2 GB | 19.0 GB |
+| Cache built (472 bundles) | 11.1 GB | 10.9 GB |
+
+On a player's 16 GB machine (SteamOS, fixed swap) the system's low-memory guard ended the game during that first
+load every time. The queue had converted 10 of about 250 bundles after two attempts, so the cache never gets the
+chance to build. On the PC, once the main menu was up and idle, the queue converted 345 bundles in about four
+minutes.
+
+Would you consider converting before loading when there is no cached copy: wait for that bundle's conversion,
+then load the LZ4 copy (as 0.4.0's "switching to main thread when decompress the bundle" did), behind a setting if
+it slows the first start too much? Converting every bundle under `BepInEx/plugins` in the preloader, with a few
+threads, before the chainloader starts, would do the same. As a data point, another patcher that does this (in
+place, in the plugins folder) brought the same first launch to 10.5 GB, after 259 s of conversion on three threads.
+
+A smaller thing seen on the way: the conversion is skipped when the drive has less than 10 GB free
+(`Ignoring request of decompressing...`), and on a first launch that is when it is needed most. A lower limit,
+or one based on the bundle's unpacked size, would help players on full drives.

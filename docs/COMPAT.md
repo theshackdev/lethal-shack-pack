@@ -346,3 +346,63 @@ Per landing after the first: 0.04 GB without the moons layer, on the game's own 
 on modded moons, of which Unity's own count explains about 0.05 GB. One landing alone added 4.9 GB (Celestria). The
 steepest of the qualifying sittings (22.4 GB) was the one in which Brutal Company's Hell event had left every later
 facility 1.8 times its size; the pack's settings no longer allow that.
+
+### A player's first launch on a 16 GB machine (2026-12-08)
+
+The first outside report on 0.5.1: on a 16 GB Steam Machine (SteamOS, Proton, an 8 GB AMD card) the game closed at
+the Online / LAN screen on every launch. The system log showed the low-memory guard (`earlyoom`) ending it with
+about 10.7 GB in memory and 6.2 GB in swap, swap full. No mod error. The player's report measured the cause in the
+bundles: 364 bundle files, 5.6 GB on disk and 13.5 GB unpacked, 360 of them LZMA, which Unity unpacks whole into
+memory when it opens one. The moons layer holds 11.8 GB of the unpacked 13.5.
+
+Measured on the PC with `boot-test --memory-every` and `--first-launch` (new on that day), in GB:
+
+| Start | Most while starting | At the main menu | Video memory |
+|---|---|---|---|
+| First launch: no bundle cache, no LethalLevelLoader scene list (`--first-launch`) | 19.2 | 19.0 | 7.2 |
+| Bundle cache built, scene list not yet written | 11.5 | 11.3 | 7.1 |
+| Bundle cache built and scene list written (a player's usual start) | 11.1 | 10.9 | 7.1 |
+
+- **Why the first launch is the worst.** DiFFoZ's Faster Load AssetBundles patcher converts each LZMA bundle to
+  LZ4 in `<game>/Cache/AssetBundles`, but on a cold cache it lets the original load (unpacked in memory) and only
+  queues the conversion ("Queued recompress"). LethalLevelLoader queues all 196 `.lethalbundle` files at once and
+  keeps most of them loaded, so the unpacked data stays for the whole session. On the PC the patcher needed about
+  4 minutes at the main menu to convert 345 bundles; the player's game never lived that long. It also skips
+  conversion when the drive has less than 10 GB free.
+- **LethalLevelLoader's scene list** (`BepInEx/cache/scenebundles.txt`) lets later launches skip the 86 scene
+  bundles. Each entry holds the bundle file's modified time, so the file cannot be shipped with the pack. The
+  test profile never had one before this day, because every install rebuilds the profile. It saves 0.4 GB.
+- **What the 11 GB is**, from the smoke test's new `--memory-report` (Unity's own figures in a release build):
+  Unity's allocator holds 8.1 to 8.5 GB. Of what can be sized per object, meshes are 0.5 GB and textures 0.2 GB.
+  2,603 sounds set to Decompress On Load sit unpacked at the main menu, 1.4 GB of samples, and 5,089 more (3.7 GB)
+  unpack the first time they play and stay. There are 2.2 million objects (575,000 game objects, 320,000 mesh
+  renderers, 87,000 mesh colliders, 15,000 lights): the prefabs of every interior and moon, all loaded at start.
+  The main HDRP shader is there in 206 copies, one from every bundle that brings its own.
+
+Candidate fixes, with what each did here:
+
+| Mod | What it does | Measured on the PC |
+|---|---|---|
+| Slayerrr45-MemoryJanitor 1.3.0 | Half-resolution textures (Unity's mipmap limit), frees idle unpacked sounds, cleans up in orbit. Code read: memory only, no files written, no network. | Video memory 7.1 → 3.5 GB at the menu and 8.0 → 4.4 GB after a landing. The game's own memory the same (11.2 GB at the menu). Its sound sweep freed about 80 MB: it skips sounds flagged to preload, which most are. |
+| baconya-BaconMemory 1.1.0 | Long sounds stay compressed, short ones load when first played, the game's own sounds are freed until played, mods' shaders keep at most two chunks unpacked. Works from copies in `BepInEx/cache/BaconMemory`; mod files are not changed. Code read: clean. | First start: 10.3 GB at the menu (shaders and the game's own sounds). It then copied 213 bundles in the background (7.7 GB of disk). Second start: 8.8 GB at the menu, against 10.9; it reports 673 long sounds kept compressed (2.9 GB that no longer builds up as they play) and 1,950 short ones loading when first played. |
+| Slayerrr45-BundleSlimmer 1.1.0 | Before the game starts, rewrites every LZMA bundle in `BepInEx/plugins` as LZ4, in place, and switches Decompress On Load sounds to compressed. Code read: clean, but it changes other mods' files, the first start waits minutes, and a kill between its delete and rename loses that bundle. | With `FixAudio = false` and `Threads = 3` (a six-core machine's default), next to the other two, on a first launch: it rewrote 320 of 323 bundles in 259 s before the game began loading (5.8 GB → 8.3 GB on disk), then the game held at most 10.5 GB and 10.3 GB at the menu, against 19.2 and 19.0. The window shows nothing for those minutes; the first try of this run was cut off by the boot test's own 150 s wait for the log. |
+
+Both together (BaconMemory, and MemoryJanitor with only its texture setting on: `UnloadIdleDecompressedAudio` and
+`UnloadUnusedAssets` off, since BaconMemory and LethalSponge already do those), smoke test on Polarus and Rend
+against the same test without them, in GB:
+
+| | Without | With both |
+|---|---|---|
+| Main menu | 11.2 | 8.8 |
+| In orbit | 11.8 | 9.4 |
+| After the first landing | 12.4 | 9.8 |
+| Each landing after the first | 0.2 to 0.6 | 0.04 |
+| Video memory, menu / after landing | 7.1 / 8.0 | 3.5 / 4.3 |
+| Unity's allocator at the menu | 8.3 | 6.1 |
+
+The log scan found no new errors (0, with 48 allowlisted). Neither changes the first launch: the copies only exist
+from the second start.
+
+The biggest prefabs at the menu, by objects in their hierarchy: Generic Interiors' Bunker, `BunkerArmory` 106,216 and
+`BunkerSlopeFancy` 48,469; with its checkpoint and storage rooms at least 164,000, 29% of the 573,000 objects in
+all prefabs. Nothing else comes near: the next is 15,306 (`StRoom3`).
