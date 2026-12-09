@@ -40,6 +40,7 @@ PACK = ROOT / "pack"
 MODLIST = PACK / "modlist.toml"
 LOCK = PACK / "modlist.lock.json"
 CONFIG_DIR = PACK / "config"
+PLUGIN_FILES_DIR = PACK / "plugins"   # files the pack itself puts under BepInEx/plugins (the menu logo)
 ALLOWLIST = PACK / "log-allowlist.txt"
 ACCEPTED_FAULTS = PACK / "accepted-faults.txt"
 SWEEP_SKIP = PACK / "sweep-skip.txt"
@@ -507,11 +508,29 @@ def _zip_add(zf: zipfile.ZipFile, arcname: str, data: bytes) -> None:
     zf.writestr(info, data)
 
 
-def _config_files() -> list[tuple[str, Path]]:
-    if not CONFIG_DIR.is_dir():
+def _pack_files(folder: Path) -> list[tuple[str, Path]]:
+    if not folder.is_dir():
         return []
-    files = [p for p in sorted(CONFIG_DIR.rglob("*")) if p.is_file() and p.name != ".gitkeep"]
-    return [(p.relative_to(CONFIG_DIR).as_posix(), p) for p in files]
+    files = [p for p in sorted(folder.rglob("*")) if p.is_file() and p.name != ".gitkeep"]
+    return [(p.relative_to(folder).as_posix(), p) for p in files]
+
+
+def _config_files() -> list[tuple[str, Path]]:
+    return _pack_files(CONFIG_DIR)
+
+
+def _plugin_files() -> list[tuple[str, Path]]:
+    """The pack's own files for BepInEx/plugins: no code, only what a mod reads from there.
+
+    Emblem finds its pictures in any folder named Emblem under BepInEx/plugins, so the logo works
+    both where an r2modman profile import puts it (BepInEx/plugins/Emblem/...) and where a mod
+    manager installs the Thunderstore package (BepInEx/plugins/<Team-Name>/Emblem/...).
+    """
+    files = _pack_files(PLUGIN_FILES_DIR)
+    code = [rel for rel, _ in files if rel.lower().endswith((".dll", ".exe"))]
+    if code:
+        raise Fail("pack/plugins holds code, which the pack does not ship: " + ", ".join(code))
+    return files
 
 
 def _packages_for(args) -> tuple[dict, list[dict], bool]:
@@ -572,13 +591,15 @@ def cmd_export(args) -> int:
                   f"      minor: {minor}", f"      patch: {patch}", "    enabled: true"]
     DIST.mkdir(exist_ok=True)
     out = DIST / f"{pack['name']}-{pack['version']}{'-trial' if trial else ''}.r2z"
-    configs = _config_files()
+    configs, extras = _config_files(), _plugin_files()
     with zipfile.ZipFile(out, "w") as zf:
         _zip_add(zf, "export.r2x", ("\n".join(lines) + "\n").encode())
         for rel, path in configs:
             _zip_add(zf, f"config/{rel}", path.read_bytes())
+        for rel, path in extras:   # r2modman extracts these relative to the profile folder
+            _zip_add(zf, f"BepInEx/plugins/{rel}", path.read_bytes())
     print(f"Wrote {out.relative_to(ROOT)}: profile \"{profile}\", {len(packages)} packages, "
-          f"{len(configs)} config file(s).")
+          f"{len(configs)} config file(s), {len(extras)} other file(s).")
     print("Import it in r2modman: Profiles -> Import / Update -> From file.")
     return 0
 
@@ -616,7 +637,7 @@ def cmd_build(args) -> int:
     }
     DIST.mkdir(exist_ok=True)
     out = DIST / f"{pack['team']}-{pack['name']}-{pack['version']}.zip"
-    configs = _config_files()
+    configs, extras = _config_files(), _plugin_files()
     with zipfile.ZipFile(out, "w") as zf:
         _zip_add(zf, "manifest.json", (json.dumps(manifest, indent=2) + "\n").encode())
         _zip_add(zf, "icon.png", icon.read_bytes())
@@ -624,7 +645,10 @@ def cmd_build(args) -> int:
         _zip_add(zf, "CHANGELOG.md", (ROOT / "CHANGELOG.md").read_bytes())
         for rel, path in configs:
             _zip_add(zf, f"config/{rel}", path.read_bytes())
-    print(f"Wrote {out.relative_to(ROOT)}: {len(packages)} dependencies, {len(configs)} config file(s).")
+        for rel, path in extras:   # a mod manager puts these into BepInEx/plugins/<Team-Name>/
+            _zip_add(zf, f"plugins/{rel}", path.read_bytes())
+    print(f"Wrote {out.relative_to(ROOT)}: {len(packages)} dependencies, {len(configs)} config file(s), "
+          f"{len(extras)} other file(s).")
     return 0
 
 
@@ -1063,6 +1087,10 @@ def install_profile(packages: list[dict], profile: Path, fresh_config: bool) -> 
         shutil.rmtree(saved)
     for rel, path in _config_files():   # the pack's tuned configs always win
         target = config_dir / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(path, target)
+    for rel, path in _plugin_files():   # where an r2modman import of the .r2z puts them
+        target = profile / "BepInEx" / "plugins" / rel
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(path, target)
     (profile / "shackpack-profile.json").write_text(json.dumps(

@@ -282,6 +282,7 @@
     "Ccode_lang-SirenHead",
     "Crafty-LunarConfig",
     "CutyIMoDo-ShipBoundaryFix",
+    "Darkbrewery-Emblem",
     "Davesco-ClickableTerminal",
     "Davesco-CorrectControllerIcon",
     "Dev1A3-BetterVehicleControls",
@@ -614,6 +615,15 @@
    "layer": "ship",
    "tier": "use",
    "size": 11260,
+   "required_by": []
+  },
+  {
+   "id": "Darkbrewery-Emblem",
+   "version": "1.6.4",
+   "direct": true,
+   "layer": "foundation",
+   "tier": "use",
+   "size": 6939193,
    "required_by": []
   },
   {

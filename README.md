@@ -45,6 +45,7 @@ same build. A Thunderstore listing will follow at v1.0.
 | `pack/modlist.toml` | Source of truth: every mod, grouped into layers, with notes on why it is in or on trial |
 | `pack/modlist.lock.json` | Generated: exact versions and the full dependency closure |
 | `pack/config/` | Only the config files we deliberately tuned |
+| `pack/plugins/` | The pack's own files for `BepInEx/plugins`: the main menu logo, which Emblem shows. No code |
 | `docs/MODLIST.md` | Generated, human-readable mod list |
 | `docs/COMPAT.md` | Known conflicts and how each is handled |
 | `docs/TESTING.md` | Boot, solo and multiplayer checklists |
@@ -83,5 +84,5 @@ directed and tested by The Shack Dev. In line with the Lethal Company modding co
 ## Credits and licence
 
 Every mod in the pack belongs to its author; see [docs/MODLIST.md](docs/MODLIST.md) for links. This repository's
-code and configuration are MIT licensed ([LICENSE](LICENSE)). The cover art in `assets/` is © The Shack Dev, all
-rights reserved. Not affiliated with Zeekerss or Lethal Company.
+code and configuration are MIT licensed ([LICENSE](LICENSE)). The cover art in `assets/` and the logo in
+`pack/plugins/Emblem/` are © The Shack Dev, all rights reserved. Not affiliated with Zeekerss or Lethal Company.

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **The pack's own logo on the main menu**, where MoreCompany's used to be. Emblem shows it; Emblem's own menu
+  background is switched off, so the rest of the menu looks as before.
+
 ## 0.5.0 — 2026-12-07
 
 Everything that was still to come, in one release.

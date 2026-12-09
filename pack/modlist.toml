@@ -63,6 +63,8 @@ mods = [
   { id = "notnotnotswipez-MoreCompany", note = "Raises the lobby size past 4." },
   "mattymatty-LobbyControl",
   { id = "mattymatty-AdditionalNetworking", note = "Keeps inventory and held-item state in sync in large lobbies." },
+  # The pack's own face
+  { id = "Darkbrewery-Emblem", note = "Puts the pack's logo on the main menu in place of MoreCompany's. The picture is in pack/plugins, the setting in pack/config; its own menu background is switched off.", ack = "Only swaps the main menu's logo picture. Checked on v81 by a boot with the whole pack." },
 ]
 
 # ----------------------------------------------------------------------------------------------
