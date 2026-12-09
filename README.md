@@ -6,9 +6,10 @@ A chaotic, kitchen-sink **Lethal Company** modpack for big lobbies (9+ players),
 gambling, dozens of new enemies, a bigger ship, around 100 moons, new vehicles, expanded inventory and the
 Yippee bug. Chaotic, but tuned so a decent crew can still make quota.
 
-> **Status: pre-release 0.5.0.** Every layer is in: the foundation (loader, libraries, performance, big lobbies),
-> inventory, terminal and social, the large ship, the casino, enemies, vehicles, the chaos layer, and 104 moons
-> with their interiors and weather. It is a heavy pack: read "What it needs" below before installing.
+> **Status: 0.5.1, on Thunderstore.** Every layer is in: the foundation (loader, libraries, performance, big
+> lobbies), inventory, terminal and social, the large ship, the casino, enemies, vehicles, the chaos layer, and
+> 104 moons with their interiors and weather. Versions stay below 1.0 while players report what is wrong and it
+> gets fixed. It is a heavy pack: read "What it needs" below before installing.
 > [CHANGELOG.md](CHANGELOG.md) says what each release was tested with and what was not,
 > [docs/STATUS.md](docs/STATUS.md) where the work stands and [docs/MODLIST.md](docs/MODLIST.md) what is in the
 > pack. Targets game version **v81**.
@@ -23,10 +24,16 @@ The first start takes several minutes at the main menu while the moons are unpac
 
 ## Install
 
-1. Install [r2modman](https://thunderstore.io/c/lethal-company/p/ebkr/r2modman/) and select Lethal Company.
-2. Download the latest `.r2z` file from this repo's Releases page.
-3. In r2modman: **Profiles → Import / Update → From file**, pick the `.r2z`.
-4. Press **Start modded**.
+The pack is on Thunderstore:
+[TheShackDev / Lethal_Shack_Pack](https://thunderstore.io/c/lethal-company/p/TheShackDev/Lethal_Shack_Pack/).
+
+1. Install a mod manager, for example [r2modman](https://thunderstore.io/c/lethal-company/p/ebkr/r2modman/),
+   and select Lethal Company.
+2. Make a new profile, search for **Lethal Shack Pack** and install it. The manager installs every mod with it.
+3. Press **Start modded**.
+
+Older test builds (0.1.0 to 0.5.0) were posted on this repository's Releases page; new versions are only on
+Thunderstore.
 
 Linux: r2modman normally sets up Proton for you. If the game starts without mods, set the game's
 Steam launch options to
@@ -36,7 +43,7 @@ WINEDLLOVERRIDES="winhttp=n,b" %command%
 ```
 
 **Do not update mods individually.** Versions are pinned and tested together; everyone in the lobby needs the
-same build. A Thunderstore listing will follow at v1.0.
+same version of the pack.
 
 ## How the pack is built
 

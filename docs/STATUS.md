@@ -1,23 +1,25 @@
 # Status
 
-Last rewritten 2026-12-08, on the Linux PC, after the menu logo went in. This page is the handoff between sessions
+Last rewritten 2026-12-08, on the Linux PC, with 0.5.1 ready for Thunderstore. This page is the handoff between sessions
 and between machines: rewrite it at the end of every session. How to work is in [CLAUDE.md](../CLAUDE.md); a
 machine that has not run the tests yet starts with [SETUP.md](SETUP.md).
 
 ## Where things stand
 
-**Pack 0.5.0 is out as a GitHub pre-release: every layer, moons included.** Nothing is on Thunderstore.
+**0.5.1 is ready for Thunderstore and waits for the owner's go-ahead to upload** ("Next steps", point 1).
+It is 0.5.0, the last GitHub pre-release, plus the menu logo. Nothing is on Thunderstore yet.
 
 **No 1.0 yet** (the owner, 2026-12-08): "release this first version of the pack, get some feedback from some
 people", fix what they find, and only then 1.0. Until then the versions go on in the 0.x scheme. Do not propose
 v1.0.0 as the next step again.
 
-**On `main` since 0.5.0, not released yet: the pack's own logo on the main menu**, where MoreCompany's was
-(the owner's request, 2026-12-08, with the owner's own art). Emblem shows it; it is in the lock (222
-packages). The next 0.x release carries it; its number is not chosen yet.
+**The pack's own logo on the main menu**, where MoreCompany's was (the owner's request, 2026-12-08, with the
+owner's own art). Emblem shows it; it is in the lock (222 packages). It is what 0.5.1 adds.
 
-**Thunderstore only, from the next release on** (the owner, 2026-12-08): no more copies on GitHub's Releases
-page; players are sent to Thunderstore. Before that the owner asked for a security audit of the pack and of the
+**Thunderstore only, from 0.5.1 on** (the owner, 2026-12-08): no more copies on GitHub's Releases page;
+players are sent to Thunderstore. The release workflow now only checks a version tag (it matches the pack's
+version, the changelog has its section, the package builds) and publishes nothing; both readmes point to
+Thunderstore. Before that the owner asked for a security audit of the pack and of the
 GitHub repository. Both were made on 2026-12-08: the mods' part is in [COMPAT.md](COMPAT.md), "Security audit of
 the mods"; the repository (every file and commit in its history, the releases, the settings) holds no secret
 and no personal detail. The upload still waits for the owner's go-ahead at that time.
@@ -33,7 +35,7 @@ Four decisions of the owner on 2026-12-07 shaped 0.5.0, the last one after the r
   hazards inside the enlarged ship's bounds.
 - **The Hell event stays on** ("Leave it on"), although it can spawn an unfinished enemy ("Known in 0.5.0").
 
-Released, all as GitHub pre-releases:
+Released on GitHub as pre-releases, before the pack moved to Thunderstore:
 
 | Tag | What it added |
 |---|---|
@@ -87,7 +89,16 @@ The game's own objects do not pile up (LethalSponge's count; Unity's own figure 
 Windows grows the same way is not known. The numbers are in [COMPAT.md](COMPAT.md), "Measurements", and the
 release notes and both readmes say what the pack needs.
 
-## What ran last: the security audit (2026-12-08, on the PC)
+## What ran last: the qualifying run of 0.5.1 (2026-12-08, on the PC)
+
+`smoke-test --fresh-config --moons Experimentation Rend Gordion Tartarus Spectralis --enemies --furnish
+--all-entrances --photos q-051 --timeout 2100`, from the lock with Emblem (222 packages). **Passed with the one
+accepted fault (`pocket-item`) and a clean log scan**: 163 plugins, 102 ship unlockables bought, 125 of 125
+enemy types spawned and removed, 5 of 5 landings, 13 of 13 entrances, and Emblem put the logo up. 1,484 s, of
+which 1,418 s in the game. Files: `~/.cache/shackpack/runs/q-051/` on the PC; 118 pictures in
+`dist/photos/q-051`. Rend had a landmine inside the ship's bounds (the accepted fault).
+
+## Before that: the security audit (2026-12-08, on the PC)
 
 - **The mods:** all 222 packages of the lock, read for programs they start, internet access, the registry,
   native code, user folders, Steam tickets, the clipboard and obfuscation; every flagged package's code read.
@@ -101,7 +112,7 @@ release notes and both readmes say what the pack needs.
   webhooks or stored secrets, GitHub's secret scanning and push protection on with no alerts, the workflows'
   token read-only except where the release job publishes.
 
-## Before that: three boots with the menu logo (2026-12-08, on the PC)
+## Also on 2026-12-08: three boots with the menu logo
 
 `boot-test` with the lock as it is now (0.5.0 and Emblem), pictures of the main menu taken with the desktop's
 screenshot tool while the menu was up. All three: clean boot, no errors in the scan. Emblem logged that it found
@@ -215,13 +226,14 @@ None of this blocks the launch. Each is a yes or a no whenever the owner likes.
 **Decided by the owner on 2026-12-06:** balancing and the multiplayer shakedown are the owner's own, done by
 playing, and are not steps of this plan. What the owner reports from play is fixed here when it comes in.
 
-1. **The next 0.x release, with the menu logo, on Thunderstore.** Its number is the owner's to pick (0.5.1 by
-   the scheme so far). Before the tag: the release workflow (`.github/workflows/release.yml`) still publishes a
-   GitHub release with the `.r2z` and the zip for every tag, and the readme still says to download the `.r2z`
-   from Releases; both change to Thunderstore. Then: the version in `pack/modlist.toml`, the changelog's
-   "Unreleased" heading renamed to it, `resolve --check`, the qualifying run from a fresh config (CLAUDE.md,
-   point 7), commit, push, CI green, `git tag -a vX.Y.Z`, push the tag.
-2. **The upload**, once the owner says go. Everything for it is ready:
+1. **The upload of 0.5.1**, once the owner says go. Prepared on 2026-12-08: the version, its changelog entry,
+   the release workflow, both readmes, the qualifying run (below), and `build`, which now also writes the
+   publish file for tcli (`dist/Lethal_Shack_Pack.toml`). Left for the go: `git tag -a v0.5.1`, push the tag and
+   see the release check pass; `build` again; copy `dist/TheShackDev-Lethal_Shack_Pack-0.5.1.zip` and
+   `dist/Lethal_Shack_Pack.toml` into the owner's Valheim project (`modpack/dist/` and `modpack/publish/`, the
+   only places the owner's upload script looks), telling the owner first; `shack-publish Lethal_Shack_Pack`;
+   then the checks below.
+   What is known about the upload:
    - **The account exists.** The owner already publishes under the Thunderstore team `TheShackDev` (a Valheim
      pack and a dozen mods), the same team name this pack's manifest uses. The package name
      `TheShackDev-Lethal_Shack_Pack` is free in the Lethal Company community (checked in the bulk index).
@@ -231,27 +243,29 @@ playing, and are not steps of this plan. What the owner reports from play is fix
      anyone else, which is how the rule in [CLAUDE.md](../CLAUDE.md) is kept. The script only looks in the
      Valheim project's folders, so this pack's publish file and zip have to be put there for it, or the owner
      runs the one upload command. The local handoff on the PC has the paths.
-   - **The publish file** for `tcli`: namespace `TheShackDev`, name `Lethal_Shack_Pack`, the version, the
-     description and website from `pack/modlist.toml`, `communities = ["lethal-company"]`, and
+   - **The publish file** for `tcli`, written by `build`: namespace `TheShackDev`, name `Lethal_Shack_Pack`, the
+     version, the description and website from `pack/modlist.toml`, `communities = ["lethal-company"]`, and
      `[publish.categories] lethal-company = ["modpacks", "ai-generated"]` (both slugs exist there; checked
      against Thunderstore's own category list).
-   - **After the tag**: re-read the LethalCompanyModding Code of Conduct; upload
-     `dist/TheShackDev-Lethal_Shack_Pack-X.Y.Z.zip` from `shackpack.py build`; download it back from
-     Thunderstore and compare it byte for byte with what was built, as the owner's Valheim releases are
-     checked; install it with a mod manager and see the logo; update this page.
+   - **The Code of Conduct** was re-read on 2026-12-08: the `AI Generated` tag is set, the pack ships no code
+     and no fix uploads, its links go to the GitHub repository only. (LethalCasinoPlus rewriting LethalCasino's
+     DLL is what its rule on other mods' files discourages; that is the mod's own listing, not ours.)
+   - **After the upload**: download the package back from Thunderstore and compare it byte for byte with what
+     was built, as the owner's Valheim releases are checked; install it with a mod manager and see the logo;
+     update this page and the readme's status line.
    - The permission check of the session may refuse the upload, as it did the first time for the Valheim pack.
      Then the owner runs the one command.
-3. **Feedback from players, then 1.0.** What people report from play is fixed here and goes out in 0.x
+2. **Feedback from players, then 1.0.** What people report from play is fixed here and goes out in 0.x
    releases; 1.0 comes when the owner says the pack is solid.
-4. **With a second player, the things one player cannot see** (optional, the owner's): the gambling machine in
+3. **With a second player, the things one player cannot see** (optional, the owner's): the gambling machine in
    two of Wesley's interiors (the ones in the bundles `atlanticdungeoninterior` and `toystoreinterior`); the
    blast doors of Generic Interiors' bunker checkpoints, its storehouse garage door and the tentacle of Wesley's
    lab; staying in sync in general. A host's log and a client's log can be checked with `scan-log --file`.
-5. **Bridges, only for conflicts that testing or play reproduced** (optional). One plugin, `src/ShackBridges`,
+4. **Bridges, only for conflicts that testing or play reproduced** (optional). One plugin, `src/ShackBridges`,
    one module per conflict, each loaded only when both mods are present and switchable in config. Released on
    GitHub only; a mod that needs a bridge to work at all stays out of the Thunderstore pack. Candidates:
    DawnLib's fifth step next to DestroyItemInSlotFix, and the prefabs without a network id.
-6. **Later:** the controller mod, and original mods for gaps nobody fills.
+5. **Later:** the controller mod, and original mods for gaps nobody fills.
 
 For reference, what balancing covers: spawn weights and scrap per moon (LunarConfig), event weights (Brutal
 Company), casino payouts (CasinoBalanceTweaks), lobby size (MoreCompany), join timeout (LobbyControl). Aim: a
@@ -259,9 +273,9 @@ competent crew makes quota most runs.
 
 ## What the owner can do now
 
-- Import `Lethal_Shack_Pack-0.5.0.r2z` from the Releases page into r2modman through its own file dialog and
+- Once 0.5.1 is up: install it from Thunderstore in r2modman (new profile, search "Lethal Shack Pack") and
   play. It is how friends will install the pack.
-- Join with one friend, and look for the things in "Next steps", point 4.
+- Join with one friend, and look for the things in "Next steps", point 3.
 - Look at the pictures the tests took (they are not in the repository). On the PC, `dist/photos/q-moons-1` to
   `q-moons-4` and `dist/photos/q-final` hold the ship landed on every moon, and every spot where a landmine or
   a turret reached into the ship's bounds is pictured by itself.

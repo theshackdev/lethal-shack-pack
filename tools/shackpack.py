@@ -649,6 +649,18 @@ def cmd_build(args) -> int:
             _zip_add(zf, f"plugins/{rel}", path.read_bytes())
     print(f"Wrote {out.relative_to(ROOT)}: {len(packages)} dependencies, {len(configs)} config file(s), "
           f"{len(extras)} other file(s).")
+    # The publish file for Thunderstore's command-line tool (tcli). It holds no token: the owner's upload
+    # script reads that by itself. AI-written configuration carries the ai-generated category, as the
+    # LethalCompanyModding Code of Conduct asks.
+    publish = DIST / f"{pack['name']}.toml"
+    publish.write_text("\n".join([
+        "[config]", 'schemaVersion = "0.0.1"', "",
+        "[package]", f'namespace = "{pack["team"]}"', f'name = "{pack["name"]}"',
+        f'versionNumber = "{pack["version"]}"', f"description = {json.dumps(pack['description'])}",
+        f'websiteUrl = "{website}"', "containsNsfwContent = false", "",
+        "[publish]", 'repository = "https://thunderstore.io"', f'communities = ["{COMMUNITY}"]', "",
+        "[publish.categories]", f'{COMMUNITY} = ["modpacks", "ai-generated"]', ""]))
+    print(f"Wrote {publish.relative_to(ROOT)}: the publish file for tcli.")
     return 0
 
 

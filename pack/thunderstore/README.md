@@ -3,8 +3,9 @@
 A chaotic, kitchen-sink Lethal Company modpack for big lobbies (9+ players), by The Shack Dev.
 Chaotic, but tuned so a decent crew can still make quota.
 
-> Pre-release build. Every layer listed below is in. What each release was tested with, and what was not, is in
-> the changelog. Current contents: {{REPO_URL}}/blob/main/docs/MODLIST.md
+> Every layer listed below is in. Versions stay below 1.0 while players report what is wrong and it gets fixed.
+> What each release was tested with, and what was not, is in the changelog. Every mod in it:
+> {{REPO_URL}}/blob/main/docs/MODLIST.md
 
 ## What it adds
 
@@ -27,6 +28,22 @@ Chaotic, but tuned so a decent crew can still make quota.
 - The first start takes several minutes at the main menu while the moons are unpacked. The download is 6.3 GB.
 - Linux: if the game starts without mods, set the Steam launch options to
   `WINEDLLOVERRIDES="winhttp=n,b" %command%`.
+
+## What goes beyond the game
+
+Every mod in the pack was checked for what it does outside the game. Nothing in it steals data or hides what it
+does. What players should know:
+
+- **Voices.** Mirage records your microphone during a round, and its enemies play clips of your voice to the
+  other players. The clips are kept on your PC and deleted by default.
+- **YouTube in the casino.** When a player pastes a YouTube link into the jukebox, the TV or the arcade, every
+  player's game downloads that video from YouTube, using copies of yt-dlp, ffmpeg and Node.js that come with
+  LethalCasinoPlus (the official builds).
+- **Herobrine** looks your Steam name up on Mojang's servers to wear your Minecraft skin, and reads the Minecraft
+  launcher's skin file if you have one.
+- **Emergency Dice** fetches two text files from its author's website.
+
+The full audit: {{REPO_URL}}/blob/main/docs/COMPAT.md#security-audit-of-the-mods-2026-12-08
 
 ## AI disclosure
 

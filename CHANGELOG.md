@@ -1,9 +1,23 @@
 # Changelog
 
-## Unreleased
+## 0.5.1 — 2026-12-08
+
+The first version on Thunderstore. Install it from there with a mod manager; new versions are no longer posted
+on GitHub. It is 0.5.0 with one addition, and everything under 0.5.0's "Worth knowing" still holds.
 
 - **The pack's own logo on the main menu**, where MoreCompany's used to be. Emblem shows it; Emblem's own menu
   background is switched off, so the rest of the menu looks as before.
+- **Checked for security.** Every mod was read for what it does beyond the game. Nothing steals data or hides
+  what it does. The pack's readme lists what goes beyond the game: Mirage records voices, the casino's jukebox
+  downloads from YouTube with the official yt-dlp, ffmpeg and Node.js, Herobrine looks your Steam name up at
+  Mojang, and Emergency Dice fetches two text files.
+
+Tested on the Linux PC from the locked list of 222 packages and a fresh config: 163 plugins load, the logo
+shows on the main menu, and the scripted in-game run passed on Experimentation, Rend, the Company, Tartarus and
+Spectralis with all 102 ship unlockables bought first, all 125 enemy types spawned one by one and removed again,
+and every way into the facility used (13 of 13). Its one failing step is the known fault with items in a pocket,
+and the log has no error that is not placed. Not tested yet: everything 0.5.0 lists, and installing the pack
+from Thunderstore, which can only be tried once it is there.
 
 ## 0.5.0 — 2026-12-07
 
