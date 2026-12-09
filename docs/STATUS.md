@@ -1,13 +1,16 @@
 # Status
 
-Last rewritten 2026-12-08, on the Linux PC, with 0.5.1 ready for Thunderstore. This page is the handoff between sessions
+Last rewritten 2026-12-08, on the Linux PC, after 0.5.1 went up on Thunderstore. This page is the handoff between sessions
 and between machines: rewrite it at the end of every session. How to work is in [CLAUDE.md](../CLAUDE.md); a
 machine that has not run the tests yet starts with [SETUP.md](SETUP.md).
 
 ## Where things stand
 
-**0.5.1 is ready for Thunderstore and waits for the owner's go-ahead to upload** ("Next steps", point 1).
-It is 0.5.0, the last GitHub pre-release, plus the menu logo. Nothing is on Thunderstore yet.
+**0.5.1 is on Thunderstore**: [TheShackDev / Lethal_Shack_Pack](https://thunderstore.io/package/TheShackDev/Lethal_Shack_Pack/),
+uploaded on 2026-12-08 at the owner's word ("Yes, upload it"), in the categories Modpacks and AI Generated. The
+package Thunderstore serves is byte for byte the one that was built and qualified. Its review status was
+"unreviewed" right after the upload, which is how a new package starts; it is listed and installable. It is
+0.5.0, the last GitHub pre-release, plus the menu logo.
 
 **No 1.0 yet** (the owner, 2026-12-08): "release this first version of the pack, get some feedback from some
 people", fix what they find, and only then 1.0. Until then the versions go on in the 0.x scheme. Do not propose
@@ -17,9 +20,10 @@ v1.0.0 as the next step again.
 owner's own art). Emblem shows it; it is in the lock (222 packages). It is what 0.5.1 adds.
 
 **Thunderstore only, from 0.5.1 on** (the owner, 2026-12-08): no more copies on GitHub's Releases page;
-players are sent to Thunderstore. The release workflow now only checks a version tag (it matches the pack's
-version, the changelog has its section, the package builds) and publishes nothing; both readmes point to
-Thunderstore. Before that the owner asked for a security audit of the pack and of the
+players are sent to Thunderstore; both readmes point there. **Still on GitHub: the old release workflow**, which
+publishes a GitHub release for every `v*` tag. Its replacement (checks a tag, publishes nothing) is committed on
+the PC's branch `release-workflow-pending` and could not be pushed: the PC's GitHub login lacks the `workflow`
+scope. **Push no tag until it is in.** "Next steps", point 1. Before that the owner asked for a security audit of the pack and of the
 GitHub repository. Both were made on 2026-12-08: the mods' part is in [COMPAT.md](COMPAT.md), "Security audit of
 the mods"; the repository (every file and commit in its history, the releases, the settings) holds no secret
 and no personal detail. The upload still waits for the owner's go-ahead at that time.
@@ -226,14 +230,12 @@ None of this blocks the launch. Each is a yes or a no whenever the owner likes.
 **Decided by the owner on 2026-12-06:** balancing and the multiplayer shakedown are the owner's own, done by
 playing, and are not steps of this plan. What the owner reports from play is fixed here when it comes in.
 
-1. **The upload of 0.5.1**, once the owner says go. Prepared on 2026-12-08: the version, its changelog entry,
-   the release workflow, both readmes, the qualifying run (below), and `build`, which now also writes the
-   publish file for tcli (`dist/Lethal_Shack_Pack.toml`). Left for the go: `git tag -a v0.5.1`, push the tag and
-   see the release check pass; `build` again; copy `dist/TheShackDev-Lethal_Shack_Pack-0.5.1.zip` and
-   `dist/Lethal_Shack_Pack.toml` into the owner's Valheim project (`modpack/dist/` and `modpack/publish/`, the
-   only places the owner's upload script looks), telling the owner first; `shack-publish Lethal_Shack_Pack`;
-   then the checks below.
-   What is known about the upload:
+1. **Finish 0.5.1's bookkeeping.** The owner runs `gh auth refresh -h github.com -s workflow` (a sign-in in the
+   browser); then `git cherry-pick release-workflow-pending`, push, delete the branch; then `git tag -a v0.5.1`
+   on the commit that was qualified and uploaded, push the tag, and see the release check pass.
+   Still to see with our own eyes: the pack installed from Thunderstore by a mod manager, logo and all
+   (see "Not verified yet").
+   How the upload is made (for the next version):
    - **The account exists.** The owner already publishes under the Thunderstore team `TheShackDev` (a Valheim
      pack and a dozen mods), the same team name this pack's manifest uses. The package name
      `TheShackDev-Lethal_Shack_Pack` is free in the Lethal Company community (checked in the bulk index).
@@ -250,9 +252,10 @@ playing, and are not steps of this plan. What the owner reports from play is fix
    - **The Code of Conduct** was re-read on 2026-12-08: the `AI Generated` tag is set, the pack ships no code
      and no fix uploads, its links go to the GitHub repository only. (LethalCasinoPlus rewriting LethalCasino's
      DLL is what its rule on other mods' files discourages; that is the mod's own listing, not ours.)
-   - **After the upload**: download the package back from Thunderstore and compare it byte for byte with what
-     was built, as the owner's Valheim releases are checked; install it with a mod manager and see the logo;
-     update this page and the readme's status line.
+   - **The order**: `build`; copy the zip and `dist/Lethal_Shack_Pack.toml` into the Valheim project's
+     `modpack/dist/` and `modpack/publish/` (tell the owner), `shack-publish Lethal_Shack_Pack`, take both
+     copies out again; download the package back and compare it byte for byte; install it with a mod manager.
+     For 0.5.1 the script ran without a refusal and Thunderstore answered "Successfully published".
    - The permission check of the session may refuse the upload, as it did the first time for the Valheim pack.
      Then the owner runs the one command.
 2. **Feedback from players, then 1.0.** What people report from play is fixed here and goes out in 0.x
@@ -294,9 +297,11 @@ competent crew makes quota most runs.
   it was forced on. What a spawned Lurker does to the frame rate.
 - Importing the `.r2z` through r2modman's own file dialog (on 2026-12-06 the path was handed to it by script),
   and a game started from r2modman past the Online / LAN choice.
-- Installing the pack as a Thunderstore package: that cannot be tried before the upload.
-- The upload itself from the PC with the owner's script. It has worked for the owner's Valheim packages; it
-  has not been run for this pack.
+- Installing the pack from Thunderstore with a mod manager. The package Thunderstore serves is byte for byte
+  the one that was qualified, and its 222 dependencies are the lock's; what differs from the tested profile is
+  only where a mod manager puts the logo (`BepInEx/plugins/TheShackDev-Lethal_Shack_Pack/Emblem/...`), and
+  Emblem searches every folder named `Emblem` under `BepInEx/plugins`. Right after the upload the package was
+  not yet in Thunderstore's bulk index, which mod managers read.
 - `smoke-test --online` has never been run.
 - Starting the game through a Flatpak or Snap Steam (see [SETUP.md](SETUP.md)).
 - Anything a person has to do or judge: a gamble's payout, how the ship feels to walk, whether a room is dark.
