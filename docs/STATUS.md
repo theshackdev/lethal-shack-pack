@@ -93,7 +93,21 @@ The game's own objects do not pile up (LethalSponge's count; Unity's own figure 
 Windows grows the same way is not known. The numbers are in [COMPAT.md](COMPAT.md), "Measurements", and the
 release notes and both readmes say what the pack needs.
 
-## What ran last: the qualifying run of 0.5.1 (2026-12-08, on the PC)
+## What ran last: 0.5.1 installed from Thunderstore (2026-12-08, on the PC)
+
+About 20 minutes after the upload the package was in Thunderstore's bulk index. r2modman 3.2.21, in a new
+profile, installed it from its Thunderstore link (`ror2mm://v1/install/thunderstore.io/TheShackDev/Lethal_Shack_Pack/0.5.1/`):
+223 packages, the pack and its 222 dependencies. That profile, compared file by file with the qualified one,
+holds the same mod files; the differences are what mods write at their first start (full config files, the
+hook libraries, LethalCasinoPlus's rewrite of LethalCasino), one licence text, and the pack's own files, which a
+mod manager puts into `BepInEx/plugins/TheShackDev-Lethal_Shack_Pack/` (the logo one folder deeper). A boot of
+a copy of that profile, started by `boot-test` with its helper: clean, and Emblem loaded the logo from the
+pack's folder; it shows on the menu (behind the game's one-time "Welcome to Version 80" notice, which a fresh
+setup shows). Picture: `dist/photos/menu-logo/thunderstore-install.png`; log: `~/.cache/shackpack/runs/ts-install/`.
+r2modman copied BepInEx's loader files into the game folder when it installed, as on 2026-12-06; `cleanup`
+removed them. The r2modman profile "Shack Pack Thunderstore check" was left in place: it is a working 0.5.1.
+
+## Before that: the qualifying run of 0.5.1 (2026-12-08, on the PC)
 
 `smoke-test --fresh-config --moons Experimentation Rend Gordion Tartarus Spectralis --enemies --furnish
 --all-entrances --photos q-051 --timeout 2100`, from the lock with Emblem (222 packages). **Passed with the one
@@ -102,7 +116,7 @@ enemy types spawned and removed, 5 of 5 landings, 13 of 13 entrances, and Emblem
 which 1,418 s in the game. Files: `~/.cache/shackpack/runs/q-051/` on the PC; 118 pictures in
 `dist/photos/q-051`. Rend had a landmine inside the ship's bounds (the accepted fault).
 
-## Before that: the security audit (2026-12-08, on the PC)
+## Also on 2026-12-08: the security audit
 
 - **The mods:** all 222 packages of the lock, read for programs they start, internet access, the registry,
   native code, user folders, Steam tickets, the clipboard and obfuscation; every flagged package's code read.
@@ -233,8 +247,6 @@ playing, and are not steps of this plan. What the owner reports from play is fix
 1. **Finish 0.5.1's bookkeeping.** The owner runs `gh auth refresh -h github.com -s workflow` (a sign-in in the
    browser); then `git cherry-pick release-workflow-pending`, push, delete the branch; then `git tag -a v0.5.1`
    on the commit that was qualified and uploaded, push the tag, and see the release check pass.
-   Still to see with our own eyes: the pack installed from Thunderstore by a mod manager, logo and all
-   (see "Not verified yet").
    How the upload is made (for the next version):
    - **The account exists.** The owner already publishes under the Thunderstore team `TheShackDev` (a Valheim
      pack and a dozen mods), the same team name this pack's manifest uses. The package name
@@ -297,11 +309,8 @@ competent crew makes quota most runs.
   it was forced on. What a spawned Lurker does to the frame rate.
 - Importing the `.r2z` through r2modman's own file dialog (on 2026-12-06 the path was handed to it by script),
   and a game started from r2modman past the Online / LAN choice.
-- Installing the pack from Thunderstore with a mod manager. The package Thunderstore serves is byte for byte
-  the one that was qualified, and its 222 dependencies are the lock's; what differs from the tested profile is
-  only where a mod manager puts the logo (`BepInEx/plugins/TheShackDev-Lethal_Shack_Pack/Emblem/...`), and
-  Emblem searches every folder named `Emblem` under `BepInEx/plugins`. Right after the upload the package was
-  not yet in Thunderstore's bulk index, which mod managers read.
+- Starting the game from r2modman's own button with the pack installed from Thunderstore (the install check
+  below started it through the test tool, on a copy of r2modman's profile).
 - `smoke-test --online` has never been run.
 - Starting the game through a Flatpak or Snap Steam (see [SETUP.md](SETUP.md)).
 - Anything a person has to do or judge: a gamble's payout, how the ship feels to walk, whether a room is dark.
