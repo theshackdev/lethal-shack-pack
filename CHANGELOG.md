@@ -1,5 +1,45 @@
 # Changelog
 
+## 0.5.2 — 2026-12-09
+
+**The pack now starts on a PC with 16 GB of memory.** The first report from a player: on a 16 GB machine 0.5.1
+closed at the Online / LAN screen on every launch, out of memory. Measured since on the test PC: the first
+start after an install needed 19 GB, and later starts 11. Three memory mods join the foundation layer:
+
+- **BundleSlimmer** converts the mods' files before the game starts, so the game reads them from disk instead
+  of unpacking each one whole into memory. That was the 19 GB of the first start.
+- **BaconMemory** keeps long mod sounds compressed, loads short ones when they first play, frees the game's own
+  sounds until they play, and unpacks shaders as they are needed. Landings hardly add memory any more.
+- **MemoryJanitor**, with only its texture setting on: textures at half resolution, which looks the same at the
+  game's low rendering resolution and halves the video memory.
+
+| On the test PC (Linux, Proton) | 0.5.1 | 0.5.2 |
+|---|---|---|
+| First start after installing or updating, at most | 19.2 GB | 10.5 GB |
+| Later starts, at the main menu | 10.9 GB | 8.6 GB |
+| After the first landing | 12.4 GB | 9.8 GB |
+| Video memory after a landing | 8.0 GB | 4.3 GB |
+
+**The first start after installing or updating takes a few minutes longer.** A console window lists the mods'
+files while BundleSlimmer converts them, about 3 minutes on the test PC; do not close it. The game window
+opens when it is done. At the main menu BaconMemory then prepares lighter copies of the mods' sounds in the
+background (a card shows how far it is), and the game uses them from the second start on. With the converted
+files and those copies the profile takes about 17 GB of disk, where the download is 6.3 GB.
+
+All three mods are new and AI-written; their code was read before they went in. BundleSlimmer rewrites the
+mods' files in your profile. A mod manager puts the originals back when it updates a mod, and the next start
+converts them again. BaconMemory is set to leave Enemy Sound Fixes' sounds alone: that mod lets go of its sound
+file early, and without the setting some of its sounds would stay silent through the first sitting.
+
+Tested on the Linux PC from the locked list of 225 packages, a fresh install and a fresh config, so the files
+were converted first as on a player's first start: 165 plugins load, and the scripted in-game run passed on
+Experimentation, Rend, the Company, Tartarus and Spectralis with all 102 ship unlockables bought, all 125 enemy
+types spawned one by one and removed again, and every way into the facility used (13 of 13). Its one failing
+step is the known fault with items in a pocket, and the log has no error that is not placed. In that run the
+game held 10.5 GB at the main menu and 11.6 GB after the fifth landing, with about 4 GB of video memory. Boot
+tests measured the starts in the table above. Not tested: a machine that really has 16 GB (the player who
+reported the crash is the test), Windows, and a sitting of more than five landings with these mods.
+
 ## 0.5.1 — 2026-12-08
 
 The first version on Thunderstore. Install it from there with a mod manager; new versions are no longer posted

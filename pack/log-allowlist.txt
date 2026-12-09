@@ -18,6 +18,14 @@ No sound-packs were found to load|^The game will freeze for a moment
 # foundation layer installed (DawnLib 0.9.27), two lines per landing.
 ^Parent object is null for object: PlacementCollider
 
+# The game's own Cadaver Growths (v80), when one appears in an interior where it finds no tile to start on. Its
+# start routine (CadaverGrowthAI.GetRandomTileToStart) looks for a room tile on the main path; when the only one it
+# finds is the main path's last tile it drops that tile and, by a slip in the routine, is left with an empty list,
+# logs this, and the host removes the growth again. Nothing else follows: that growth does not grow, which is all.
+# Seen once, when the smoke test's enemy sweep spawned one on Experimentation with Wesley's Expanded Facility
+# interior (qualifying run of 0.5.2, 2026-12-09); the routine reads only the interior's tile tags.
+^Cadaver plant growth AI: Could not find any tile in AllTiles list!
+
 # Unity, once on the first landing: a UI material is missing a texture slot. Cosmetic. Appears with only the
 # foundation layer installed and not in the unmodded game; which foundation mod owns the material is not known.
 ^Material 'Hidden/UI Default with Premultiplied Alpha \(Soft Masked\)' .* doesn't have a texture property '_SoftMask'

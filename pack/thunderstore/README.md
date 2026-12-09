@@ -21,11 +21,14 @@ Chaotic, but tuned so a decent crew can still make quota.
 ## Before you play
 
 - Everyone in the lobby needs the **same version** of this pack. Do not update mods individually.
-- **It is a heavy pack.** On the test PC (Linux, Proton) the game held about 12 GB of memory and 8 GB of video
-  memory before the first take-off, and more with every landing. That PC has 62 GB and a 12 GB card; how the
-  pack behaves with less has not been tried.
-- Restart the game between long sittings. In testing it ran out of memory after 71 landings without a restart.
-- The first start takes several minutes at the main menu while the moons are unpacked. The download is 6.3 GB.
+- **It needs a PC with 16 GB of memory and about 17 GB of free disk.** On the test PC (Linux, Proton) the game
+  holds at most 10.5 GB on its first start, 8.6 GB at the main menu on later starts and 9.8 GB after the first
+  landing, with about 4 GB of video memory. Windows has not been tried.
+- **The first start after installing or updating takes a few minutes.** A console window lists the mods' files
+  while they are converted (about 3 minutes on the test PC). Do not close it: the game opens when it is done.
+  At the main menu the pack then prepares lighter copies of the mods' sounds in the background, which the game
+  uses from the next start. The download is 6.3 GB.
+- Restart the game between long sittings: memory still grows a little with every landing.
 - Linux: if the game starts without mods, set the Steam launch options to
   `WINEDLLOVERRIDES="winhttp=n,b" %command%`.
 

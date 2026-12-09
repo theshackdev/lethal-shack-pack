@@ -226,6 +226,15 @@
    "required_by": []
   },
   {
+   "id": "baconya-BaconMemory",
+   "version": "1.1.0",
+   "direct": true,
+   "layer": "foundation",
+   "tier": "use",
+   "size": 113656,
+   "required_by": []
+  },
+  {
    "id": "bcs4313-Moai_Enemy",
    "version": "2.8.2",
    "direct": true,
@@ -395,6 +404,8 @@
     "Scoops-LethalSponge",
     "Sigurd-CSync",
     "Skeleton_Studios-Welcome_To_Ooblterra",
+    "Slayerrr45-BundleSlimmer",
+    "Slayerrr45-MemoryJanitor",
     "Snowlance-Rats",
     "Snowlance-SnowyLib",
     "SoftDiamond-BrutalCompanyMinusExtraReborn",
@@ -422,6 +433,7 @@
     "Zigzag-ChillaxScraps",
     "Zigzag-LegendWeathers",
     "Zigzag-PremiumScraps",
+    "baconya-BaconMemory",
     "bcs4313-Moai_Enemy",
     "cernymatnyskutr-LethalCasinoPlus",
     "coderCleric-Poltergeist",
@@ -2390,6 +2402,24 @@
    "layer": "casino",
    "tier": "use",
    "size": 35662528,
+   "required_by": []
+  },
+  {
+   "id": "Slayerrr45-BundleSlimmer",
+   "version": "1.1.0",
+   "direct": true,
+   "layer": "foundation",
+   "tier": "use",
+   "size": 20894,
+   "required_by": []
+  },
+  {
+   "id": "Slayerrr45-MemoryJanitor",
+   "version": "1.3.0",
+   "direct": true,
+   "layer": "foundation",
+   "tier": "use",
+   "size": 13236,
    "required_by": []
   },
   {

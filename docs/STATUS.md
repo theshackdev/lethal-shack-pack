@@ -1,10 +1,17 @@
 # Status
 
-Last rewritten 2026-12-08 (late), on the Linux PC, after the first player report: 0.5.1 does not start on 16 GB. This page is the handoff between sessions
+Last rewritten 2026-12-09, on the Linux PC: 0.5.2 (memory for 16 GB machines) is qualified and built, and waits for the owner's go-ahead to upload. This page is the handoff between sessions
 and between machines: rewrite it at the end of every session. How to work is in [CLAUDE.md](../CLAUDE.md); a
 machine that has not run the tests yet starts with [SETUP.md](SETUP.md).
 
 ## Where things stand
+
+**0.5.2 is ready and not uploaded.** It adds three memory mods so the pack starts on a 16 GB machine (the first
+player report: 0.5.1 closed at the Online / LAN screen on a 16 GB Steam Machine, out of memory). The owner said yes
+to all three on 2026-12-09 ("Yes, add all three"). Version, changelog, both readmes, the lock (225 packages) and the
+settings are done; the qualifying run passed (below); `dist/TheShackDev-Lethal_Shack_Pack-0.5.2.zip` and
+`dist/Lethal_Shack_Pack.toml` are built on the PC. **The upload waits for the owner's go-ahead**, then the tag
+`v0.5.2`, then the player with the 16 GB machine tries it.
 
 **0.5.1 is on Thunderstore**: [TheShackDev / Lethal_Shack_Pack](https://thunderstore.io/package/TheShackDev/Lethal_Shack_Pack/),
 uploaded on 2026-12-08 at the owner's word ("Yes, upload it"), in the categories Modpacks and AI Generated. The
@@ -49,11 +56,11 @@ Released on GitHub as pre-releases, before the pack moved to Thunderstore:
 | `v0.4.0` | casino and gambling |
 | `v0.5.0` | enemies, vehicles, chaos, and 104 moons with their interiors and weather |
 
-Layers in `pack/modlist.toml` (version `0.5.0`; the lock holds 222 packages, 6.3 GB, with Emblem):
+Layers in `pack/modlist.toml` (version `0.5.2`; the lock holds 225 packages, 6.3 GB):
 
 | Layer | Mods (use / on trial) | State |
 |---|---|---|
-| foundation | 30 / 0 | Released in v0.1.0. LCUltrawide went out in 0.5.0; Emblem (the menu logo) came in after it, not released yet |
+| foundation | 33 / 0 | Released in v0.1.0. LCUltrawide went out in 0.5.0; Emblem (the menu logo) came in with 0.5.1; BundleSlimmer, BaconMemory and MemoryJanitor (memory) with 0.5.2 |
 | qol | 15 / 4 | Released in v0.2.0. BetterUtilitySlot (fails next to DawnLib) and SpectateEnemies (cannot register enemies next to Brutal Company) are on trial |
 | ship | 6 / 2 | Released in v0.3.0. ShipHatch is on trial (leaves its hatch behind at the main menu) |
 | casino | 10 / 4 | Released in v0.4.0. Nobody has played a table |
@@ -74,10 +81,13 @@ Layers in `pack/modlist.toml` (version `0.5.0`; the lock holds 222 packages, 6.3
 | `LethalLevelLoader.cfg` | the Tower interior at weight 0 everywhere | It came up without fire exits (three dead ones in five landings) |
 | `BrutalCompanyMinusExtraReborn/VanillaEvents.cfg` | the Hell event's facility size at 1 | The size stuck for the rest of a sitting, and Tartarus could not be built at 1.8 times: a landing that never ended |
 | `BrutalCompanyMinusExtraReborn/AllEnemies.cfg` | the Lurker's weight at 0 in the mod's all-enemies features | The Lurker of Welcome To Ooblterra is unfinished and throws on every frame. This keeps it out of those features (off by default). It does **not** keep the Hell event from spawning one: see "Known in 0.5.0" |
-
+| `lcmemfix.BundleSlimmer.cfg` | its sound switch off (`FixAudio = false`) | BaconMemory does the sounds, and better: BundleSlimmer's switch would make every unpacked sound compressed, short ones too |
+| `lcmemfix.MemoryJanitor.cfg` | only half-resolution textures on; its sound sweep and unused-asset unload off | BaconMemory and LethalSponge do those; the textures halve video memory |
+| `baconmemory.cfg` | EnemySoundFixes' bundle left alone | That mod unloads its bundle early, and BaconMemory's copy would leave some of its sounds silent through the first sitting |
 | `Darkbrewery.Emblem.cfg` | the pack's logo on the main menu, at 22 % from the top and scale 70; Emblem's own background off | The owner's request (2026-12-08). Out of the box Emblem would also swap the menu background for its own pictures |
 
-The last four hold only the lines they change; the mods write the rest of their files back by themselves.
+`LethalLevelLoader.cfg`, the two Brutal Company files and Emblem's hold only the lines they change; the mods write
+the rest of their files back by themselves. The others are whole files as the mods write them, with the one change.
 
 **And one picture** (`pack/plugins/`, the only file the pack puts under `BepInEx/plugins`, and never code): the
 logo, `Emblem/LethalShackPack/HeaderLethalShackPack.png`, cropped from the owner's art. The `.r2z` carries it as
@@ -85,15 +95,45 @@ logo, `Emblem/LethalShackPack/HeaderLethalShackPack.png`, cropped from the owner
 into `BepInEx/config`); the Thunderstore package carries it as `plugins/Emblem/...`, which a mod manager installs
 into `BepInEx/plugins/TheShackDev-Lethal_Shack_Pack/Emblem/...`. Emblem finds it in either place.
 
-**What it needs.** Measured on the PC (62 GB of memory, a 12 GB NVIDIA card, Proton GE), read from outside the
-game: about 12 GB of memory and 8 GB of video memory before the first take-off; 16 to 22 GB after 26 landings in
-one sitting; a crash after 71. Without the moons layer the same pack held 4.8 GB and 3.7 GB and hardly grew.
-The game's own objects do not pile up (LethalSponge's count; Unity's own figure for used memory rises by about
-0.05 GB per landing), so most of the growth is beneath the game, in the layer that runs it on Linux; whether
-Windows grows the same way is not known. The numbers are in [COMPAT.md](COMPAT.md), "Measurements", and the
-release notes and both readmes say what the pack needs.
+**What it needs, from 0.5.2.** Measured on the PC (62 GB of memory, a 12 GB NVIDIA card, Proton GE), read from
+outside the game: at most 10.5 GB on the first start after an install (0.5.1: 19.2), 8.6 GB at the main menu on
+later starts (10.9), 9.8 GB after the first landing (12.4), and about 4 GB of video memory (8). The first start
+after an install or update converts the mods' bundles for about 3 minutes before the game opens; the profile takes
+about 17 GB of disk after it. Both readmes and the changelog say this: **a PC with 16 GB**. Long sittings with the
+memory mods are not measured yet; before them the game grew to 16 to 22 GB over 26 landings and crashed after 71,
+mostly beneath the game in the layer that runs it on Linux. The numbers are in [COMPAT.md](COMPAT.md),
+"Measurements" and "A player's first launch on a 16 GB machine".
 
-## What ran last: memory on a 16 GB machine (2026-12-08, evening, on the PC)
+## What ran last: 0.5.2 qualified (2026-12-09, on the PC)
+
+The three memory mods went into the foundation layer at the owner's word, with their settings in `pack/config/`
+(the table above). Every number and finding is in [COMPAT.md](COMPAT.md), "A player's first launch on a 16 GB
+machine" and the smoke-test table.
+
+- **A player's first launch**, from a fresh install and fresh config with the bundle cache set aside
+  (`boot-test --fresh-config --first-launch --memory-every 30 --menu-wait 300`): BundleSlimmer converted 320 of
+  323 bundles in 165 s (the BepInEx console lists them; the game window does not exist yet), the menu came up
+  after 274 s, the game held at most 10.5 GB and 10.3 GB at the menu, video memory 3.5 GB. Clean boot. BaconMemory
+  then copied 213 bundles at the menu in 97 s (7.7 GB). The profile takes 16.3 GB.
+- **The second start** (`boot-test --no-install`): at most 8.8 GB, 8.6 GB at the menu, the menu after 86 s. Clean.
+- **Two landings on the second start** (`smoke-test --no-install --moons Polarus Rend`): 8.8 GB at the menu, 9.8
+  after the first landing, 10.0 after the second; video 4.3 to 4.4 GB. Passed; no new message.
+- **The qualifying run**, from the lock with a fresh install and config, as a player's first sitting:
+  `smoke-test --fresh-config --moons Experimentation Rend Gordion Tartarus Spectralis --enemies --furnish
+  --all-entrances --photos q-052 --timeout 3000`. **Passed with the one accepted fault (`pocket-item`)**: 165
+  plugins, 102 unlockables, 125 of 125 enemy types, 5 of 5 landings, 13 of 13 entrances, 110 pictures in
+  `dist/photos/q-052`. 10.5 GB at the menu, 11.6 after the fifth landing, video 3.7 to 4.1 GB (0.5.1's run: 11.2,
+  12.7, 7.2 to 7.9). The scan had one new error, placed: the game's own Cadaver Growths found no tile to start on in
+  Wesley's Expanded Facility, a slip in the game's routine (allowlisted, with the reading). The game did not close
+  by itself afterwards (the furniture, as before).
+- **One fix after it**: BaconMemory warned that EnemySoundFixes unloads its bundle early, which leaves some of that
+  mod's sounds silent through a player's first sitting. `baconmemory.cfg` now leaves that bundle alone; a run from a
+  fresh install on Experimentation and Rend passed with a clean scan and no warning.
+- **New in the tool**: the boot test and the smoke test see BundleSlimmer converting (its `.slimming` files) and
+  wait for it instead of giving up after `--start-timeout`; the run's time limit grows by the time it took.
+- Runs on the PC: `~/.cache/shackpack/runs/052-first`, `052-second`, `052-warm`, `q-052`, `052-esf`.
+
+## Before that: memory on a 16 GB machine (2026-12-08, evening, on the PC)
 
 **The first player report: 0.5.1 does not start on a 16 GB machine.** On a 16 GB Steam Machine (SteamOS) the game
 closed at the Online / LAN screen on every launch; the system's low-memory guard ended it. Measured here since
@@ -109,7 +149,7 @@ closed at the Online / LAN screen on every launch; the system's low-memory guard
   menu from 10.9 to 8.8 GB and growth per landing from 0.2 to 0.6 GB down to 0.04. MemoryJanitor with only its
   texture setting halved video memory (7.1 to 3.5 GB). BundleSlimmer took the first launch from 19.2 to 10.5 GB,
   after 259 s of converting with nothing on screen, and rewrites other mods' bundle files in place.
-- **Waiting for the owner:** whether these three go into the pack (0.5.2). Nothing in the lock has changed.
+- The owner said yes to all three on 2026-12-09.
 - New in the tool: `boot-test --memory-every N` and `--first-launch`, `smoke-test --memory-report`. A report
   draft for DiFFoZ's patcher is in [UPSTREAM.md](UPSTREAM.md).
 
@@ -241,8 +281,10 @@ Hell event's facility size, LethalSponge's atlas.
 
 ## Waiting for the owner
 
-None of this blocks the launch. Each is a yes or a no whenever the owner likes.
+Apart from the first, none of this blocks anything. Each is a yes or a no whenever the owner likes.
 
+0. **The upload of 0.5.2** (this one does block: the player with the 16 GB machine is waiting for it). The order is
+   in "Next steps", point 1.
 1. **The Tower**: it is off by a setting of mine, because what it did went beyond what was accepted. Leave it
    off, or accept its dead fire exits and delete `pack/config/LethalLevelLoader.cfg`.
 2. **The eight moon sets on trial** (Rosie's, Beanie's, Kenji's, Skelaah's, Harvest, sfDesat's Orion, Aquatis
@@ -264,11 +306,11 @@ None of this blocks the launch. Each is a yes or a no whenever the owner likes.
 **Decided by the owner on 2026-12-06:** balancing and the multiplayer shakedown are the owner's own, done by
 playing, and are not steps of this plan. What the owner reports from play is fixed here when it comes in.
 
-1. **The next version, 0.5.2: memory for 16 GB machines**, once the owner has said which of BaconMemory,
-   MemoryJanitor and BundleSlimmer go in (see "What ran last"). Then: their configs in `pack/config/`, the
-   README's system needs, a qualifying run, and a check on a 16 GB machine by the player who reported it.
-   Otherwise, when there is something to release (fixes from what players report).
-   How the upload is made (for the next version):
+1. **Upload 0.5.2, at the owner's go-ahead**, then tag `v0.5.2` and push the tag (the release check must pass),
+   download the package back and compare it byte for byte, install it with r2modman, and ask the player with the
+   16 GB machine to try it (a first start takes about 3 minutes in the console before the game opens). After that,
+   the next 0.x release gathers what players report.
+   How the upload is made:
    - **The account and the listing exist**: the team `TheShackDev`, the package `TheShackDev-Lethal_Shack_Pack`.
    - **The upload can be made from the PC.** The owner's Valheim project there has a publishing script that
      calls Thunderstore's command-line tool (`tcli` 0.2.4) and reads the token from a file of the owner's by
@@ -308,8 +350,10 @@ competent crew makes quota most runs.
 
 ## What the owner can do now
 
-- Once 0.5.1 is up: install it from Thunderstore in r2modman (new profile, search "Lethal Shack Pack") and
-  play. It is how friends will install the pack.
+- Say whether 0.5.2 goes up to Thunderstore. Once it is up, the friend with the 16 GB machine updates the pack in
+  r2modman and starts it once; the first start converts for a few minutes in a console window.
+- Install the pack from Thunderstore in r2modman (new profile, search "Lethal Shack Pack") and play. It is how
+  friends install the pack.
 - Join with one friend, and look for the things in "Next steps", point 3.
 - Look at the pictures the tests took (they are not in the repository). On the PC, `dist/photos/q-moons-1` to
   `q-moons-4` and `dist/photos/q-final` hold the ship landed on every moon, and every spot where a landmine or
@@ -320,8 +364,11 @@ competent crew makes quota most runs.
 ## Not verified yet
 
 - Anything with more than one player.
-- The pack on Windows, and on a PC with less memory than the test PC. Every number is from a machine that
-  never ran short.
+- The pack on Windows, and on a PC that really has 16 GB (the player who reported the crash will be the first).
+  Every number is from the PC, which never ran short.
+- A long sitting with the memory mods (more than five landings), and how the memory grows over one.
+- Half-resolution textures, judged by eye (MemoryJanitor): the pictures in `dist/photos/q-052` on the PC were
+  taken with them.
 - What holds the memory that grows with every landing. It is not Unity's own objects; that it is the
   Direct3D-to-Vulkan layer or the graphics driver is a deduction. A reading of the process's memory map at two
   points of a run would say what kind of memory it is.

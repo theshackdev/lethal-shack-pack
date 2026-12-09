@@ -1165,6 +1165,39 @@ def _game_dirs() -> tuple[Path, Path]:
     return game, prefixes[0]
 
 
+class _ConversionWatch:
+    """BundleSlimmer converts the mods' bundles before BepInEx opens its log: minutes on a new install.
+
+    It writes each bundle it converts next to the original as NAME.slimming. While one of those exists the
+    game is working, not stuck, so the wait for the log starts again and the run's time limit grows by it.
+    """
+    SUFFIX = ".slimming"
+
+    def __init__(self):
+        self.first = self.last = None
+        self.reported = False
+
+    def busy(self, now: float) -> bool:
+        if not any((BOOT_PROFILE / "BepInEx" / "plugins").rglob("*" + self.SUFFIX)):
+            return False
+        if self.first is None:
+            self.first = now
+            print("  BundleSlimmer is converting the mods' bundles before the game starts")
+        self.last = now
+        return True
+
+    def waited_since(self, started: float) -> float:
+        return self.last if self.last is not None else started
+
+    def seconds(self) -> float:
+        return 0.0 if self.first is None else self.last - self.first
+
+    def log_opened(self, now: float, started: float) -> None:
+        if self.first is not None and not self.reported:
+            self.reported = True
+            print(f"  BundleSlimmer finished converting; the log opened {now - started:.0f}s after launch")
+
+
 def _game_pids() -> list[int]:
     pids = []
     for entry in Path("/proc").iterdir():
@@ -1598,7 +1631,8 @@ def cmd_boot_test(args) -> int:
     with GameRun(args.keep_open, cold_cache=args.cold_cache) as run:
         log, started = run.log, run.started
         last_size, last_change = -1, started
-        while time.time() - started < args.timeout:
+        conversion = _ConversionWatch()
+        while time.time() - started < args.timeout + conversion.seconds():
             time.sleep(2)
             now = time.time()
             reading = _game_memory()
@@ -1613,6 +1647,7 @@ def cmd_boot_test(args) -> int:
                           + (f", machine has {reading['free']:.1f} left" if reading["free"] is not None else "")
                           + f", bundle cache {_bundle_cache(run.game)[0]}")
             if log.is_file():
+                conversion.log_opened(now, started)
                 size = log.stat().st_size
                 if size != last_size:
                     last_size, last_change = size, now
@@ -1623,7 +1658,7 @@ def cmd_boot_test(args) -> int:
                     if done_at and menu_at is None and any(marker in data for marker in MENU_MARKERS):
                         menu_at = now
                         print(f"  main menu opened after {now - started:.0f}s; waiting for it to settle")
-            elif now - started > args.start_timeout:
+            elif not conversion.busy(now) and now - conversion.waited_since(started) > args.start_timeout:
                 outcome = "BepInEx never started"
                 break
             if now - started > 30 and not _game_pids():
@@ -1886,9 +1921,11 @@ def cmd_smoke_test(args) -> int:
     hung_on_quit = False
     with GameRun(test_save=SMOKE_SAVE) as run:
         log = run.log
-        while run.elapsed() < args.timeout:
+        conversion = _ConversionWatch()
+        while run.elapsed() < args.timeout + conversion.seconds():
             time.sleep(2)
             if log.is_file():
+                conversion.log_opened(run.elapsed(), 0.0)   # this loop counts in seconds since launch
                 steps = SMOKE_STEP_RE.findall(log.read_bytes())
                 for line in steps[seen:]:
                     text = line.decode("utf-8", "replace").strip()
@@ -1902,7 +1939,8 @@ def cmd_smoke_test(args) -> int:
                     if text.startswith("RESULT ") and finished_at is None:
                         finished_at = run.elapsed()
                 seen = len(steps)
-            elif run.elapsed() > args.start_timeout:
+            elif (not conversion.busy(run.elapsed())
+                  and run.elapsed() - conversion.waited_since(0.0) > args.start_timeout):
                 outcome = "BepInEx never started"
                 break
             if run.elapsed() - memory_at >= 10:     # between steps too: the last reading before a crash is the one that counts

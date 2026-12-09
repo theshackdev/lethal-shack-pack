@@ -107,6 +107,8 @@ python3 -u tools/shackpack.py smoke-test --moons Gordion Experimentation Rend --
   own: the tool looks for the game's file name in every command line on the machine, and a shell command that
   starts a run and also mentions that name counts as a running game.
 - Run smoke tests in the background with `python3 -u` so the output streams.
+- Every install (anything without `--no-install`) starts with BundleSlimmer converting the bundles: several
+  minutes before the log opens. The tool waits for it by itself. Prefer `--no-install` when nothing changed.
 - Do not run `scan-log --boot` while a game is running; it reads that run's half-written log.
 - Trial selections never touch the lock: `--layers`, `--with-test`, `--add`, `--without`.
 - After a run that was cut off: `python3 tools/shackpack.py cleanup`. Add `--restore-saves` only if nobody has

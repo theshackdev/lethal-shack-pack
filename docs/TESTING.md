@@ -57,8 +57,16 @@ Every boot test now prints the most memory the game held while it started and wh
 settled. `--first-launch` sets aside the bundle cache that DiFFoZ's patcher keeps in `<game>/Cache/AssetBundles`
 (put back when the game closes, or by `cleanup` after a run that was cut off) and empties the profile's
 `BepInEx/cache`, where LethalLevelLoader keeps the list of scene bundles it may skip. Give it `--timeout 1800` and
-`--menu-timeout 900`: a cold start is slow. A mod that works in the preloader before the log opens (BundleSlimmer)
-also needs `--start-timeout 2400`, or the test stops the game while it converts.
+`--menu-timeout 900`: a cold start is slow.
+
+**Every install converts first (from 0.5.2).** Each install rebuilds the test profile from the packages, so the
+bundles are LZMA again, and BundleSlimmer rewrites them before BepInEx opens its log: several minutes with nothing
+on screen and no log. The boot test and the smoke test see its `.slimming` files under `BepInEx/plugins` and wait
+for it: the wait for the log starts again while it works, and the run's `--timeout` grows by the time it took. They
+print when it started and when the log opened. `--no-install` reuses the converted profile and starts as fast as
+before. BaconMemory makes its copies in `BepInEx/cache` at the main menu of the first start, so a test of the
+lighter start players get from the second launch on is a `--no-install` run after a boot test that stayed at the
+menu for a few minutes (`--menu-wait 300`). `--first-launch` empties that folder and its copies.
 
 `--memory-report` makes the test plugin log, at the main menu, in orbit and after the last landing, Unity's own
 figures: objects by kind and by count, the biggest objects and prefabs, sounds by load type (with the size their

@@ -14,7 +14,7 @@
 [pack]
 team = "TheShackDev"
 name = "Lethal_Shack_Pack"
-version = "0.5.1"
+version = "0.5.2"
 profile = "Lethal Shack Pack"
 description = "Chaotic kitchen-sink Lethal Company for 9+ players: casino and gambling, dozens of new enemies, a bigger ship, around 100 moons, new vehicles, expanded inventory and the Yippee bug. Chaotic but winnable."
 website = "https://github.com/theshackdev/lethal-shack-pack"
@@ -59,6 +59,11 @@ mods = [
   "ButteryStancakes-JetpackFixes",
   "ButteryStancakes-SpawnCycleFixes",
   "ButteryStancakes-Chameleon",
+  # Memory, so the pack starts on a 16 GB machine (docs/COMPAT.md, "A player's first launch on a 16 GB machine").
+  # All three are AI-written and new; their code was read before they went in (2026-12-08).
+  { id = "Slayerrr45-BundleSlimmer", note = "Before the game starts, rewrites the mods' LZMA bundles as LZ4 in place, so Unity reads them from disk instead of unpacking each one whole into memory. Without it the first launch after an install or update needs 19 GB. That first start shows nothing for several minutes while it converts. Its sound switch is off in pack/config: BaconMemory does the sounds." },
+  { id = "baconya-BaconMemory", note = "Keeps long mod sounds compressed, loads short ones when they first play, frees the game's own sounds until played, and unpacks shader variants as needed. Works from copies in BepInEx/cache/BaconMemory (about 8 GB of disk), made in the background at the main menu; the full saving starts from the second start." },
+  { id = "Slayerrr45-MemoryJanitor", note = "Only its texture setting is on (pack/config): textures at half resolution, which halves the video memory. Its sound sweep and unused-asset unload are off: BaconMemory and LethalSponge do those." },
   # Big lobbies
   { id = "notnotnotswipez-MoreCompany", note = "Raises the lobby size past 4." },
   "mattymatty-LobbyControl",

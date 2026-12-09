@@ -6,9 +6,10 @@ A chaotic, kitchen-sink **Lethal Company** modpack for big lobbies (9+ players),
 gambling, dozens of new enemies, a bigger ship, around 100 moons, new vehicles, expanded inventory and the
 Yippee bug. Chaotic, but tuned so a decent crew can still make quota.
 
-> **Status: 0.5.1, on Thunderstore.** Every layer is in: the foundation (loader, libraries, performance, big
-> lobbies), inventory, terminal and social, the large ship, the casino, enemies, vehicles, the chaos layer, and
-> 104 moons with their interiors and weather. Versions stay below 1.0 while players report what is wrong and it
+> **Status: 0.5.1 on Thunderstore; 0.5.2, which lets the pack start on a 16 GB PC, is ready for it.** Every
+> layer is in: the foundation (loader, libraries, performance, memory, big lobbies), inventory, terminal and
+> social, the large ship, the casino, enemies, vehicles, the chaos layer, and 104 moons with their interiors and
+> weather. Versions stay below 1.0 while players report what is wrong and it
 > gets fixed. It is a heavy pack: read "What it needs" below before installing.
 > [CHANGELOG.md](CHANGELOG.md) says what each release was tested with and what was not,
 > [docs/STATUS.md](docs/STATUS.md) where the work stands and [docs/MODLIST.md](docs/MODLIST.md) what is in the
@@ -16,11 +17,25 @@ Yippee bug. Chaotic, but tuned so a decent crew can still make quota.
 
 ## What it needs
 
-Measured on the test PC (Linux, Proton), not estimated: the game holds about **12 GB of memory and 8 GB of video
-memory** before the first take-off, and both grow with every landing (25 GB and 9.4 GB after 32 landings in one
-sitting; a crash after 71). That PC has 62 GB and a 12 GB card and never ran short, so how the pack behaves with
-less is not known, and neither is whether Windows grows the same way. Restart the game between long sittings.
-The first start takes several minutes at the main menu while the moons are unpacked, and the download is 6.3 GB.
+**A PC with 16 GB of memory, and about 17 GB of free disk.** From 0.5.2 on, measured on the test PC (Linux,
+Proton) from outside the game, not estimated:
+
+| | Memory | Video memory |
+|---|---|---|
+| First start after installing or updating, at most | 10.5 GB | 3.5 GB |
+| Later starts, at the main menu | 8.6 GB | 3.5 GB |
+| After the first landing | 9.8 GB | 4.3 GB |
+
+0.5.1 needed 19 GB on its first start and 11 GB on later ones, and a player's 16 GB machine could not open it.
+Three memory mods in the pack bring it down (see the changelog). Windows has not been tried. Restart the game
+between long sittings: memory still grows a little with every landing.
+
+**The first start after installing or updating takes a few minutes, and that is expected.** A console window
+lists the mods' files while they are converted so they can be read from disk (about 3 minutes on the test PC,
+longer on a slower drive). Do not close it; the game window opens when it is done. At the main menu the pack
+then prepares lighter copies of the mods' sounds in the background, with a card that shows how far it is; from
+the second start on, the game uses them. The download is 6.3 GB; after that first start the profile takes about
+17 GB.
 
 ## Install
 
