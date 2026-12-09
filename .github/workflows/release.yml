@@ -1,14 +1,18 @@
-name: Release
+name: Release check
+
+# The pack is released on Thunderstore only (the owner, 2026-12-08): nothing is published on GitHub.
+# A version tag is checked here: it must match the pack version, the lock must match the mod list,
+# and the Thunderstore package must build. The upload itself is made from the owner's PC.
 
 on:
   push:
     tags: ["v*"]
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  release:
+  check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -21,19 +25,13 @@ jobs:
             echo "Tag $TAG does not match pack version $version in pack/modlist.toml" >&2
             exit 1
           fi
-      - name: Build
+      - name: Changelog has a section for this version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          grep -q "^## ${TAG#v} " CHANGELOG.md || { echo "CHANGELOG.md has no '## ${TAG#v}' section" >&2; exit 1; }
+      - name: The Thunderstore package builds
         run: |
           python3 tools/shackpack.py index
           python3 tools/shackpack.py resolve --check
-          python3 tools/shackpack.py export
           python3 tools/shackpack.py build
-      - name: Publish the GitHub release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
-        run: |
-          # Release notes are this version's section of CHANGELOG.md; 0.x versions are pre-releases.
-          awk -v v="${TAG#v}" '$1 == "##" && $2 == v { on = 1; next } $1 == "##" { on = 0 } on' CHANGELOG.md > notes.md
-          if [ -s notes.md ]; then notes="--notes-file notes.md"; else notes="--generate-notes"; fi
-          case "$TAG" in v0.*) pre="--prerelease" ;; *) pre="" ;; esac
-          gh release create "$TAG" dist/*.r2z dist/*.zip --title "Lethal Shack Pack $TAG" $notes $pre
