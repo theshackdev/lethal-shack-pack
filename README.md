@@ -6,7 +6,7 @@ A chaotic, kitchen-sink **Lethal Company** modpack for big lobbies (9+ players),
 gambling, dozens of new enemies, a bigger ship, around 100 moons, new vehicles, expanded inventory and the
 Yippee bug. Chaotic, but tuned so a decent crew can still make quota.
 
-> **Status: 0.5.1 on Thunderstore; 0.5.2, which lets the pack start on a 16 GB PC, is ready for it.** Every
+> **Status: 0.5.2, on Thunderstore. It lets the pack start on a PC with 16 GB.** Every
 > layer is in: the foundation (loader, libraries, performance, memory, big lobbies), inventory, terminal and
 > social, the large ship, the casino, enemies, vehicles, the chaos layer, and 104 moons with their interiors and
 > weather. Versions stay below 1.0 while players report what is wrong and it

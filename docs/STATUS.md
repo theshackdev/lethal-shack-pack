@@ -1,19 +1,21 @@
 # Status
 
-Last rewritten 2026-12-09, on the Linux PC: 0.5.2 (memory for 16 GB machines) is qualified and built, and waits for the owner's go-ahead to upload. This page is the handoff between sessions
+Last rewritten 2026-12-09 (night), on the Linux PC: 0.5.2 (memory for 16 GB machines) is on Thunderstore and tagged. This page is the handoff between sessions
 and between machines: rewrite it at the end of every session. How to work is in [CLAUDE.md](../CLAUDE.md); a
 machine that has not run the tests yet starts with [SETUP.md](SETUP.md).
 
 ## Where things stand
 
-**0.5.2 is ready and not uploaded.** It adds three memory mods so the pack starts on a 16 GB machine (the first
-player report: 0.5.1 closed at the Online / LAN screen on a 16 GB Steam Machine, out of memory). The owner said yes
-to all three on 2026-12-09 ("Yes, add all three"). Version, changelog, both readmes, the lock (225 packages) and the
-settings are done; the qualifying run passed (below); `dist/TheShackDev-Lethal_Shack_Pack-0.5.2.zip` and
-`dist/Lethal_Shack_Pack.toml` are built on the PC. **The upload waits for the owner's go-ahead**, then the tag
-`v0.5.2`, then the player with the 16 GB machine tries it.
+**0.5.2 is on Thunderstore** (uploaded on 2026-12-09 at the owner's word, "yes upload it"). It adds three memory
+mods so the pack starts on a 16 GB machine (the first player report: 0.5.1 closed at the Online / LAN screen on a
+16 GB Steam Machine, out of memory). The owner said yes to all three the same day ("Yes, add all three"). The
+qualifying run passed (below). `v0.5.2` is tagged on `abeb298` and its release check passed; a build of that
+commit, the zip that was uploaded and the zip Thunderstore serves are byte for byte the same (sha256
+`ce9ecfd2...`). The API lists 0.5.2 as the latest version, active, 225 dependencies, Modpacks and AI Generated,
+review status "unreviewed". **Not done yet: installing it with r2modman** (left for the next session), and the
+player with the 16 GB machine trying it.
 
-**0.5.1 is on Thunderstore**: [TheShackDev / Lethal_Shack_Pack](https://thunderstore.io/package/TheShackDev/Lethal_Shack_Pack/),
+**0.5.1 went up first**: [TheShackDev / Lethal_Shack_Pack](https://thunderstore.io/package/TheShackDev/Lethal_Shack_Pack/),
 uploaded on 2026-12-08 at the owner's word ("Yes, upload it"), in the categories Modpacks and AI Generated. The
 package Thunderstore serves is byte for byte the one that was built and qualified. Its review status was
 "unreviewed" right after the upload, which is how a new package starts; it is listed and installable. It is
@@ -281,10 +283,8 @@ Hell event's facility size, LethalSponge's atlas.
 
 ## Waiting for the owner
 
-Apart from the first, none of this blocks anything. Each is a yes or a no whenever the owner likes.
+None of this blocks anything. Each is a yes or a no whenever the owner likes.
 
-0. **The upload of 0.5.2** (this one does block: the player with the 16 GB machine is waiting for it). The order is
-   in "Next steps", point 1.
 1. **The Tower**: it is off by a setting of mine, because what it did went beyond what was accepted. Leave it
    off, or accept its dead fire exits and delete `pack/config/LethalLevelLoader.cfg`.
 2. **The eight moon sets on trial** (Rosie's, Beanie's, Kenji's, Skelaah's, Harvest, sfDesat's Orion, Aquatis
@@ -306,11 +306,12 @@ Apart from the first, none of this blocks anything. Each is a yes or a no whenev
 **Decided by the owner on 2026-12-06:** balancing and the multiplayer shakedown are the owner's own, done by
 playing, and are not steps of this plan. What the owner reports from play is fixed here when it comes in.
 
-1. **Upload 0.5.2, at the owner's go-ahead**, then tag `v0.5.2` and push the tag (the release check must pass),
-   download the package back and compare it byte for byte, install it with r2modman, and ask the player with the
-   16 GB machine to try it (a first start takes about 3 minutes in the console before the game opens). After that,
-   the next 0.x release gathers what players report.
-   How the upload is made:
+1. **Install 0.5.2 from Thunderstore with r2modman** (a new profile, or update the one from 0.5.1) and boot a
+   copy of it with the test tool, as was done for 0.5.1 ("Before that: 0.5.1 installed from Thunderstore"). It
+   checks that r2modman puts the three new settings files in place before the first start. Then hear from the
+   player with the 16 GB machine (a first start takes about 3 minutes in the console before the game opens).
+   After that, the next 0.x release gathers what players report.
+   How an upload is made (0.5.1 and 0.5.2 both went up this way):
    - **The account and the listing exist**: the team `TheShackDev`, the package `TheShackDev-Lethal_Shack_Pack`.
    - **The upload can be made from the PC.** The owner's Valheim project there has a publishing script that
      calls Thunderstore's command-line tool (`tcli` 0.2.4) and reads the token from a file of the owner's by
@@ -350,8 +351,8 @@ competent crew makes quota most runs.
 
 ## What the owner can do now
 
-- Say whether 0.5.2 goes up to Thunderstore. Once it is up, the friend with the 16 GB machine updates the pack in
-  r2modman and starts it once; the first start converts for a few minutes in a console window.
+- Tell the friend with the 16 GB machine that 0.5.2 is up: update the pack in r2modman (or install it fresh) and
+  start it once; the first start converts for a few minutes in a console window, and must not be closed.
 - Install the pack from Thunderstore in r2modman (new profile, search "Lethal Shack Pack") and play. It is how
   friends install the pack.
 - Join with one friend, and look for the things in "Next steps", point 3.
