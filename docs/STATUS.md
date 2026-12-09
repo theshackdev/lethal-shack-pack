@@ -20,10 +20,10 @@ v1.0.0 as the next step again.
 owner's own art). Emblem shows it; it is in the lock (222 packages). It is what 0.5.1 adds.
 
 **Thunderstore only, from 0.5.1 on** (the owner, 2026-12-08): no more copies on GitHub's Releases page;
-players are sent to Thunderstore; both readmes point there. **Still on GitHub: the old release workflow**, which
-publishes a GitHub release for every `v*` tag. Its replacement (checks a tag, publishes nothing) is committed on
-the PC's branch `release-workflow-pending` and could not be pushed: the PC's GitHub login lacks the `workflow`
-scope. **Push no tag until it is in.** "Next steps", point 1. Before that the owner asked for a security audit of the pack and of the
+players are sent to Thunderstore; both readmes point there. The release workflow ("Release check") only checks
+a version tag: it matches the pack's version, the changelog has its section, the package builds. It publishes
+nothing. `v0.5.1` is tagged on `a52d282`, whose build is byte for byte the uploaded package; its check passed
+and no GitHub release was made. Before that the owner asked for a security audit of the pack and of the
 GitHub repository. Both were made on 2026-12-08: the mods' part is in [COMPAT.md](COMPAT.md), "Security audit of
 the mods"; the repository (every file and commit in its history, the releases, the settings) holds no secret
 and no personal detail. The upload still waits for the owner's go-ahead at that time.
@@ -244,13 +244,9 @@ None of this blocks the launch. Each is a yes or a no whenever the owner likes.
 **Decided by the owner on 2026-12-06:** balancing and the multiplayer shakedown are the owner's own, done by
 playing, and are not steps of this plan. What the owner reports from play is fixed here when it comes in.
 
-1. **Finish 0.5.1's bookkeeping.** The owner runs `gh auth refresh -h github.com -s workflow` (a sign-in in the
-   browser); then `git cherry-pick release-workflow-pending`, push, delete the branch; then `git tag -a v0.5.1`
-   on the commit that was qualified and uploaded, push the tag, and see the release check pass.
+1. **The next version**, when there is something to release (fixes from what players report).
    How the upload is made (for the next version):
-   - **The account exists.** The owner already publishes under the Thunderstore team `TheShackDev` (a Valheim
-     pack and a dozen mods), the same team name this pack's manifest uses. The package name
-     `TheShackDev-Lethal_Shack_Pack` is free in the Lethal Company community (checked in the bulk index).
+   - **The account and the listing exist**: the team `TheShackDev`, the package `TheShackDev-Lethal_Shack_Pack`.
    - **The upload can be made from the PC.** The owner's Valheim project there has a publishing script that
      calls Thunderstore's command-line tool (`tcli` 0.2.4) and reads the token from a file of the owner's by
      itself. Running that script is how those packages go up; the token is never opened, printed or copied by
@@ -264,7 +260,8 @@ playing, and are not steps of this plan. What the owner reports from play is fix
    - **The Code of Conduct** was re-read on 2026-12-08: the `AI Generated` tag is set, the pack ships no code
      and no fix uploads, its links go to the GitHub repository only. (LethalCasinoPlus rewriting LethalCasino's
      DLL is what its rule on other mods' files discourages; that is the mod's own listing, not ours.)
-   - **The order**: `build`; copy the zip and `dist/Lethal_Shack_Pack.toml` into the Valheim project's
+   - **The order**: the version and changelog, the qualifying run, commit, push, CI green; `git tag -a vX.Y.Z`
+     and push it (the release check must pass); `build`; copy the zip and `dist/Lethal_Shack_Pack.toml` into the Valheim project's
      `modpack/dist/` and `modpack/publish/` (tell the owner), `shack-publish Lethal_Shack_Pack`, take both
      copies out again; download the package back and compare it byte for byte; install it with a mod manager.
      For 0.5.1 the script ran without a refusal and Thunderstore answered "Successfully published".
